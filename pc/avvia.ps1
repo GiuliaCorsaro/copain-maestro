@@ -15,6 +15,21 @@ if (-not $py) { Write-Host "Non trovo Python dopo l'installazione: chiudi e riap
 Write-Host "Python: $py"
 & $py -m pip install --user --quiet --disable-pip-version-check numpy
 
+# 1b. Scheda grafica NVIDIA: PyTorch con CUDA (circa 2,5 GB, una volta sola) e l'insegnante (Ollama + mistral-nemo, circa 7 GB)
+$gpu = $false; $insegnante = ''
+if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
+  $gpu = $true
+  $ha = & $py -c "import torch,sys; sys.stdout.write(str(torch.cuda.is_available()))" 2>$null
+  if ($ha -ne 'True') { Write-Host "Installo PyTorch per la scheda grafica (qualche minuto)..."; & $py -m pip install --user --quiet --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cu124 }
+  $ol = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"
+  if (-not (Test-Path $ol)) { Write-Host "Installo Ollama..."; winget install -e --id Ollama.Ollama --silent --accept-package-agreements --accept-source-agreements | Out-Null }
+  if (Test-Path $ol) {
+    if (-not (Get-Process ollama -ErrorAction SilentlyContinue)) { Start-Process -FilePath $ol -ArgumentList 'serve' -WindowStyle Hidden; Start-Sleep 5 }
+    Write-Host "Scarico l'insegnante mistral-nemo (circa 7 GB, una volta sola)..."; & $ol pull mistral-nemo
+    if ($LASTEXITCODE -eq 0) { $insegnante = 'mistral-nemo' }
+  }
+}
+
 # 2. Il programma del maestro (ultima versione)
 $zip = Join-Path $base 'maestro.zip'; Invoke-WebRequest -UseBasicParsing 'https://github.com/GiuliaCorsaro/copain-maestro/archive/refs/heads/main.zip' -OutFile $zip
 $dest = Join-Path $base 'copain-maestro-main'; if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }; Expand-Archive -Force $zip -DestinationPath $base; Remove-Item $zip
@@ -25,7 +40,7 @@ foreach ($r in 'ISDT','VIT','ParTUT','PoSTWITA') { $f = $r.ToLower(); foreach ($
 
 # 4. Avvio: fermo quello vecchio se c'era, poi parto con priorita' bassa e meta' dei processori, cosi' il PC resta usabile
 Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -like '*in_linea.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-$fili = [Math]::Max(1, [int]([Environment]::ProcessorCount / 2))
+$fili = if ($gpu) { 8 } else { [Math]::Max(1, [int]([Environment]::ProcessorCount / 2)) }
 $lancia = Join-Path $base 'lancia.cmd'
 @"
 @echo off
@@ -33,6 +48,9 @@ set UD=$ud
 set OMP_NUM_THREADS=$fili
 set OPENBLAS_NUM_THREADS=$fili
 set PYTHONIOENCODING=utf-8
+set GPU=$(if ($gpu) { '1' } else { '' })
+set INSEGNANTE=$insegnante
+if not "%INSEGNANTE%"=="" start "" /b "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" serve
 cd /d "$dest\lingua"
 "$py" -u in_linea.py "$casa" >> "$casa\diario.txt" 2>&1
 "@ | Set-Content -Encoding ASCII $lancia

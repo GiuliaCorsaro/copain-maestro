@@ -64,11 +64,24 @@ def ud(cartella):
     for i in range(0, len(righe), 100): yield ' '.join(righe[i:i + 100])
     while True: time.sleep(3600); yield ''
 
+def europarl(cartella):
+    """Discorsi del Parlamento europeo in italiano (Europarl, uso libero), dalla raccolta OPUS: si scarica una volta."""
+    f = os.path.join(cartella, 'europarl_it.txt')
+    if not os.path.exists(f):
+        b = prendi('https://object.pouta.csc.fi/OPUS-Europarl/v8/mono/it.txt.gz', 1200, True)
+        with open(f, 'w', encoding='utf-8') as o: o.write(gzip.decompress(b).decode('utf-8', 'replace'))
+    righe = open(f, encoding='utf-8').read().splitlines(); random.shuffle(righe)
+    for i in range(0, len(righe), 200): yield '\n'.join(righe[i:i + 200])
+
 FONTI = {  # nome: (peso, fabbrica)
     'ud': (1, lambda c: ud(c)),
     'tatoeba': (4, lambda c: tatoeba(c)),
     'wikiquote': (2, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikiquote.org'))),
-    'wikisource': (2, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikisource.org'))),
+    'wikisource': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikisource.org'))),
+    'wikinews': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikinews.org'))),
+    'wikibooks': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikibooks.org'))),
+    'wikivoyage': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikivoyage.org'))),
+    'europarl': (1, lambda c: europarl(c)),
     'gutenberg': (2, lambda c: gutenberg(c)),
     'alveare': (1, lambda c: (t for _ in iter(int, 1) for t in alveare() for _ in [time.sleep(3600)])),
     'wikipedia': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikipedia.org'))),

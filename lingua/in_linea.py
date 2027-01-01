@@ -1,8 +1,10 @@
-"""Il cervello in linea: gira sempre sul VPS. Legge da fonti libere, pulisce, impara di continuo e si misura.
-- ogni lettore (fonti.py) lavora per conto suo, piano; le frasi nuove si vedono UNA volta sola (niente imparare a memoria)
-- ogni passo di allenamento mescola: meta' frasi nuove (secondo i pesi delle fonti), un terzo la sua voce (scambi del maestro), il resto ripasso
-- ogni 400 passi si misura sulle stesse prove del maestro; pubblica in pubblica/ solo quando il voto migliora
-- ogni ora aggiorna l'archivio del maestro (git pull): scambi nuovi, frasi giudicate
+"""Il cervello in linea: gira sempre (PC o VPS). Legge da fonti libere, pulisce, impara di continuo e si misura.
+- ogni lettore (fonti.py) lavora per conto suo; le frasi nuove si vedono UNA volta sola (niente imparare a memoria)
+- se c'e' un insegnante (Ollama, insegnante.py) scrive scambi nel carattere di Copain, giudicati e filtrati
+- ogni passo mescola: frasi nuove (secondo i pesi delle fonti), la sua voce (scambi del maestro), scambi dell'insegnante, ripasso
+- con la scheda grafica (GPU=1 e PyTorch) usa gpu.py e una rete piu' grande; prima controlla che i conti tornino uguali a trasformatore.py
+- ogni OGNI passi si misura sulle stesse prove del maestro; pubblica in pubblica/ solo quando il voto migliora
+- ogni ora aggiorna l'archivio del maestro (git pull, se c'e' git): scambi nuovi, frasi giudicate
 - non legge mai le chat di nessuno
 Uso: python3 in_linea.py CARTELLA_DI_LAVORO"""
 import os, sys, json, time, math, random, hashlib, threading, collections, subprocess, re, traceback
@@ -13,15 +15,17 @@ from pezzi import Pezzi, parole
 from allena import frasi
 
 CASA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/cervello'); PUB = os.path.join(CASA, 'pubblica'); os.makedirs(PUB, exist_ok=True)
-LR = float(os.environ.get('LR', 5e-4)); B = 32; OGNI = 400; ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi ti si ci ma come del della al alla nel sono ho ha'.split())
-BRUTTE = A.BRUTTE; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'scartato': collections.Counter(), 'errori': {}, 'passi': 0}
-nuove = {k: collections.deque(maxlen=20000) for k in fonti.FONTI}; ripasso = []; visti = set(); serr = threading.Lock()
+LR = float(os.environ.get('LR', 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); T = 64
+ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi ti si ci ma come del della al alla nel sono ho ha'.split())
+BRUTTE = A.BRUTTE; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'errori': {}, 'passi': 0}
+nuove = {k: collections.deque(maxlen=20000) for k in fonti.FONTI}; ripasso = []; visti = set(); serr = threading.Lock(); dall_insegnante = collections.deque(maxlen=200000)
 
 def log(*x): print(time.strftime('%H:%M:%S'), *x, flush=True)
+def impronta(s): return hashlib.blake2b(s.lower().encode(), digest_size=8).digest()
 
 def pulisci(testo):
     for s in frasi(re.sub(r'\s+', ' ', testo)):
-        w = parole(s); h = hashlib.blake2b(s.lower().encode(), digest_size=8).digest()
+        w = parole(s); h = impronta(s)
         if h in visti or BRUTTE.search(s) or len(w) > 30 or sum(x in ITALIANO for x in w) < max(1, len(w) // 8): continue
         visti.add(h); yield s
 
@@ -47,57 +51,97 @@ def voce():
 def pesca_nuove(k):
     piene = [n for n in nuove if nuove[n]]; o = []
     if not piene: return o
-    pesi = [fonti.FONTI[n][0] for n in piene]
-    for n in random.choices(piene, weights=pesi, k=k):
+    for n in random.choices(piene, weights=[fonti.FONTI[n][0] for n in piene], k=k):
         if nuove[n]: o.append(nuove[n].popleft())
     return o
 
-def salva_punto(R, m, v, t, f):
-    np.savez(f + '.tmp.npz', **{'p_' + n: a for n, a in R.p.items()}, **{'m_' + n: a for n, a in m.items()}, **{'v_' + n: a for n, a in v.items()}, t=t)
-    os.replace(f + '.tmp.npz', f + '.npz')
+class Motore:
+    """Un solo modo di allenare, con numpy (trasformatore.py) o con PyTorch (gpu.py)."""
+    def __init__(s, p, c, gpu):
+        s.c = c; s.gpu = gpu
+        if gpu:
+            import gpu as G; s.al = G.Allenatore(p, c, LR, Tf.DROP)
+        else:
+            s.R = Tf.Rete(len(p['E']), c); s.R.p = p; s.m = {n: np.zeros_like(a) for n, a in p.items()}; s.v = {n: np.zeros_like(a) for n, a in p.items()}; s.t = 0; s.rng = np.random.default_rng(int(time.time()))
+    def passo(s, X, Y, W):
+        if s.gpu: return s.al.passo(X, Y, W)
+        s.t += 1; lr = LR * min(1, s.t / 200); _, G = Tf.perdita_e_grad(s.R, X, Y, W, Tf.DROP, s.rng)
+        nr = math.sqrt(sum(float((g * g).sum()) for g in G.values())); f = min(1., 1. / (nr + 1e-8))
+        for n, a in s.R.p.items():
+            g = G[n] * f; s.m[n] = .9 * s.m[n] + .1 * g; s.v[n] = .99 * s.v[n] + .01 * g * g
+            if a.ndim == 2: a *= 1 - lr * Tf.WD
+            a -= lr * (s.m[n] / (1 - .9 ** s.t)) / (np.sqrt(s.v[n] / (1 - .99 ** s.t)) + 1e-8)
+    def valuta(s, righe): return s.al.valuta(list(Tf.lotti(righe, 64))) if s.gpu else Tf.valuta(s.R, righe)
+    def pesi(s): return s.al.R.numpy() if s.gpu else s.R.p
+    def rete(s):
+        R = Tf.Rete(len(s.pesi()['E']), s.c); R.p = {n: a.copy() for n, a in s.pesi().items()}; return R
+
+def prova_gpu(p, c, es):
+    """La rete PyTorch deve dare la stessa perdita di trasformatore.py sugli stessi pesi, senza dropout."""
+    try:
+        import torch, gpu as G
+        if not torch.cuda.is_available() and not os.environ.get('GPU_FORZA'): log('PyTorch non vede la scheda grafica: uso numpy'); return False
+        R = Tf.Rete(len(p['E']), c); R.p = {n: a.copy() for n, a in p.items()}; X, Y, W = next(Tf.lotti(es, len(es)))
+        a, _ = Tf.perdita_e_grad(R, X, Y, W, grad=False); al = G.Allenatore(p, c); al.R.eval()
+        with torch.no_grad(): b = float(G.perdita(al.R, *(torch.as_tensor(z).to(al.dev) for z in (X.astype(np.int64), Y.astype(np.int64), W))))
+        log(f'prova scheda grafica: numpy {a:.5f}, PyTorch {b:.5f}, {torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"}'); return abs(a - b) < 2e-3
+    except Exception as e: log('PyTorch non va:', e); return False
 
 def main():
-    z = Pezzi(json.load(open(os.path.join(QUI, 'pezzi.json'), encoding='utf-8'))); T = 64
-    punto = os.path.join(CASA, 'punto'); R = Tf.apri(os.path.join(QUI, 'era5')); m = {n: np.zeros_like(a) for n, a in R.p.items()}; v = {n: np.zeros_like(a) for n, a in R.p.items()}; t = 0
-    if os.path.exists(punto + '.npz'):
-        q = np.load(punto + '.npz')
-        for n in R.p: R.p[n] = q['p_' + n]; m[n] = q['m_' + n]; v[n] = q['v_' + n]
-        t = int(q['t']); log('riprendo dal passo', t)
+    z = Pezzi(json.load(open(os.path.join(QUI, 'pezzi.json'), encoding='utf-8'))); V = len(z.pezzi)
     d, mia = voce(); ultimo_pull = time.time()
     fp = os.path.join(CASA, 'prove.json')  # le prove restano sempre le stesse, cosi' i voti si confrontano nel tempo
     if not os.path.exists(fp): json.dump({'voce': d['es_voce'], 'pub': d['es_pub'], 'coppie': d['es_coppie']}, open(fp, 'w', encoding='utf-8'), ensure_ascii=False)
     P = json.load(open(fp, encoding='utf-8')); esame = {mm for mm, _ in P['coppie']} | set(P['voce'])
     prove = [[Tf.riga(z, None, f, T) for f in P['voce']], [Tf.riga(z, None, f, T) for f in P['pub']], [Tf.riga(z, mm, r, T) for mm, r in P['coppie']]]
     mia = [x for x in mia if (x[0] or x[1]) not in esame]
-    for x in P['voce'] + P['pub'] + [r for _, r in P['coppie']]: visti.add(hashlib.blake2b(x.lower().encode(), digest_size=8).digest())  # le frasi delle prove non si leggono mai
-    best = json.load(open(os.path.join(PUB, 'parla.json'))).get('esito', {}).get('voto', 1e9) if os.path.exists(os.path.join(PUB, 'parla.json')) else 1e9
-    if os.environ.get('PROVA'): fonti.FONTI = {'prova': (1, lambda c: (open(os.environ['PROVA'], encoding='utf-8').read()[i:i + 5000] for i in range(0, 10 ** 7, 5000)))}; nuove.clear(); nuove['prova'] = collections.deque(maxlen=20000)
+    for x in P['voce'] + P['pub'] + [r for _, r in P['coppie']]: visti.add(impronta(x))  # le frasi delle prove non si leggono mai
+    vuole_gpu = bool(os.environ.get('GPU')); c = dict(d=192, l=6, t=T, h=6) if vuole_gpu else dict(Tf.C)
+    def carica(c, punto):
+        if not os.path.exists(punto + '.npz'): return None, 0
+        q = np.load(punto + '.npz', allow_pickle=False); cq = json.loads(str(q['c'])) if 'c' in q.files else dict(Tf.C)
+        if cq != c: return None, 0
+        log('riprendo dal passo', int(q['t']), c); return {n[2:]: q[n] for n in q.files if n.startswith('p_')}, int(q['t'])
+    punto = os.path.join(CASA, 'punto_gpu' if vuole_gpu else 'punto'); p, t = carica(c, punto)
+    if p is None: p = Tf.Rete(V, c, seme=int(time.time()) % 1000).p if vuole_gpu else Tf.apri(os.path.join(QUI, 'era5')).p
+    gpu = vuole_gpu and prova_gpu(p, c, prove[2][:16])
+    if vuole_gpu and not gpu:
+        c = dict(Tf.C); punto = os.path.join(CASA, 'punto'); p, t = carica(c, punto)
+        if p is None: p = Tf.apri(os.path.join(QUI, 'era5')).p
+    M = Motore(p, c, gpu); B = 96 if gpu else 32; stato['motore'] = {'gpu': gpu, 'rete': c}; log('motore', stato['motore'])
+    fv = os.path.join(PUB, 'parla.json'); jv = json.load(open(fv)) if os.path.exists(fv) else {}
+    best = jv.get('esito', {}).get('voto', 1e9) if jv.get('d') == c['d'] and jv.get('l') == c['l'] else 1e9
+    if os.environ.get('PROVA'): fonti.FONTI = {'prova': (1, lambda cc: (open(os.environ['PROVA'], encoding='utf-8').read()[i:i + 5000] for i in range(0, 10 ** 7, 5000)))}; nuove.clear(); nuove['prova'] = collections.deque(maxlen=20000)
     for n in fonti.FONTI: threading.Thread(target=lettore, args=(n,), daemon=True).start()
-    rng = np.random.default_rng(int(time.time())); ultimo_punto = time.time()
+    if os.environ.get('INSEGNANTE'):
+        import insegnante; fi = os.path.join(CASA, 'insegnante.txt')
+        if os.path.exists(fi):
+            for l in open(fi, encoding='utf-8'):
+                if '=>' in l: a_, b_ = l.split('=>', 1); dall_insegnante.extend((m.strip(), r.strip()) for m in a_.split('|') for r in b_.split('/') if m.strip() not in esame)
+        def consegna(coppie, riga):
+            dall_insegnante.extend(x for x in coppie if x[0] not in esame)
+            with open(fi, 'a', encoding='utf-8') as o: o.write(riga.replace('\n', ' ') + '\n')
+        threading.Thread(target=insegnante.lavora, args=(mia, consegna, stato), daemon=True).start(); log('insegnante', insegnante.MODELLO)
+    ultimo_punto = time.time()
     while True:
-        nv = pesca_nuove(B // 2); ripasso.extend(nv); del ripasso[:max(0, len(ripasso) - 200000)]
-        es = [Tf.riga(z, None, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in random.sample(mia, B // 3)]
-        if ripasso: es += [Tf.riga(z, None, s, T) for s in random.sample(ripasso, min(len(ripasso), B - len(es)))]
-        for X, Y, W in Tf.lotti(es, len(es)):
-            t += 1; lr = LR * min(1, t / 200); _, G = Tf.perdita_e_grad(R, X, Y, W, Tf.DROP, rng)
-            nr = math.sqrt(sum(float((g * g).sum()) for g in G.values())); f = min(1., 1. / (nr + 1e-8))
-            for n, a in R.p.items():
-                g = G[n] * f; m[n] = .9 * m[n] + .1 * g; v[n] = .99 * v[n] + .01 * g * g
-                if a.ndim == 2: a *= 1 - lr * Tf.WD
-                a -= lr * (m[n] / (1 - .9 ** t)) / (np.sqrt(v[n] / (1 - .99 ** t)) + 1e-8)
-        stato['passi'] = t
+        nv = pesca_nuove(B // 2); ripasso.extend(nv); del ripasso[:max(0, len(ripasso) - 300000)]
+        es = [Tf.riga(z, None, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in random.sample(mia, B // 6)]
+        if dall_insegnante: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), min(len(dall_insegnante), B // 6))]
+        if ripasso: es += [Tf.riga(z, None, s, T) for s in random.sample(ripasso, min(len(ripasso), max(0, B - len(es))))]
+        for X, Y, W in Tf.lotti(es, len(es)): M.passo(X, Y, W)
+        t += 1; stato['passi'] = t
         if t % OGNI == 0:
-            r = [Tf.valuta(R, p) for p in prove]; voto = math.log(r[0]) * .4 + math.log(r[2]) * .4 + math.log(r[1]) * .2
+            r = [M.valuta(pp) for pp in prove]; voto = math.log(r[0]) * .4 + math.log(r[2]) * .4 + math.log(r[1]) * .2
             stato['prova'] = {'passo': t, 'incertezza voce/pubbliche/risposte': r, 'ora': time.strftime('%d/%m %H:%M')}; log('prova', t, r)
             if voto < best - 1e-3:
-                best = voto; era, k = Tf.salva(R, z, PUB, {'incertezza': r, 'voto': voto, 'passo': t}); stato['pubblicata'] = {'era': era, 'byte': k, 'passo': t, 'incertezza': r, 'ora': time.strftime('%d/%m %H:%M')}
-                json.dump(json.load(open(os.path.join(QUI, 'pezzi.json'), encoding='utf-8')), open(os.path.join(PUB, 'pezzi.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-                log('pubblicata', era)
-            with serr: json.dump({**stato, 'letto': dict(stato['letto']), 'in_attesa': {n: len(q) for n, q in nuove.items()}, 'ripasso': len(ripasso)},
+                best = voto; era, k = Tf.salva(M.rete(), z, PUB, {'incertezza': r, 'voto': voto, 'passo': t}); stato['pubblicata'] = {'era': era, 'byte': k, 'passo': t, 'incertezza': r, 'ora': time.strftime('%d/%m %H:%M')}
+                json.dump(json.load(open(os.path.join(QUI, 'pezzi.json'), encoding='utf-8')), open(os.path.join(PUB, 'pezzi.json'), 'w', encoding='utf-8'), ensure_ascii=False); log('pubblicata', era)
+            with serr: json.dump({**stato, 'letto': dict(stato['letto']), 'in_attesa': {n: len(q) for n, q in nuove.items()}, 'ripasso': len(ripasso), 'insegnante_coppie': len(dall_insegnante)},
                                  open(os.path.join(PUB, 'stato.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        if time.time() - ultimo_punto > 600: salva_punto(R, m, v, t, punto); ultimo_punto = time.time()
+        if time.time() - ultimo_punto > 600:
+            np.savez(punto + '.tmp.npz', **{'p_' + n: a for n, a in M.pesi().items()}, t=t, c=json.dumps(c)); os.replace(punto + '.tmp.npz', punto + '.npz'); ultimo_punto = time.time()
         if time.time() - ultimo_pull > 3600:
-            try: d, mia = voce(); mia = [x for x in mia if (x[0] or x[1]) not in esame]
+            try: d, nuova = voce(); mia[:] = [x for x in nuova if (x[0] or x[1]) not in esame]
             except Exception as e: log('voce', e)
             ultimo_pull = time.time()
 
