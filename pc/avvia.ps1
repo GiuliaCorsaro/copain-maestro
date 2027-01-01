@@ -1,0 +1,50 @@
+# Cervello in linea di Copain sul PC Windows: installa quello che serve e lo avvia in una finestra ridotta a icona.
+# Uso, in PowerShell:  irm https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/pc/avvia.ps1 | iex
+# Si puo' rilanciare quando vuoi: aggiorna il programma e riparte da dove era arrivato.
+$ErrorActionPreference = 'Stop'
+$base = Join-Path $env:USERPROFILE 'copain'; $casa = Join-Path $base 'cervello'; $ud = Join-Path $base 'ud'
+New-Item -ItemType Directory -Force -Path $base, $casa, $ud | Out-Null
+Write-Host "== Copain: preparo il cervello in linea sul PC =="
+
+# 1. Python (solo per questo utente, senza permessi di amministratore)
+function Trova-Python { foreach ($p in @("$env:LOCALAPPDATA\Programs\Python\Python312\python.exe", "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe")) { if (Test-Path $p) { return $p } }
+  $c = Get-Command python -ErrorAction SilentlyContinue; if ($c -and $c.Source -notlike '*WindowsApps*') { return $c.Source }; return $null }
+$py = Trova-Python
+if (-not $py) { Write-Host "Installo Python 3.12..."; winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Null; $py = Trova-Python }
+if (-not $py) { Write-Host "Non trovo Python dopo l'installazione: chiudi e riapri PowerShell e rilancia la riga."; return }
+Write-Host "Python: $py"
+& $py -m pip install --user --quiet --disable-pip-version-check numpy
+
+# 2. Il programma del maestro (ultima versione)
+$zip = Join-Path $base 'maestro.zip'; Invoke-WebRequest -UseBasicParsing 'https://github.com/GiuliaCorsaro/copain-maestro/archive/refs/heads/main.zip' -OutFile $zip
+$dest = Join-Path $base 'copain-maestro-main'; if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }; Expand-Archive -Force $zip -DestinationPath $base; Remove-Item $zip
+
+# 3. Frasi pubbliche per la grammatica (Universal Dependencies): solo per allenare
+foreach ($r in 'ISDT','VIT','ParTUT','PoSTWITA') { $f = $r.ToLower(); foreach ($s in 'train','dev') { $o = Join-Path $ud "$($r)_$s.conllu"
+  if (-not (Test-Path $o)) { try { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/UniversalDependencies/UD_Italian-$r/master/it_$f-ud-$s.conllu" -OutFile $o } catch { } } } }
+
+# 4. Avvio: fermo quello vecchio se c'era, poi parto con priorita' bassa e meta' dei processori, cosi' il PC resta usabile
+Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -like '*in_linea.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+$fili = [Math]::Max(1, [int]([Environment]::ProcessorCount / 2))
+$lancia = Join-Path $base 'lancia.cmd'
+@"
+@echo off
+set UD=$ud
+set OMP_NUM_THREADS=$fili
+set OPENBLAS_NUM_THREADS=$fili
+set PYTHONIOENCODING=utf-8
+cd /d "$dest\lingua"
+"$py" -u in_linea.py "$casa" >> "$casa\diario.txt" 2>&1
+"@ | Set-Content -Encoding ASCII $lancia
+$p = Start-Process -FilePath $lancia -WindowStyle Minimized -PassThru
+Start-Sleep 3; Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -like '*in_linea.py*' } | ForEach-Object { (Get-Process -Id $_.ProcessId).PriorityClass = 'BelowNormal' }
+
+# 5. Ripartenza automatica quando accendi il PC ed entri
+$az = New-ScheduledTaskAction -Execute $lancia; $tr = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$st = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Priority 7 -ExecutionTimeLimit (New-TimeSpan -Days 365)
+try { Register-ScheduledTask -TaskName 'Copain cervello' -Action $az -Trigger $tr -Settings $st -Force | Out-Null; Write-Host "Ripartenza automatica all'accensione: attiva." } catch { Write-Host "Ripartenza automatica non attivata (va bene lo stesso)." }
+
+Write-Host ""
+Write-Host "OK: il cervello in linea sta girando (finestra ridotta a icona)." -ForegroundColor Green
+Write-Host "Diario: $casa\diario.txt"
+Write-Host "Per fermarlo: chiudi la finestra ridotta a icona. Per toglierlo del tutto: Unregister-ScheduledTask 'Copain cervello'"
