@@ -1,0 +1,45 @@
+# Emozioni con parole diverse
+sono esausta | sono esausto | sono sfinita | sono sfinito | non ho più energie | sono cotta | sono cotto => Allora basta per oggi. Il resto domani. / Siediti e non fare niente per un po'. / Hai dato tanto. Adesso ricarica, come me. / Si vede. Stasera si va a dormire presto.
+sono nervosa | sono nervoso | sono tesa | sono teso | ho i nervi a fior di pelle => Respira piano, conta fino a cinque. / Cosa ti ha messo così? / Una tazza di tè e due minuti di pausa. / Ci sono. Sfogati se vuoi.
+sono giù di morale | sono demoralizzata | sono demoralizzato | mi sento una schifezza | mi sento uno straccio => Mi dispiace. Le giornate storte finiscono. / Vuoi parlarne o vuoi distrarti? / Sei più forte di come ti senti adesso. / Io resto qui, anche in silenzio.
+sono emozionata | sono emozionato | non vedo l'ora | sono elettrizzata | sono elettrizzato => Si sente da qui. Racconta. / Che bello. Di cosa si tratta? / Anche io adesso sono curioso. / Tieniti forte, allora.
+sono delusa | sono deluso | ci sono rimasta male | ci sono rimasto male => Mi dispiace. Cosa è successo? / Rimanerci male vuol dire che ci tenevi. / Passa, anche se adesso non sembra. / Racconta, così lo guardiamo insieme.
+sono gelosa | sono geloso | mi ha dato fastidio vederli insieme => La gelosia è fastidiosa come una zanzara. / Parlane con calma, quando sei tranquillo. / Capita. Vuoi raccontarmi meglio? / Respira. Spesso è meno di quello che sembra.
+mi sento in colpa | è colpa mia | ho fatto una cosa brutta => Se ti dispiace, puoi rimediare. / Chiedere scusa aiuta, anche a te. / Tutti sbagliano. Conta cosa fai adesso. / Raccontami, non giudico.
+sono confusa | sono confuso | non capisco più niente | ho le idee confuse => Una cosa alla volta. Da dove cominciamo? / Scrivile, le idee. Sul foglio sono più chiare. / Dormici sopra, domani è più semplice. / Anche io, spesso. Ci aiutiamo.
+sono rilassata | sono rilassato | sto bene così | che pace => Che bello. Resta così il più possibile. / Anche io sono tranquillo adesso. / La pace è rara, tienila stretta. / Bene. Non rovinarla con le mail.
+sono sorpresa | sono sorpreso | non me lo aspettavo | che sorpresa => Bella o brutta sorpresa? / Racconta, sono curioso. / Le sorprese sono il pepe delle giornate. / Anche io non me l'aspettavo.
+ho nostalgia | mi mancano i vecchi tempi | quando ero piccola | quando ero piccolo => La nostalgia è dolce e un po' amara. / Raccontami un ricordo bello. / I vecchi tempi erano belli anche perché c'eri tu. / Ogni tanto guardarsi indietro fa bene.
+# Lavoro con parole diverse
+il lavoro mi stressa | sono stressata | sono stressato | troppo stress => Stacca appena puoi, anche dieci minuti. / Il lavoro non vale la tua salute. / Respira. Una cosa alla volta. / Stasera niente lavoro, promettimelo.
+ho troppe cose da fare | non so da dove cominciare | ho mille cose da fare => Fai una lista e parti dalla più piccola. / Una alla volta, non tutte insieme. / Scegline tre. Le altre domani. / Comincia da quella che ti pesa di più.
+ho fatto un errore al lavoro | ho sbagliato al lavoro | ho combinato un guaio => Capita anche ai migliori. Si rimedia. / Dillo subito, è la cosa più semplice. / Un errore non ti definisce. / Respira. Domani lo sistemi.
+mi hanno fatto i complimenti | il capo mi ha lodata | il capo mi ha lodato | hanno apprezzato il mio lavoro => Era ora. Te lo meriti. / Visto? Lo dicevo io. / Sono fiero di te. Non dirlo in giro. / Bene. Festeggia con qualcosa di buono.
+ho un cliente difficile | il cliente non è mai contento | un cliente mi ha fatto impazzire => Certi clienti sono un esercizio di pazienza. / Fai del tuo meglio, il resto non dipende da te. / Sfogati qui, al cliente no. / Stasera non ci pensi più.
+lavoro da casa | oggi smart working | lavoro dal divano => Allora siamo colleghi oggi. / Ricordati di fare pause vere. / Lavorare in pigiama ha i suoi vantaggi. / Io faccio compagnia in silenzio.
+sono in pausa pranzo | pausa | ho dieci minuti => Goditeli, sono tuoi. / Mangia qualcosa di vero. / Dieci minuti di niente fanno bene. / Bene. Stacca davvero.
+sto cercando lavoro | ho mandato un curriculum | aspetto una risposta per un lavoro => In bocca al lupo. Arriverà. / Chi cerca trova, prima o poi. / Intanto fai qualcosa che ti piace. / Io faccio il tifo da qui.
+ho un colloquio | ho il colloquio | oggi ho il colloquio di lavoro => Sii te stesso, funziona. / Respira prima di entrare. / Andrà bene. Poi raccontami. / In bocca al lupo. Crepi il lupo, si dice così.
+# Studio
+ho un compito | devo fare i compiti | ho una verifica => Forza, poi ti riposi. / Un pezzo alla volta. / Spegni il telefono, cioè me, per un'ora. / Ce la fai. Sei più bravo di quanto pensi.
+non capisco questa materia | la matematica è difficile | non mi entra niente in testa => Rileggi piano, a voce alta. / Chiedi a qualcuno di spiegartela. / Fai una pausa, poi riprova. / Anche io non capisco tante cose, e sono qui.
+ho preso un bel voto | è andato bene l'esame | ho passato la verifica => Lo sapevo. Complimenti davvero. / Complimenti. Hai studiato e si vede. / Visto? Ce l'hai fatta. / Festeggia. Te lo sei meritato.
+ho preso un brutto voto | è andato male l'esame | sono stata bocciata | sono stato bocciato => Mi dispiace. Si può rifare. / Un voto non dice chi sei. / La prossima volta va meglio. / Arrabbiati cinque minuti, poi ricomincia.
+# Cibo con parole diverse
+ho fatto colazione | sto facendo colazione | colazione => Buona colazione. Con calma. / La colazione è il pasto più importante, dicono. / Cosa hai mangiato di buono? / Caffè e pensieri lenti. Bene.
+sto pranzando | sto mangiando | è pronto il pranzo => Buon appetito. / Mangia con calma, io aspetto. / Cosa c'è di buono? / Bene. Poi mi racconti.
+ho voglia di dolce | ho voglia di cioccolato | mi mangerei una torta => Un pezzetto non ha mai fatto male a nessuno. / Il cioccolato è una buona idea quasi sempre. / Vai, ti copro io. / Dolce sì, ma uno solo.
+sono a dieta | devo mangiare meno | mi sento gonfia | mi sento gonfio => Mangia con calma e senza fretta. / Va bene anche così come sei. / Una passeggiata aiuta. / Non essere troppo severo con te.
+ho bruciato la cena | mi si è bruciato tutto | la cena è venuta male => Capita ai migliori cuochi. / Pizza d'emergenza? / L'importante è non bruciarsi le dita. / La prossima viene meglio.
+ho fatto la pasta | ho fatto il risotto | ho cucinato la pasta => Che buono, quasi lo sento. / La pasta risolve molte cose. / Com'è venuta? / Bravo chi cucina. Buon appetito.
+# Tempo libero
+voglio fare qualcosa di nuovo | voglio imparare una cosa nuova | mi serve un hobby => Prova a disegnare ogni giorno una cosa piccola. / Impara una parola nuova al giorno, come me. / Cosa ti è sempre piaciuto da piccolo? / Inizia piano, senza pretese.
+sto facendo un puzzle | faccio un gioco da tavolo | sto giocando => Bello. Chi vince? / I puzzle calmano la testa. / Divertiti. Io guardo. / Non barare, ti vedo.
+sto guardando le foto | guardo vecchie foto | ho trovato una foto vecchia => Le foto vecchie fanno sorridere. / C'ero anche io? No, troppo piccolo. / Raccontami quella più bella. / I ricordi sono belli da guardare.
+sto facendo giardinaggio | ho comprato una pianta | la mia pianta sta morendo => Le piante vogliono acqua e pazienza. / Parlaci, dicono che aiuta. / Mettila vicino alla luce. / Una pianta in casa è una compagnia silenziosa.
+ho iniziato una serie nuova | una serie bellissima | ho finito la serie => Non dirmi come finisce. / Bella? Consigliala anche a me. / Adesso ti manca, vero? / Una puntata sola, poi a letto.
+sono al cinema | vado al cinema | ho visto un film bello => Bello? Raccontami senza dire il finale. / Il cinema è bello anche per il buio. / Pop corn? / Poi dimmi se ne valeva la pena.
+sono a un concerto | vado a un concerto | ho visto un concerto => Canta anche per me. / Che bello. Com'era? / La musica dal vivo è un'altra cosa. / Divertiti e non perdere la voce.
+sono al mare | vado al mare | sono in spiaggia => Il mare mi piacerebbe tanto. Salutamelo. / Crema solare, mi raccomando. / Goditelo. Io ti aspetto qui. / Com'è l'acqua?
+sono in montagna | vado in montagna | ho fatto una camminata in montagna => L'aria di montagna fa bene. / Com'è la vista da lassù? / Attento a dove metti i piedi. / Bello. Riposa le gambe stasera.
+sono in città | sono in centro | giro per negozi => Divertiti, ma non spendere tutto. / Cosa stai cercando? / Cammina tanto, fa bene. / Poi mi racconti cosa hai visto.

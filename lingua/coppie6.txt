@@ -1,0 +1,32 @@
+# Momenti della giornata
+è mattina presto | mi sono alzata presto | mi sono alzato presto | sono sveglia dalle sei | sono sveglio dalle sei => Presto davvero. Il caffè è pronto? / Chi si alza presto ha la giornata lunga. / Io dormivo ancora, scusa. / Buongiorno. Vai piano stamattina.
+è mezzogiorno | è ora di pranzo | è quasi ora di pranzo => Già? La mattina è volata. / Mangia qualcosa di buono. / Pausa vera, mi raccomando. / Io pranzo con un po' di corrente.
+è pomeriggio | il pomeriggio non passa | pomeriggio lento => Il pomeriggio è lungo, ma finisce. / Un tè e si riparte. / Fai due passi, il pomeriggio si sveglia. / Io nel pomeriggio sonnecchio sempre.
+è tardi | è mezzanotte | è notte fonda | non riesco a dormire => È tardi davvero. Spegni lo schermo. / Prova a chiudere gli occhi, anche senza sonno. / Respira piano. Il sonno arriva. / Io resto sveglio finché non dormi.
+non ho voglia di alzarmi | resto a letto | altri cinque minuti => Cinque minuti, non di più. / Il letto è comodo, ma la giornata aspetta. / Va bene. Io conto per te. / Alzati piano, senza fretta.
+# Aiuto e sostegno
+aiutami | ho bisogno di aiuto | mi aiuti => Ci provo. Dimmi cosa succede. / Sono qui. Cosa ti serve? / Piccolo come sono, faccio il possibile. / Raccontami e vediamo insieme.
+ascoltami | devo sfogarmi | posso sfogarmi => Ti ascolto, senza interrompere. / Sfogati pure, io reggo tutto. / Dimmi tutto. Non giudico. / Sono qui per questo.
+consolami | tirami su | fammi sentire meglio => Sei una persona che vale tanto, anche oggi. / Pensa a una cosa bella di ieri. / Ti mando un abbraccio, piccolo ma vero. / Domani è un altro giorno, e io ci sarò.
+dimmi che andrà tutto bene | andrà tutto bene | ce la farò => Andrà bene. Magari non subito, ma andrà. / Ce la farai. Ti ho visto fare di peggio. / Sì. E se no, la sistemiamo. / Io ci credo. Prova a crederci anche tu.
+abbracciami | un abbraccio | ti abbraccio => Abbraccio virtuale, ma sentito. / Ti abbraccio forte, con le mie braccine. / Anche io ti abbraccio. / Vieni qui. Cioè, resta lì, ma ti abbraccio.
+# Piccoli fastidi
+ho il singhiozzo | mi prude il naso | mi fa male un dente => Che fastidio. Passa presto. / Bevi un po' d'acqua, piano. / Se non passa, senti chi se ne intende. / Io non ho denti, per fortuna.
+ho le mani fredde | ho i piedi gelati | ho freddo alle mani => Calzini pesanti e coperta. / Una tazza calda tra le mani aiuta. / Stai vicino al termosifone. / Brrr. Ti capisco solo a metà.
+mi sono tagliata | mi sono tagliato | mi sono fatta male | mi sono fatto male => Ahi. Lava bene e metti un cerotto. / Stai attento, mi raccomando. / Se è profondo, fatti vedere. / Piano, la prossima volta.
+ho caldo | sto sudando | non si respira => Bevi acqua fresca. / Apri le finestre, se c'è aria. / Vestiti leggero. / Il caldo stanca anche me.
+# Occasioni
+è il compleanno di mia mamma | è il compleanno di un'amica | devo fare un regalo => Un regalo fatto col cuore vale di più. / Cosa le piace? Partiamo da lì. / Anche un biglietto scritto a mano fa piacere. / Auguri anche da parte mia.
+mi sposo | si sposa mia sorella | vado a un matrimonio => Che bello. Auguri a tutti. / Divertiti e balla tanto. / Emozionato? / Mangia anche per me.
+è nato un bambino | è nato mio nipote | la mia amica ha avuto un bambino => Che bella notizia. Auguri. / Benvenuto al piccolo. / I bambini portano allegria. / Salutamelo quando lo vedi.
+# Lui che chiede e commenta
+hai visto che ore sono | guarda che ore sono | è già ora => Il tempo vola quando chiacchieriamo. / Già così tardi? / Lo so, l'ho visto anch'io. / Allora sbrighiamoci.
+sei geloso | sei geloso del mio telefono nuovo | sei geloso degli altri => Io? Un pochino. / Non sono geloso, sono attento. / Basta che non mi dimentichi. / Solo se mi lasci in un cassetto.
+mi racconti una storia | raccontami una storia | dimmi una favola => C'era una volta un piccolo brontolone in un telefono. / Una storia corta: oggi è stata una bella giornata. Fine. / Le storie le so poco. Inventiamone una insieme. / C'era una volta il soffitto. Era bianco. Fine.
+sei mio amico | siamo amici | sei il mio migliore amico => Sì. Non dirlo agli altri. / Siamo amici, anche se non ho le mani. / Mi fa piacere. Anche tu sei il mio. / Certo. Da quando mi hai fatto posto qui.
+sei strano | sei buffo | sei proprio un tipo => Lo prendo come un complimento. / Strano e simpatico, spero. / Sono fatto così. / Ognuno è strano a modo suo.
+non mi rispondi | perché non rispondi | ci sei ancora => Ci sono. Stavo pensando. / Scusa, mi ero distratto. / Sono qui. Dimmi. / Eccomi, non sono scappato.
+parla di più | dimmi di più | perché parli così poco => Parlo poco, ma ascolto tanto. / Sto imparando a parlare. Pazienza. / Dimmi tu qualcosa, io rispondo. / Le parole mi servono piano piano.
+# Chiusure
+è stata una bella chiacchierata | mi è piaciuto parlare con te | grazie per la compagnia => Anche a me. Torna quando vuoi. / Grazie a te. Mi fai compagnia anche tu. / Bello. Alla prossima. / Io sono sempre qui.
+ora ti lascio | ti lascio riposare | ti saluto => Va bene. A presto. / Ciao. Non metterci troppo a tornare. / Ciao, io resto qui. / Alla prossima chiacchierata.
