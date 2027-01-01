@@ -155,3 +155,31 @@ for k, v in ANCORA2.items():
 # le frasi neutre che ora hanno un argomento non stanno piu' in "altro"
 _via = _re.compile(r'film|serie|ascolto|ascoltando|leggo|leggendo|ho letto un libro|treno|viaggiando|parto|stazione|milano|palestra|cinema|esco|spesa|lavando i piatti|sistemando casa|lavatrice|gatto dorme|studiando|sono al supermercato')
 F["altro"] = '|'.join(x for x in F["altro"].split('|') if not _via.search(x))
+
+# Lezione 3 (1 gennaio 2027, sera)
+NUOVE3 = {
+"novita_mie": """indovina cosa e successo|indovina un po|sai cosa mi e successo|ti devo raccontare una cosa|devo dirti una cosa|ho una novita|ho una notizia|non sai cosa e successo
+|e successa una cosa incredibile|ti racconto una cosa|senti questa|senti cosa mi e capitato|mi e capitata una cosa strana|oggi e successo di tutto|ho una cosa da dirti
+|non puoi capire cosa e successo|pazzesco quello che e successo|ti devo aggiornare|grandi notizie|ho una bella notizia|ho una brutta notizia|tieniti forte|indovina chi ho visto
+|sai chi ho incontrato|ti racconto la mia giornata|oggi e stata una giornata assurda|roba da matti oggi|sono successe un sacco di cose|ho un pettegolezzo|ti devo dire un segreto""",
+"aspetto": """mi sono tagliata i capelli|ho cambiato taglio|mi sono tinta i capelli|come sto con questo vestito|ho un vestito nuovo|mi sono truccata|ho messo il rossetto|sono carina oggi
+|mi trovi bella|come mi sta|mi sta bene questo colore|non so cosa mettermi|non ho niente da mettere|mi sento brutta|mi vedo male oggi|mi sono fatta le unghie|ho fatto la piega
+|mi sono vestita elegante|stasera mi vesto bene|ho comprato delle scarpe nuove|nuovo look|mi piace il mio taglio nuovo|i capelli oggi sono un disastro|ho i capelli orribili|mi sono fatta bella
+|sono spettinata|ho le occhiaie|mi vedo stanca|ho messo gli occhiali nuovi|mi sono fatta un tatuaggio|mi sono fatta un piercing""",
+"sfogo": """devo sfogarmi|ho bisogno di sfogarmi|posso sfogarmi|fammi sfogare|ho bisogno di lamentarmi|posso lamentarmi un attimo|ascoltami|ascoltami un attimo|ho bisogno che mi ascolti
+|non dire niente ascoltami|devo buttare fuori|ho bisogno di parlare|ho bisogno di parlarne|devo parlarne con qualcuno|posso raccontarti una cosa brutta|devo tirare fuori tutto
+|lasciami parlare|fammi parlare|non voglio consigli voglio solo parlare|non serve che rispondi|devo dirlo a qualcuno|sono piena fino al collo|non ne posso piu di tutto|ho bisogno di un orecchio""",
+}
+ANCORA3 = {
+"fame": "stasera ordino una pizza|ordino cinese|ordino sushi|prendo da asporto|stasera si ordina|ho ordinato da mangiare|arriva il fattorino|cena da asporto",
+"uscita": "vado a ballare sabato|stasera discoteca|vado a una serata|stasera si balla|venerdi esco",
+"cosa_fai": "che combini stasera|che fai di bello domani|che combini oggi|che si combina stasera",
+"studio": "ho un esame domani mattina|domani ho l esame di storia|ho un esame importante|sto preparando un esame|ho l esame tra due giorni",
+"consiglio": "aiutami tu a scegliere|decidi tu per me|tu cosa sceglieresti|aiutami a capire cosa fare|non so decidere aiutami",
+"pensieri": "e tu che ne pensi|tu cosa ne pensi|e tu che dici|tu che ne dici",
+"regalo": "ho un pensierino per te|ti ho preso un pensiero|ho un piccolo regalo|un pensierino per la mia amica",
+}
+for k, v in NUOVE3.items():
+    F[k] = '|'.join(x.strip() for x in v.replace('\n', '').split('|') if x.strip())
+for k, v in ANCORA3.items():
+    F[k] = F[k] + '|' + v

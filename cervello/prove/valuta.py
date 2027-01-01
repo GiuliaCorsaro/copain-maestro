@@ -1,5 +1,5 @@
 import sys,json,base64,re,unicodedata,numpy as np
-sys.path.insert(0,'/home/claude/cervello/prove'); from esame import ESAME
+import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from esame import ESAME
 def liscia(t): t=unicodedata.normalize('NFD',t.lower()); t=''.join(c for c in t if not '\u0300'<=c<='\u036f'); return re.sub(r'\s+',' ',re.sub(r'[^a-z0-9 ]',' ',t)).strip()
 def carica(p):
     j=json.load(open(p)); f=lambda a:(np.frombuffer(base64.b64decode(a[1]),np.int8).astype(np.float32)*a[0])

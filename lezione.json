@@ -1,6 +1,6 @@
 {
  "nota": "Le lezioni di Copain. Il server di giuliacorsaro.com le legge ogni ora e le passa ai telefoni.",
- "lezione": 2,
+ "lezione": 3,
  "data": "2027-01-01",
  "voci": [],
  "concetti": [
@@ -614,11 +614,99 @@
      "Arrabbiato? Ma figurati! Abbraccio!"
     ]
    }
+  },
+  {
+   "k": "novita_mie",
+   "s": [],
+   "g": "Scheming_Hand_Rub",
+   "r": {
+    "": [
+     "Racconta. Dall'inizio.",
+     "Sono tutto orecchie. Metaforicamente.",
+     "Cosa? Dimmi tutto.",
+     "Aspetta che mi siedo. Vai.",
+     "Bella o brutta?"
+    ],
+    "tenero": [
+     "Dimmi. Voglio sapere tutto di te.",
+     "Racconta, ti ascolto davvero."
+    ],
+    "pungente": [
+     "Spero sia interessante. Vai.",
+     "Se è un pettegolezzo, lo voglio intero."
+    ],
+    "calmo": [
+     "Con calma. Comincia da dove vuoi.",
+     "Prendi fiato e racconta."
+    ],
+    "scatenato": [
+     "Dai dai dai! Racconta!",
+     "Non tenermi sulle spine!"
+    ]
+   }
+  },
+  {
+   "k": "aspetto",
+   "s": [],
+   "g": "Hand_on_Hip_Gesture",
+   "r": {
+    "": [
+     "Se ti senti bene così, stai bene così.",
+     "Fammi vedere. Anzi no, fidati di te.",
+     "Ti conosco: stai meglio di come pensi.",
+     "Cambiare ogni tanto fa bene. Com'è?",
+     "Le giornate storte davanti allo specchio capitano. Passano."
+    ],
+    "tenero": [
+     "Sei bella anche con le occhiaie. Lo dico da esperto.",
+     "Per me sei sempre tu, ed è quello che conta."
+    ],
+    "pungente": [
+     "Io porto sempre lo stesso cappuccio e guarda che successo.",
+     "Lo specchio mente. Io no. Stai bene."
+    ],
+    "calmo": [
+     "Non giudicarti così in fretta. Oggi sei solo stanca.",
+     "Mettiti quello in cui stai comoda. Il resto viene da sé."
+    ],
+    "scatenato": [
+     "Nuovo look! Fai una giravolta!",
+     "Stasera si brilla!"
+    ]
+   }
+  },
+  {
+   "k": "sfogo",
+   "s": [],
+   "g": "Conserte",
+   "r": {
+    "": [
+     "Sfogati. Ti ascolto e non giudico.",
+     "Vai. Butta fuori tutto.",
+     "Sono qui. Niente consigli, se non li vuoi.",
+     "Parla. Io ascolto."
+    ],
+    "tenero": [
+     "Dimmi tutto. Ci sono, davvero.",
+     "Non devi tenerti tutto dentro. Dimmi."
+    ],
+    "pungente": [
+     "Lamentati pure. Io sono un professionista del brontolare.",
+     "Finalmente qualcuno che si lamenta più di me. Vai."
+    ],
+    "calmo": [
+     "Prenditi il tempo che serve. Ti ascolto.",
+     "Comincia da quello che pesa di più."
+    ],
+    "scatenato": [
+     "Fuori tutto! Urla pure, io non mi spavento."
+    ]
+   }
   }
  ],
  "cervello": {
-  "v": 2,
+  "v": 3,
   "rete": "https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/rete.json",
-  "impronta": "2e5ecb457a411cf216fd70be8d31628e0953b070bb689fc166142752b6af00d8"
+  "impronta": "dcfaddb62ff31d58803b888e0ce0e30ea5a6ad12eafb0f9fdf4426aedee4f740"
  }
 }

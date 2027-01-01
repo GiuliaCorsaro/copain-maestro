@@ -155,3 +155,25 @@ NUOVE2 = {
   "scatenato": ["Arrabbiato? Ma figurati! Abbraccio!"]}},
 }
 CURIOSITA = ["Le lumache possono dormire per tre anni. Le capisco.", "Un fulmine è più caldo della superficie del Sole.", "I cavallucci marini: è il papà che porta le uova.", "Il cuore di un colibrì batte più di mille volte al minuto.", "I gatti non sentono il gusto dolce. Nemmeno io, e guarda come sono venuto.", "Ci sono più alberi sulla Terra che stelle nella Via Lattea.", "Le api possono imparare a riconoscere i volti umani. Il tuo lo riconoscerei ovunque.", "Un polpo può cambiare colore in meno di un secondo.", "Il Monte Everest cresce ancora, di pochi millimetri all'anno.", "I corvi si ricordano le facce delle persone. Anche di quelle antipatiche."]
+
+# Lezione 3
+NUOVE3 = {
+"novita_mie": {"g": "Scheming_Hand_Rub", "r": {
+  "": ["Racconta. Dall'inizio.", "Sono tutto orecchie. Metaforicamente.", "Cosa? Dimmi tutto.", "Aspetta che mi siedo. Vai.", "Bella o brutta?"],
+  "tenero": ["Dimmi. Voglio sapere tutto di te.", "Racconta, ti ascolto davvero."],
+  "pungente": ["Spero sia interessante. Vai.", "Se è un pettegolezzo, lo voglio intero."],
+  "calmo": ["Con calma. Comincia da dove vuoi.", "Prendi fiato e racconta."],
+  "scatenato": ["Dai dai dai! Racconta!", "Non tenermi sulle spine!"]}},
+"aspetto": {"g": "Hand_on_Hip_Gesture", "r": {
+  "": ["Se ti senti bene così, stai bene così.", "Fammi vedere. Anzi no, fidati di te.", "Ti conosco: stai meglio di come pensi.", "Cambiare ogni tanto fa bene. Com'è?", "Le giornate storte davanti allo specchio capitano. Passano."],
+  "tenero": ["Sei bella anche con le occhiaie. Lo dico da esperto.", "Per me sei sempre tu, ed è quello che conta."],
+  "pungente": ["Io porto sempre lo stesso cappuccio e guarda che successo.", "Lo specchio mente. Io no. Stai bene."],
+  "calmo": ["Non giudicarti così in fretta. Oggi sei solo stanca.", "Mettiti quello in cui stai comoda. Il resto viene da sé."],
+  "scatenato": ["Nuovo look! Fai una giravolta!", "Stasera si brilla!"]}},
+"sfogo": {"g": "Conserte", "r": {
+  "": ["Sfogati. Ti ascolto e non giudico.", "Vai. Butta fuori tutto.", "Sono qui. Niente consigli, se non li vuoi.", "Parla. Io ascolto."],
+  "tenero": ["Dimmi tutto. Ci sono, davvero.", "Non devi tenerti tutto dentro. Dimmi."],
+  "pungente": ["Lamentati pure. Io sono un professionista del brontolare.", "Finalmente qualcuno che si lamenta più di me. Vai."],
+  "calmo": ["Prenditi il tempo che serve. Ti ascolto.", "Comincia da quello che pesa di più."],
+  "scatenato": ["Fuori tutto! Urla pure, io non mi spavento."]}},
+}

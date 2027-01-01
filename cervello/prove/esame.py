@@ -54,3 +54,11 @@ ESAME.update({
  "schermo": ["sto guardando una serie bellissima", "ascolto musica in cuffia", "sto leggendo un romanzo"],
  "rapporto": ["sei arrabbiato con me adesso", "mi hai perdonato", "siamo ancora amici"],
 })
+ESAME.update({  # lezione 3: scritte prima di guardare il cervello
+ "novita_mie": ["indovina cosa mi e successo stamattina", "devo raccontarti una cosa assurda", "non ci crederai mai"],
+ "aspetto": ["mi sono fatta la frangia", "secondo te mi sta bene il rossetto rosso", "oggi mi vedo bruttissima"],
+ "sfogo": ["ho bisogno di sfogarmi un attimo", "lasciami lamentare cinque minuti", "ascoltami e basta"],
+})
+ESAME["cosa_fai"] += ["che combini di bello stasera"]
+ESAME["fame"] += ["stasera ordino giapponese"]
+ESAME["uscita"] += ["sabato vado a ballare"]
