@@ -117,7 +117,7 @@ def main():
         import insegnante; fi = os.path.join(CASA, 'insegnante.txt')
         if os.path.exists(fi):
             for l in open(fi, encoding='utf-8'):
-                if '=>' in l: a_, b_ = l.split('=>', 1); dall_insegnante.extend((m.strip(), r.strip()) for m in a_.split('|') for r in b_.split('/') if m.strip() not in esame)
+                if '=>' in l: a_, b_ = l.split('=>', 1); dall_insegnante.extend((m.strip(), r.strip()) for m in a_.split('|') for r in b_.split('/') if m.strip() not in esame and insegnante.pulita(r) and not insegnante.ASSISTENTE.search(r))
         def consegna(coppie, riga):
             dall_insegnante.extend(x for x in coppie if x[0] not in esame)
             with open(fi, 'a', encoding='utf-8') as o: o.write(riga.replace('\n', ' ') + '\n')
