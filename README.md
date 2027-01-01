@@ -15,3 +15,7 @@ La rete che inventa frasi parola per parola (la stessa di `Lingua.java`), allena
 - La sua voce: `voce1.txt`, `voce2.txt`, `voce_esistente.txt` (le sue battute), `voce_schemi.txt` (schemi di frasi quotidiane). Scritte apposta, nessun dato personale.
 - La grammatica dell'italiano scritto viene anche da frasi dei treebank Universal Dependencies italiani (ISDT, VIT, ParTUT, licenze CC BY-NC-SA): usate solo per allenare, non ripubblicate qui. Copain è un progetto gratuito e non commerciale.
 - `sue` in `lezione.json`: frasi inventate dalla sua rete, scelte dal maestro senza ritoccarle.
+
+## Cervello in linea (VPS)
+
+`vps/installa.sh` installa su un VPS Ubuntu 24.04 il programma `lingua/in_linea.py`: legge in continuo da fonti libere (`lingua/fonti.py`: Tatoeba, Wikiquote, Wikisource, Project Gutenberg, Wikipedia, frasi vere anonime dell'alveare), allena il transformer in prova tenendo sempre la sua voce, si misura ogni 400 passi sulle stesse prove e pubblica in `http://<server>/` (parla.q, parla.json, pezzi.json, stato.json) solo quando migliora. Non legge chat di nessuno.

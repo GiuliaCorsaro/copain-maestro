@@ -1,0 +1,65 @@
+"""Dove legge il cervello in linea. Solo fonti libere (licenze aperte o pubblico dominio), lette piano e con nome chiaro.
+Ogni fonte e' un generatore di testi (stringhe); chi legge li spezza in frasi, li pulisce e li tiene una volta sola.
+Pesi: quante frasi prendere da ciascuna rispetto alle altre. La sua voce (scambi del maestro) non e' qui: la mescola l'allenatore."""
+import json, time, gzip, bz2, io, re, os, random, tarfile, urllib.request, urllib.parse
+
+AGENTE = 'CopainLettore/1.0 (https://giuliacorsaro.com; companion che impara l\'italiano; una richiesta al secondo)'
+PAUSA = float(os.environ.get('PAUSA', 1.0))
+
+def prendi(url, tempo=60, byte=False):
+    r = urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept-Encoding': 'identity'})
+    with urllib.request.urlopen(r, timeout=tempo) as f: b = f.read()
+    time.sleep(PAUSA); return b if byte else b.decode('utf-8', 'replace')
+
+def wiki(sito, n=20):
+    """Pagine a caso di un progetto Wikimedia in italiano (Wikipedia, Wikiquote, Wikisource): solo testo, senza tabelle."""
+    q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'generator': 'random', 'grnnamespace': 0, 'grnlimit': n,
+                                'prop': 'extracts', 'explaintext': 1, 'exlimit': 'max', 'exsectionformat': 'plain'})
+    j = json.loads(prendi(f'https://{sito}/w/api.php?{q}'))
+    for p in (j.get('query', {}).get('pages', {}) or {}).values():
+        t = p.get('extract') or ''
+        if len(t) > 200: yield t
+
+def tatoeba(cartella):
+    """Frasi brevi e quotidiane (Tatoeba, CC BY 2.0 FR): si scarica una volta l'elenco italiano, poi si legge a pezzi."""
+    f = os.path.join(cartella, 'tatoeba_ita.txt')
+    if not os.path.exists(f):
+        b = prendi('https://downloads.tatoeba.org/exports/per_language/ita/ita_sentences.tsv.bz2', 600, True)
+        with open(f, 'w', encoding='utf-8') as o:
+            for l in bz2.decompress(b).decode('utf-8', 'replace').splitlines():
+                c = l.split('\t')
+                if len(c) >= 3: o.write(c[2].strip() + '\n')
+    righe = open(f, encoding='utf-8').read().splitlines(); random.shuffle(righe)
+    for i in range(0, len(righe), 200): yield '\n'.join(righe[i:i + 200])
+
+def gutenberg(cartella):
+    """Libri italiani di pubblico dominio (Project Gutenberg, tramite l'elenco di gutendex)."""
+    fatti = os.path.join(cartella, 'gutenberg_letti.txt'); letti = set(open(fatti).read().split()) if os.path.exists(fatti) else set()
+    url = 'https://gutendex.com/books/?languages=it'
+    while url:
+        j = json.loads(prendi(url))
+        for b in j.get('results', []):
+            k = str(b['id'])
+            if k in letti or b.get('copyright'): continue
+            tx = next((v for f_, v in b.get('formats', {}).items() if f_.startswith('text/plain')), None)
+            if not tx: continue
+            t = prendi(tx, 120)
+            i = t.find('*** START'); j_ = t.find('*** END'); t = t[t.find('\n', i) + 1 if i >= 0 else 0: j_ if j_ > 0 else len(t)]
+            open(fatti, 'a').write(k + '\n'); letti.add(k)
+            for p in range(0, len(t), 20000): yield t[p:p + 20000]
+        url = j.get('next')
+
+def alveare():
+    """Le frasi vere che i telefoni non hanno capito (anonime, con consenso): poche, ma sono la lingua di chi gli parla."""
+    j = json.loads(prendi('https://giuliacorsaro.com/compagni/api.php?a=frasi_vere'))
+    t = [x for x in (j.get('frasi') or []) if isinstance(x, str)] if isinstance(j, dict) else []
+    if t: yield '\n'.join(x[:1].upper() + x[1:] + ('' if x[-1:] in '.?!' else '.') for x in t)
+
+FONTI = {  # nome: (peso, fabbrica)
+    'tatoeba': (4, lambda c: tatoeba(c)),
+    'wikiquote': (2, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikiquote.org'))),
+    'wikisource': (2, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikisource.org'))),
+    'gutenberg': (2, lambda c: gutenberg(c)),
+    'alveare': (1, lambda c: (t for _ in iter(int, 1) for t in alveare() for _ in [time.sleep(3600)])),
+    'wikipedia': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikipedia.org'))),
+}
