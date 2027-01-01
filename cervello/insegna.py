@@ -183,3 +183,11 @@ for k, v in NUOVE3.items():
     F[k] = '|'.join(x.strip() for x in v.replace('\n', '').split('|') if x.strip())
 for k, v in ANCORA3.items():
     F[k] = F[k] + '|' + v
+
+# Lezione 4: parlare di qualcuno non vuol dire che sia successo qualcosa di brutto
+ANCORA4 = {
+"altro": "mia sorella mi ha scritto|mia madre mi ha telefonato|mi ha scritto mia cugina|ho parlato con mia nonna|mio padre mi ha mandato un messaggio|la mia amica mi ha chiamato|ho sentito la mia migliore amica|mio fratello e passato da casa|il mio ragazzo e in ufficio|la mia coinquilina sta cucinando|mia zia mi ha mandato gli auguri|il mio collega e in ferie|ho visto mia cugina|mio nonno mi ha raccontato una storia|mia madre e al mare",
+"litigio": "ho discusso con mia sorella|io e mia madre abbiamo litigato|mio fratello mi ha insultata|la mia amica mi ha trattata malissimo",
+}
+for k, v in ANCORA4.items():
+    F[k] = F[k] + '|' + v
