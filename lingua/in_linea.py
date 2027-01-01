@@ -145,8 +145,9 @@ def main():
     while True:
         # meta' della riga e' conversazione (la sua voce + l'insegnante), meta' lettura: cosi' impara a rispondere, non solo a leggere
         nv = pesca_nuove(B // 3); ripasso.extend(nv); del ripasso[:max(0, len(ripasso) - 300000)]
-        # gli scambi del maestro sono pochi: se ripassati troppo si imparano a memoria, quindi ne entra solo un ottavo; l'insegnante fino a un quarto
-        ni = min(len(dall_insegnante), B // 4); es = [Tf.riga(z, None, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in random.sample(mia, B // 8)]
+        # il maestro guida, l'insegnante locale aiuta: finche' gli scambi del maestro sono pochi ne entra un ottavo (se no li impara a memoria), poi cresce fino a un quarto; l'insegnante resta sempre sotto il maestro
+        nm = max(B // 8, min(B // 4, len(mia) * B // 80000)); ni = min(len(dall_insegnante), max(1, nm // 2))
+        es = [Tf.riga(z, None, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in random.sample(mia, nm)]
         if ni: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), ni)]
         if ripasso: es += [Tf.riga(z, None, s, T) for s in random.sample(ripasso, min(len(ripasso), max(0, B - len(es))))]
         for X, Y, W in Tf.lotti(es, len(es)): M.passo(X, Y, W)

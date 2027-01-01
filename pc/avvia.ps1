@@ -25,8 +25,8 @@ if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
     $ha = (& $py -c "try:`n import torch; print(torch.cuda.is_available())`nexcept Exception:`n print(False)" 2>$null | Select-Object -Last 1)
     if ($ha -eq 'True') { Write-Host "PyTorch vede la scheda grafica." -ForegroundColor Green } else { Write-Host "PyTorch non vede la scheda grafica: continuo senza (va bene lo stesso)." } }
   $ol = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"
-  # l'insegnante locale solo se lo si chiede (Giulia preferisce le lezioni del maestro): $env:COPAIN_INSEGNANTE = 'si' prima di lanciare
-  if ($env:COPAIN_INSEGNANTE -ne 'si') { $ol = '' }
+  # l'insegnante locale e' un aiuto al maestro; per spegnerlo: $env:COPAIN_INSEGNANTE = 'no' prima di lanciare
+  if ($env:COPAIN_INSEGNANTE -eq 'no') { $ol = '' }
   elseif (-not (Test-Path $ol)) { Write-Host "Installo Ollama..."; winget install -e --id Ollama.Ollama --silent --accept-package-agreements --accept-source-agreements | Out-Null }
   if ($ol -and (Test-Path $ol)) {
     if (-not (Get-Process ollama -ErrorAction SilentlyContinue)) { Start-Process -FilePath $ol -ArgumentList 'serve' -WindowStyle Hidden; Start-Sleep 5 }
