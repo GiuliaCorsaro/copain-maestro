@@ -42,9 +42,28 @@ def lettore(nome):
             with serr: stato['errori'][nome] = f'{time.strftime("%d/%m %H:%M")} {type(e).__name__}: {str(e)[:160]}'
             log('lettore', nome, e); time.sleep(attesa); attesa = min(attesa * 2, 3600)
 
+def dati_nuovi():
+    """Senza git (sul PC): scarica dall'archivio del maestro solo i testi degli esempi (coppieN.txt, voce_giudicata.txt). Solo testo, mai codice."""
+    import urllib.request
+    l = json.loads(urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/GiuliaCorsaro/copain-maestro/contents/lingua', headers={'User-Agent': 'Copain'}), timeout=30).read())
+    n = 0
+    for f in l:
+        nome = f.get('name', '')
+        if not re.fullmatch(r'coppie\d+\.txt|voce_giudicata\.txt', nome) or f.get('size', 0) > 2_000_000: continue
+        dest = os.path.join(QUI, nome)
+        if os.path.exists(dest) and os.path.getsize(dest) == f['size']: continue
+        t = urllib.request.urlopen(f['download_url'], timeout=60).read().decode('utf-8')
+        with open(dest + '.nuovo', 'w', encoding='utf-8') as o: o.write(t)
+        os.replace(dest + '.nuovo', dest); n += 1
+    if n: log('esempi nuovi dal maestro:', n, 'file')
+
 def voce():
-    try: subprocess.run(['git', '-C', os.path.dirname(QUI), 'pull', '-q'], timeout=120)
-    except Exception as e: log('git', e)
+    if os.path.isdir(os.path.join(os.path.dirname(QUI), '.git')):
+        try: subprocess.run(['git', '-C', os.path.dirname(QUI), 'pull', '-q'], timeout=120)
+        except Exception as e: log('git', e)
+    else:
+        try: dati_nuovi()
+        except Exception as e: log('esempi dal maestro', e)
     import importlib; importlib.reload(A); d = A.dati()
     return d, [(None, f) for f in d['voce']] + list(d['coppie'])
 
