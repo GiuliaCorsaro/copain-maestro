@@ -708,5 +708,11 @@
   "v": 3,
   "rete": "https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/rete.json",
   "impronta": "dcfaddb62ff31d58803b888e0ce0e30ea5a6ad12eafb0f9fdf4426aedee4f740"
+ },
+ "grande": {
+  "v": 1,
+  "file": "https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/grande.bin",
+  "impronta": "7fecceb8b6a1d70209f2ef78741b4df893a2482645499ac6c698ceda042b6954",
+  "byte": 12811714
  }
 }
