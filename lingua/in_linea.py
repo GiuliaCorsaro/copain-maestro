@@ -69,6 +69,7 @@ def main():
     P = json.load(open(fp, encoding='utf-8')); esame = {mm for mm, _ in P['coppie']} | set(P['voce'])
     prove = [[Tf.riga(z, None, f, T) for f in P['voce']], [Tf.riga(z, None, f, T) for f in P['pub']], [Tf.riga(z, mm, r, T) for mm, r in P['coppie']]]
     mia = [x for x in mia if (x[0] or x[1]) not in esame]
+    for x in P['voce'] + P['pub'] + [r for _, r in P['coppie']]: visti.add(hashlib.blake2b(x.lower().encode(), digest_size=8).digest())  # le frasi delle prove non si leggono mai
     best = json.load(open(os.path.join(PUB, 'parla.json'))).get('esito', {}).get('voto', 1e9) if os.path.exists(os.path.join(PUB, 'parla.json')) else 1e9
     if os.environ.get('PROVA'): fonti.FONTI = {'prova': (1, lambda c: (open(os.environ['PROVA'], encoding='utf-8').read()[i:i + 5000] for i in range(0, 10 ** 7, 5000)))}; nuove.clear(); nuove['prova'] = collections.deque(maxlen=20000)
     for n in fonti.FONTI: threading.Thread(target=lettore, args=(n,), daemon=True).start()
