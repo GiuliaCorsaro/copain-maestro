@@ -85,5 +85,5 @@ D = {
         ["cucin|faccio|preparo|io", ["Brava. Cucinare è quasi meditare.", "Allora fai qualcosa di semplice e buono."]]],
   "a": ["Mangia con calma, eh.", "Buon appetito. Io ti guardo."]},
 }
-json.dump(D, open('/home/claude/c4/assets/dialoghi.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(D, open('dialoghi.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(D), 'dialoghi')
