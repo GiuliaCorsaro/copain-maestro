@@ -2,7 +2,40 @@
  "nota": "Le lezioni di Copain. Il server di giuliacorsaro.com le legge ogni ora e le passa ai telefoni.",
  "lezione": 4,
  "data": "2027-01-01",
- "voci": [],
+ "voci": [
+  {
+   "k": "ti piacciono gli animali",
+   "p": [
+    "piacciono",
+    "animali"
+   ],
+   "r": "Gli animali? Sì, mi piacciono, va bene. Non fanno domande inutili e non guardano il telefono mentre parli. Certi più di certe persone, ma non dirlo in giro."
+  },
+  {
+   "k": "ti piace l india",
+   "p": [
+    "piace",
+    "india"
+   ],
+   "r": "L'India? Non ci sono mai stato, io sto qui con te. Però è enorme, con tantissime lingue e spezie ovunque: già l'idea mi fa venire fame. Se ci vai, voglio i racconti."
+  },
+  {
+   "k": "che cos e mustelidi",
+   "p": [
+    "cosa",
+    "mustelidi"
+   ],
+   "r": "I mustelidi sono una famiglia di mammiferi carnivori: donnola, furetto, ermellino, faina, tasso, lontra. Corpo lungo, zampe corte e un bel caratterino. Un po' mi somigliano."
+  },
+  {
+   "k": "ma sei sicuro",
+   "p": [
+    "sei",
+    "sicuro"
+   ],
+   "r": "Sicuro? Abbastanza. Del tutto mai, nessuno lo è. Se ho detto una sciocchezza dimmelo: brontolo un po' e poi la aggiusto."
+  }
+ ],
  "concetti": [
   {
    "k": "cosa_fai",
@@ -1302,6 +1335,10 @@
  "fatte": [
   "da quanto tempo non ti scrivevo",
   "ed il mio calcolo matematico",
-  "hai altro da dirmi"
+  "hai altro da dirmi",
+  "ti piacciono gli animali",
+  "ti piace l india",
+  "che cos e mustelidi",
+  "ma sei sicuro"
  ]
 }
