@@ -9,6 +9,10 @@ Regole che non cambiano:
 
 Passi:
 0. Frasi vere: leggi con WebFetch https://giuliacorsaro.com/compagni/api.php?a=frasi_vere (frasi anonime che almeno tre telefoni non hanno capito). Usale come spunto per esempi e argomenti nuovi, riscritte a parole tue. Mai nell'esame, mai nomi.
+0b. Domande al maestro: leggi con WebFetch https://giuliacorsaro.com/compagni/api.php?a=domande (sono quelle per cui qualcuno ha toccato «Chiedilo al maestro»; `k` è la chiave). Per ognuna:
+    - se è di carattere generale (una parola, un fatto, un modo di dire, come si risponde a una frase), scrivi la risposta con la sua voce, corta e vera, in `lezione.json` → `voci`: `{"p": [2-4 parole chiave della domanda, senza articoli], "r": "la risposta"}`; niente fatti inventati, se non sei sicuro dillo con parole sue;
+    - se dipende da chi scrive (quando ci siamo sentiti, i suoi conti, le sue persone) o contiene dati personali, non rispondere: è un lavoro per l'app, annotalo nel registro;
+    - in ogni caso aggiungi `k` a `lezione.json` → `fatte`, così non torna più nell'elenco.
 1. Scrivi 20-30 frasi nuove, come le direbbe una persona vera al suo compagno, su argomenti che ci sono già o che mancano. Mettine un terzo nell'esame (`ESAME.update(...)`) PRIMA di guardare come le capisce.
 2. Prova il cervello attuale: `cd cervello && ESAME=1 OUT=/tmp/e.json python3 addestra.py && python3 prove/valuta.py /tmp/e.json -v`. Guarda dove sbaglia.
 3. In `insegna.py` aggiungi un blocco nuovo (`NUOVE3`, `ANCORA3`, ...) con esempi vicini agli errori (mai le frasi dell'esame). Al massimo 3 argomenti nuovi al giorno, ognuno con almeno 25 esempi.
