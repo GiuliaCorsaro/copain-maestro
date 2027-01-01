@@ -1,7 +1,8 @@
 # Cervello in linea di Copain sul PC Windows: installa quello che serve e lo avvia in una finestra ridotta a icona.
 # Uso, in PowerShell:  irm https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/pc/avvia.ps1 | iex
 # Si puo' rilanciare quando vuoi: aggiorna il programma e riparte da dove era arrivato.
-$ErrorActionPreference = 'Stop'
+# i programmi esterni (pip, ollama) scrivono avvisi sull'uscita degli errori: non devono fermare tutto
+$ErrorActionPreference = 'Continue'
 $base = Join-Path $env:USERPROFILE 'copain'; $casa = Join-Path $base 'cervello'; $ud = Join-Path $base 'ud'
 New-Item -ItemType Directory -Force -Path $base, $casa, $ud | Out-Null
 Write-Host "== Copain: preparo il cervello in linea sul PC =="
@@ -13,14 +14,16 @@ $py = Trova-Python
 if (-not $py) { Write-Host "Installo Python 3.12..."; winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Null; $py = Trova-Python }
 if (-not $py) { Write-Host "Non trovo Python dopo l'installazione: chiudi e riapri PowerShell e rilancia la riga."; return }
 Write-Host "Python: $py"
-& $py -m pip install --user --quiet --disable-pip-version-check numpy
+& $py -m pip install --user --quiet --disable-pip-version-check --no-warn-script-location numpy 2>$null
 
 # 1b. Scheda grafica NVIDIA: PyTorch con CUDA (circa 2,5 GB, una volta sola) e l'insegnante (Ollama + mistral-nemo, circa 7 GB)
 $gpu = $false; $insegnante = ''
 if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
   $gpu = $true
-  $ha = & $py -c "import torch,sys; sys.stdout.write(str(torch.cuda.is_available()))" 2>$null
-  if ($ha -ne 'True') { Write-Host "Installo PyTorch per la scheda grafica (qualche minuto)..."; & $py -m pip install --user --quiet --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cu124 }
+  $ha = (& $py -c "try:`n import torch; print(torch.cuda.is_available())`nexcept Exception:`n print(False)" 2>$null | Select-Object -Last 1)
+  if ($ha -ne 'True') { Write-Host "Installo PyTorch per la scheda grafica (qualche minuto)..."; & $py -m pip install --user --quiet --disable-pip-version-check --no-warn-script-location torch --index-url https://download.pytorch.org/whl/cu124 2>$null
+    $ha = (& $py -c "try:`n import torch; print(torch.cuda.is_available())`nexcept Exception:`n print(False)" 2>$null | Select-Object -Last 1)
+    if ($ha -eq 'True') { Write-Host "PyTorch vede la scheda grafica." -ForegroundColor Green } else { Write-Host "PyTorch non vede la scheda grafica: continuo senza (va bene lo stesso)." } }
   $ol = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"
   if (-not (Test-Path $ol)) { Write-Host "Installo Ollama..."; winget install -e --id Ollama.Ollama --silent --accept-package-agreements --accept-source-agreements | Out-Null }
   if (Test-Path $ol) {
