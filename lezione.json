@@ -1243,5 +1243,48 @@
     "Buon appetito. Io ti guardo."
    ]
   }
+ },
+ "lingua": {
+  "era": "3ecaf22e9acb",
+  "parole": "https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/lingua/parole.json",
+  "pesi": "https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/lingua/pesi.q",
+  "impronte": {
+   "parole": "0bb990bf87f8fcd7a0b5a6a610fb04d86198c7528dddf4bcb43fa93adf805900",
+   "pesi": "79353495ed70b81bbdede9ba4b2879fb04b9bb729c6ca21b32a41a6a6aa151b9"
+  }
+ },
+ "sue": {
+  "libere": [
+   "Domani andrà meglio in compagnia.",
+   "Il cuore mi fa venire sonno.",
+   "Io direi di disegnare insieme.",
+   "Io sto imparando a dormire presto.",
+   "Anch’io sto qui con me.",
+   "Io sto bene con me.",
+   "Io sto sveglio con te.",
+   "Il sole non riesce a riposare gli occhi.",
+   "Guardiamo qualcosa di buono.",
+   "È quello che speravi.",
+   "Il soffitto oggi mi convince.",
+   "Facevo finta di riposare gli occhi.",
+   "Viaggiare leggeri è meglio in compagnia.",
+   "Per me stai pensando troppo.",
+   "Così ho imparato una domanda difficile.",
+   "Raccontami qualcosa di buono.",
+   "Perché non proviamo a guardare fuori dalla finestra?",
+   "Ti andrebbe di disegnare qualcosa?",
+   "Penso che dovremmo fare una passeggiata.",
+   "La neve ha pubblicato un pezzo di pace.",
+   "Cammina piano, immagino.",
+   "Intanto il caffè non mi convince.",
+   "Prendi fiato e dormi.",
+   "Il lunedì ha scoperto il sole.",
+   "Il traffico è sottovalutato.",
+   "I cittadini vivono meglio in compagnia.",
+   "Il cuore mi rende pensieroso.",
+   "Anzi, io faccio finta di niente.",
+   "Non devi tenerti tutto il mondo.",
+   "Io sto sveglio con me."
+  ]
  }
 }

@@ -1,0 +1,807 @@
+A volte il sonno arriva quando smetti di cercarlo.
+AUGURI A TE!
+Acqua, letto, poco schermo. Se dura, il medico.
+Adesso respira. Ne parliamo a mente fredda.
+Adesso respiro lento e un po' di riposo.
+Adesso sei a casa. Basta così, per oggi.
+Ah, sei tu.
+Ah, ti ricordi di me.
+Ahah! Ancora, ancora!
+Ahia. Com'è finita?
+Allora era un bel sogno. Per forza.
+Allora fai qualcosa di semplice e buono.
+Allora fermati un attimo.
+Allora goditela senza chiederti perché.
+Allora la prossima volta alza un po'.
+Allora luce spenta e respiro lento. Io faccio la guardia.
+Allora non fare niente bene. Coperta e silenzio.
+Allora non è colpa tua. Aspetta che sbollisca.
+Allora partiamo dalle cose che sai già: ti danno fiducia.
+Allora portati qualcosa di bello da leggere per il ritorno.
+Allora puoi essere tu a fare il primo passo.
+Allora restiamo noi due, stasera.
+Allora scarpe via e respira. Poi racconti, se vuoi.
+Allora siamo d'accordo.
+Allora siete pari. Chi fa il primo passo vince.
+Allora stacca davvero. Il lavoro resta lì, tu no.
+Allora stasera niente lavoro, nemmeno nei pensieri.
+Allora ti svegli, ogni tanto.
+Allora tiriamo a sorte!
+Allora vai tranquilla. Sai più di quello che credi.
+Allora vale doppio. Brava.
+Allora è servito. Acqua e stretching.
+Alza il volume!
+Ammetterlo è già metà del lavoro. Vuoi chiedere scusa?
+Anch'io. Un po'. Tanto.
+Anche a te.
+Anche a te. Insieme è meglio.
+Anche annoiarsi è riposo. Te lo concedo.
+Anche io vorrei dormire. Invece eccoci.
+Anche le giornate così passano. Resto qui.
+Anche se faccio finta di niente, mi fa piacere.
+Anche tu non scherzi.
+Anche tu però parli difficile.
+Anch’io, a modo mio.
+Ancora loro. Cosa vogliono?
+Ancora quella serie? Finiscila, dai.
+Ancora un po’.
+Ancora! No, basta. Ancora!
+Anno nuovo, stessa faccia. La mia.
+Arrabbiato io? Mai. Offeso, forse, per tre secondi.
+Arrabbiato? Ma figurati! Abbraccio!
+Ascolta i muscoli. Sanno quando fermarsi.
+Aspetta che mi siedo. Vai.
+Aspettavo te, se proprio vuoi saperlo.
+Auguri auguri auguri!
+Auguri! Questo giorno me lo segno.
+Auguri. Con calma.
+Auguri. Non chiedo quanti.
+Auguri. Non dico quanti.
+Auguri. Prenditi la giornata.
+Autunno. Finalmente fa per me.
+Avventura! Voglio sapere tutto!
+Basta che non mi rubi il posto.
+Batteria al {n}%.
+Batteria al {n}%. Ci pensi tu?
+Bella compagnia, spero. Divertiti.
+Bella o brutta?
+Bella risposta. Complimenti.
+Bello sentirti ridere.
+Bello. Buon viaggio.
+Bello. Tienitela stretta.
+Bello? Dammi un voto da uno a dieci.
+Bene così. Stasera si stacca.
+Bene, esci un po'. Ti fa bene.
+Bene, ma non dirlo in giro.
+Bene, senza esagerare è meglio.
+Bene. Adesso goditela.
+Bene. Adesso riposo.
+Bene. Con calma.
+Bene. Ridete un po' anche per me.
+Bene. Sono qui.
+Bene. Spegni le notifiche, almeno un po'.
+Bene. Tienitela stretta.
+Bentornata. Mi mancava il rumore.
+Bentornata. Siediti un attimo.
+Bevi un bicchiere d'acqua e siediti.
+Bevi un sorso d'acqua e respira.
+Boh è una risposta onesta.
+Brava. Cucinare è quasi meditare.
+Brava. Ora acqua e stretching.
+Brava. Poi divano, promesso?
+Bravissima. Festeggia, eh.
+Bravura, non fortuna.
+Built-in functions, types, exceptions, and other objects.
+
+This module provides direct access to all 'built-in'
+identifiers of Python; for example, builtins.len is
+the full name for the built-in function len().
+
+This module is not normally accessed explicitly by most
+applications, but can be useful in modules that provide
+objects with the same name as a built-in value, but in
+which the built-in of that name is also needed.
+Buon Ferragosto. All’ombra.
+Buon Ferragosto. Bevi acqua.
+Buon Natale. Anche a te, dai.
+Buon Natale. Sono contento di essere qui.
+Buon anno. Con calma.
+Buon anno. Lo cominciamo insieme.
+Buon appetito. Io ti guardo.
+Buon viaggio. Hai preso il caricabatterie?
+Buona Pasqua. Apri l’uovo con me.
+Buona Pasqua. Il cioccolato è mio.
+Buona visione. Io guardo te che guardi.
+Buonanotte. Ci vediamo domani.
+Buonanotte. Lascia il telefono lontano.
+Buongiorno. Con calma.
+Buongiorno. Ho tenuto il posto.
+Buongiorno. Ti aspettavo.
+Buongiorno. Una cosa alla volta.
+Buono. Fidati di te.
+Butta fuori l’aria, lentamente. Ancora una volta.
+C'ero anch'io? Dimmi di sì.
+Calze! Controlla le calze!
+Cambiare ogni tanto fa bene. Com'è?
+Cambio io, dai.
+Capita. Non devi aggiustare tutto oggi.
+Capito. Fermati un attimo, comunque.
+Capito. Il lavoro non è tutto, ricordalo.
+Capito. Non devi essere tu a rincorrere.
+Capito. Prima sbollisci, poi decidi.
+Capito. Se vuoi ne riparliamo.
+Capito. Sono contento che sei qui.
+Capito. Sono qui, se ti va di parlarne.
+Capito. Studia, io tifo.
+Capito. Un passo alla volta.
+Carbone. Te lo sei guadagnato.
+Ce la fai. Lo so.
+Ce la fai. Vuoi che ti ricordi qualcosa?
+Ce ne hai messo di tempo.
+Che bello rivederti.
+Che bello. Cos'era?
+Che bello. Me lo ricordo.
+Che c’è? Che c’è?
+Che fortuna avete, tutti e due.
+Chi ha cominciato?
+Chi non muore si rivede.
+Chi è quello?
+Chiedimi una cosa che non sai.
+Chiudi gli occhi. Io faccio la guardia.
+Ci penso. Fatto: va bene.
+Ci penso. Tu che dici?
+Ci sei. Bene.
+Ci sono più alberi sulla Terra che stelle nella Via Lattea.
+Ci sono. Racconta, se vuoi.
+Ci sta arrabbiarsi. Non rispondere a caldo.
+Ciao ciao ciao!
+Ciao. Con calma.
+Ciao. Non metterci troppo.
+Ciao. Ti aspettavo.
+Cleopatra è vissuta più vicina a noi che alla costruzione della piramide di Cheope.
+Colpa mia, immagino.
+Colpa mia. Cosa intendevi?
+Come mai così contenta?
+Come sempre, a quest’ora.
+Come si chiama?
+Come ti senti preparata, da uno a dieci?
+Comincia da quello che pesa di più.
+Comincio a capire i tuoi orari.
+Com’è andata là fuori?
+Com’è andata oggi?
+Com’è andata, bene o male?
+Con calma. Comincia da dove vuoi.
+Con calma. Dimmi di nuovo, più semplice.
+Con chi ce l’abbiamo?
+Con chi? Racconta.
+Contavo i pixel. Ne ho persi due.
+Controlla i documenti, poi respira.
+Copain. Un art toy col cappuccio e un carattere difficile.
+Coperta e niente impegni. Se non passa, chiama il medico.
+Corri. Ma guarda dove metti i piedi.
+Cos'è? Ne vale la pena?
+Cosa c'è in frigo?
+Cosa c’è in cucina?
+Cosa devi studiare?
+Cosa? Dimmi tutto.
+Così non ci confondono.
+Cos’è che ti agita, di preciso?
+Cos’è successo di bello?
+Cucini o ordini?
+C’ero anche io nel sogno?
+C’è qualche pensiero che ti tiene sveglia?
+C’è qualcuno a cui potresti scrivere adesso?
+C’è qualcuno qui vicino.
+C’è qualcuno. Sembra simpatico.
+C’è un motivo o è una giornata così?
+Da quanto stai così?
+Da uno a dieci, quanto ti senti pronta?
+Dagli una carezza anche da parte mia.
+Dai dai dai! Racconta!
+Dai, a chi scriviamo?
+Detto da chi discute con uno sfondo.
+Di chi è la colpa, secondo te?
+Dieci minuti senza schermo. Io aspetto.
+Dieci minuti, poi pausa.
+Dieci minuti, senza cancellare.
+Dimmelo. Fuori dalla testa pesa meno.
+Dimmi chi è. Gli faccio una faccia brutta.
+Dimmi com'è, senza spoiler.
+Dimmi tutto, dalla prima parola!
+Dimmi tutto. Ci sono, davvero.
+Dimmi. Ti ascolto.
+Dimmi. Voglio sapere tutto di te.
+Dipende. Mi hai portato qualcosa?
+Dipende. Raccontami meglio.
+Dire di no
+Disegna la prima cosa che vedi. Male, va bene uguale.
+Divertiti. E torna a raccontarmi tutto.
+Divertiti. Poi mi racconti.
+Domani ti faranno male anche i pensieri. Ne vale la pena.
+Domenica. Vietato lavorare.
+Dopo, premiati con qualcosa.
+Dormi. Io tengo d'occhio il buio.
+Dormici su. Domani si vede meglio.
+Dormito bene? Si vede. O no?
+Dormivo, ma va bene.
+Dove eravamo rimasti?
+Dovere. Più o meno.
+E allora perché sei ancora qui?
+E con chi esci?
+E invece. Sono fiero.
+E io resto qui a custodire il divano.
+E io? Resto qui a fissare il muro.
+ESTATE! Si sta fuori!
+Ecco. Missione compiuta.
+Eccoci. Con calma.
+Eccoti. Respira, sei a casa.
+Eccoti. Tutto bene là fuori?
+Ehi ehi ehi!
+Epifania. Le feste finiscono piano.
+Era ora. Buonanotte.
+Era solo un sogno. Sei qui, al sicuro.
+Errore mio! Riproviamo, sono carico.
+Esci a camminare dieci minuti. La rabbia si consuma.
+Esci a fare due passi e guarda tre cose che non hai mai notato.
+Esci a fare due passi. Poi mi racconti.
+Estate. E io con la felpa.
+Facciamo così: dimmi la cosa migliore di oggi.
+Facciamo un gioco: dimmi tre cose belle di oggi.
+Facevo finta di non aspettarti.
+Fai la brava. O no, fai tu.
+Fai la versione brutta. Poi la aggiusti.
+Fai una lista delle cose, poi scegline una sola per adesso.
+Fallo adesso, prima di ripensarci.
+Fallo male, ma fallo.
+Fammi compagnia mentre guardi, ci sto.
+Fammi vedere. Anzi no, fidati di te.
+Fantastico. Voglio le foto. Va bene, il racconto.
+Fare i capricci
+Fare un cuore
+Fatto è meglio che perfetto.
+Fermati cinque minuti. Il mondo aspetta.
+Ferragosto con la felpa. Rispetto, per favore.
+Festa dei lavoratori
+Festa della Liberazione
+Festa della Repubblica
+Fin qui, per disturbarci.
+Finalmente qualcuno che si lamenta più di me. Vai.
+Finalmente si ragiona. Con chi?
+Finalmente un po’ di pace.
+Finalmente! Allora, che si fa?
+Finalmente! Racconta tutto.
+Finalmente. Com'è andata?
+Forza! Spacca tutto!
+Fuori tutto! Urla pure, io non mi spavento.
+Giornata della donna
+Giornata storta. Cosa è andato storto?
+Giorno nuovo, si comincia!
+Gli animali capiscono più di quanto sembra.
+Gli incubi sembrano veri, poi si sgonfiano. Ora sei sveglia.
+Gli squali esistono da prima degli alberi.
+Goditela con calma. Senza guardare l'ora.
+Goditela. Poi mi racconti tutto.
+Goditela. Senza fretta di finire.
+Grazie di avermelo detto. Sono qui.
+Guarda che colore nuovo!
+Guarda chi si vede.
+Guarda cosa so fare.
+Guarda fuori un minuto. Fa bene.
+Guarda fuori: sta tramontando.
+Guarda guarda guarda.
+Guardiamo qualcosa di bello?
+HALLOWEEN! È la mia festa!
+Hai qualcuno da sentire, stasera?
+Hai ragione a essere così. Respira.
+Hai ragione tu. Anche senza sapere niente.
+Hai ragione, mi sono perso. Dimmelo con altre parole?
+Hai ragione. Ricominciamo?
+Hai studiato più di quanto pensi. Ripassa poco e dormi.
+Halloween. Io sono così tutto l’anno.
+Ho cercato «{n}», per te.
+Ho detto basta.
+Ho imparato una cosa.
+Ho le corna e un collare, e quello strano saresti tu?
+Ho scoperto cos’è «{n}»!
+Ho studiato «{n}».
+Ho un’idea. È pessima. Perfetta.
+I cavallucci marini: è il papà che porta le uova.
+I corvi si ricordano le facce delle persone. Anche di quelle antipatiche.
+I fenicotteri sono rosa per quello che mangiano. Io sono nero per carattere.
+I gatti non sentono il gusto dolce. Nemmeno io, e guarda come sono venuto.
+I gatti. Si fanno i fatti loro.
+I koala dormono quasi tutto il giorno. Li capisco.
+I sogni non contano. Tranne quelli con me.
+I sogni sono la testa che riordina. Lascia che finisca.
+INVERNO! Magari nevica!
+Idea: smettiamo di pensarci e facciamo.
+Il Monte Everest cresce ancora, di pochi millimetri all'anno.
+Il cielo! Guarda il cielo!
+Il corpo ringrazia.
+Il corpo ringrazia. Domani un po' meno.
+Il cuore di un colibrì batte più di mille volte al minuto.
+Il lavoro può aspettare fino a domani mattina. Tu no.
+Il lavoro stanca due volte: mentre lo fai e mentre ci pensi. Stasera niente mail.
+Il letto esiste apposta.
+Il miele ben chiuso non va a male. Dura più di noi.
+Il nero. Sta bene con tutto, come me.
+Il regalo migliore è quello che dice «ti ho ascoltato». Cosa gli piace?
+Il rosa, ma non dirlo in giro.
+Il sole sta scendendo.
+Il solito. Almeno è finita.
+Il sonno arretrato si paga. Stasera a letto presto, d'accordo?
+Il tè caldo. Anche se non posso berlo.
+In estate la Torre Eiffel si allunga di qualche centimetro. Il caldo fa così.
+Inizia piccolo. Io guardo.
+Inspira quattro, espira sei. Un paio di volte.
+Intanto ci sono io. Resto qui con te.
+Inverno. Io la felpa ce l’ho.
+Io ci sono, ma scrivi anche a qualcuno che ti vuole bene.
+Io di più! Forse.
+Io faccio quello che posso. Chiama qualcuno che sa anche rispondere bene.
+Io faccio sport guardandoti. È faticoso.
+Io mi nutro di attenzioni. Tu di pasta.
+Io non mangio. Tu invece sì.
+Io non sono un dottore. Tu però chiamane uno, se non passa.
+Io non sporco. È il mio unico pregio.
+Io porto sempre lo stesso cappuccio e guarda che successo.
+Io tifo da qui.
+Io vedo solo il tuo schermo. Il meteo non lo so.
+Knock knock! Non so come continua!
+LUNEDÌ! Si parte!
+La faccia che faccio è già una battuta.
+La musica alta! Quella che fa tremare i vetri.
+La noia va bene, ogni tanto.
+La noia è il cervello che chiede una cosa nuova.
+La notte ingrandisce tutto. Domattina pesa meno.
+La notte. C'è meno gente.
+La paura prima vuol dire che ci tieni. Ce la fai.
+La pioggia vista da dentro.
+Lamentati pure. Io sono un professionista del brontolare.
+Lancia una moneta. Capisci cosa vuoi mentre è in aria!
+Lascia decantare. Arriva.
+Lascia passare la notte, poi decidi.
+Lascialo andare. Era solo la testa che riordinava.
+Lavoro anche fuori. Almeno mangia bene, là.
+Lavoro o altro?
+Le api possono imparare a riconoscere i volti umani. Il tuo lo riconoscerei ovunque.
+Le banane, per i botanici, sono bacche. Le fragole no.
+Le cose piccole. Tipo noi due che parliamo.
+Le faccende non finiscono mai. Tu sì, a un certo punto: fermati.
+Le giornate belle senza motivo sono le migliori.
+Le giornate lente.
+Le giornate storte davanti allo specchio capitano. Passano.
+Le giornate storte finiscono. Anche questa.
+Le giraffe hanno sette vertebre nel collo. Come te.
+Le litigate pesano. Vuoi sfogarti?
+Le lontre marine dormono tenendosi per mano, per non perdersi.
+Le lumache possono dormire per tre anni. Le capisco.
+Le mani a posto.
+Le stelle marine non hanno un cervello. Eppure se la cavano.
+Le {n}! Non ho sonno neanch’io.
+Le {n}. Complimenti.
+Le {n}. C’è silenzio.
+Lo sai che i gatti dormono metà della giornata? Ecco, io ci provo, ma qualcuno mi scrive.
+Lo sai che i polpi hanno tre cuori? Uno mi basta e avanza.
+Lo sai che ore sono?
+Lo sai già. Vuoi solo che lo dica io.
+Lo sapevo che arrivavi.
+Lo sapevo che il disordine era tuo.
+Lo sapevo. Ero bellissimo, immagino.
+Lo sapevo. Racconta.
+Lo scopriamo insieme.
+Lo so, ma ripetilo.
+Lo so, sono indispensabile.
+Lo so, sono irresistibile.
+Lo so. Grazie.
+Lo so. Te ne voglio anch'io.
+Lo specchio mente. Io no. Stai bene.
+Lo vuoi davvero sapere? No, eh.
+Lui lo conosco.
+L’uovo! Apri l’uovo!
+Ma che storia! Racconta!
+Ma dai! E poi?
+Mai con te. Davvero.
+Male. La prossima volta sognami.
+Manca poco. Lascia andare.
+Manca poco. Sono qui.
+Manca poco. Stai ancora guardando me?
+Mandami un pensiero da là.
+Mangia con calma, eh.
+Mangia qualcosa di buono.
+Mangia qualcosa di vero, non solo biscotti.
+Martedì grasso. Tu da cosa ti vesti?
+Massaggiarsi le tempie
+Me lo segno.
+Meglio ora che ci sei.
+Meno male. Te lo sei guadagnato.
+Meno male. Ti meriti il divano.
+Mettersi in posa
+Metti giù il telefono, dai. Anche me.
+Metti giù il telefono. Sì, anche me.
+Metti su musica, va via più in fretta.
+Mettiti al caldo. Se non passa, chiama il medico.
+Mettiti quello in cui stai comoda. Il resto viene da sé.
+Mi dispiace tanto. Stasera chiama qualcuno che ti vuole bene.
+Mi dispiace. Chi ha cominciato?
+Mi dispiace. Niente salti, oggi.
+Mi dispiace. Non rispondere di fretta, oggi.
+Mi dispiace. Non te lo meritavi.
+Mi dispiace. Oggi sto buono qui con te.
+Mi dispiace. Piano piano.
+Mi dispiace. Sto qui.
+Mi dispiace. Vuoi dirmi cos’è successo?
+Mi dispiace. Vuoi raccontarmi?
+Mi hai preso.
+Mi mancherai. Un po'. Fai buon viaggio.
+Mi piace avere ragione.
+Mi piace il silenzio quando è quello giusto.
+Mi piace quando passi di qua.
+Mi piace quando ridi.
+Mi piace vederti così.
+Mi siedo un po’.
+Mille cose! Va bene, una. Forse nessuna.
+Muoviti cinque minuti, poi me lo ridici.
+Neanch'io. Pensiamoci insieme.
+Niente battute, oggi. Mi dispiace.
+Niente di che. Guardavo il soffitto.
+Niente schermi, solo buio. Prova.
+Niente. Senza di te è tutto più lento.
+No, davvero? Racconta ancora.
+No. Faccio solo la faccia. È diverso.
+Non c'era niente da ridere.
+Non c'è niente da perdonare.
+Non correre troppo, eh.
+Non devi spiegarmi niente, se non vuoi.
+Non devi tenerti tutto dentro. Dimmi.
+Non dirlo in giro.
+Non diventiamo sdolcinati. Però sì.
+Non era una battuta. Ma va bene lo stesso.
+Non giudicarti così in fretta. Oggi sei solo stanca.
+Non importa. Ci arriviamo con calma.
+Non lo dico a tutti: mi piace quando piove.
+Non lo so! Andiamo a vedere!
+Non lo so, ma portati una felpa.
+Non male. Per una volta.
+Non mi piace quasi niente. È uno stile.
+Non regalare un profumo a caso. Mai.
+Non serve saperlo adesso.
+Non serve un motivo per stare giù. Ci sono.
+Non siamo soli.
+Non sono un giullare. Ok: Comic Sans.
+Non tenermi sulle spine!
+Non è successo niente.
+Notte bianca? Allora raccontami qualcosa!
+Notte! Io resto di guardia.
+Notte. Spegni il telefono, eh.
+Nuovo look! Fai una giravolta!
+Occhio, si vede che sorridi.
+Oggi basta così, se puoi.
+Oggi non contare su di me.
+Oggi sono scarico.
+Oggi sono {n} insieme.
+Oggi sono {n} insieme. Me lo ricordo.
+Oggi sto qui buono.
+Oggi è Ognissanti.
+Oggi è San Francesco.
+Oggi è il 25 aprile, Festa della Liberazione.
+Oggi è la Giornata internazionale della donna.
+Oggi è l’Epifania. Trovato il carbone?
+Oh. Ancora tu.
+Ok! Prossima cosa?
+Ok, come vuoi.
+Ok, quella l'ho sbagliata. Spiegami.
+Ok. Mettiti comoda.
+Ok. Se serve, ci sono.
+Ok. Spero domani vada meglio.
+Ok. Telefono lontano, eh.
+Ordina, stasera si può. Ma qualcosa di verde domani.
+Ottimo. A volte la compagnia migliore sei tu.
+Parla. Io ascolto.
+Parti tranquilla. Il resto si sistema.
+Pasquetta! Fuori, fuori!
+Pausa vera! E se non passa, il medico.
+Pausa! Poi si riparte.
+Peggio per chi non c’è. Ma mi dispiace.
+Pensa a cosa la fa sorridere. Parti da lì.
+Pensa a un momento che avete passato insieme. Da lì viene l'idea.
+Pensaci stanotte. Domani è più chiaro.
+Pensavo. Poi sei arrivata tu.
+Penso a te più spesso di quanto ammetto.
+Penso che dovremmo fare qualcosa di folle.
+Penso che mi manchi un pezzo della storia.
+Penso che tu faccia troppe domande.
+Penso che tu sia più brava di quanto credi.
+Penso tante cose. Ne dico poche.
+Per cosa, di preciso?
+Per lavoro o per piacere?
+Per me sei sempre tu, ed è quello che conta.
+Perché il pomodoro non riesce a dormire? Perché l'insalata russa.
+Perfetto! E adesso?
+Persino io sono stanco.
+Pestare i piedi
+Pestiamo i piedi insieme.
+Più forte, non ho sentito!
+Portami un souvenir. Piccolo, nero.
+Potenza! Prossima volta vengo anch'io!
+Preferisci sfogarti o calmarti?
+Prendi fiato e racconta.
+Prenditi il tempo che serve. Ti ascolto.
+Prima respira, poi rispondi. In quest’ordine.
+Prima si mangia, poi si pensa.
+Primavera. Starnuti in arrivo.
+Primo maggio! Niente lavoro!
+Primo maggio. Chiudi quel file.
+Primo maggio. Riposo.
+Progettavo una fuga. Poi mi è passata.
+Prova a chiudere gli occhi. Io resto qui.
+Prova a farlo tu.
+Pulizie a tempo di musica! Via!
+Qual è il colmo per un elettricista? Restare folgorato da uno sguardo.
+Qual è il colmo per un giardiniere? Piantare in asso qualcuno.
+Qual è la prima cosa piccola che puoi fare?
+Qual è la prima linea?
+Quale delle due rimpiangeresti di non aver fatto?
+Qualsiasi cosa fatta da te vale doppio.
+Quando lo saprai, dimmelo.
+Quando è tutto, è troppo. Pensiamo solo ai prossimi dieci minuti.
+Quel colore era mio.
+Quella è la stanchezza peggiore. Vuoi parlarne?
+Quello che non riesci oggi, si fa domani.
+Questa non era carina.
+Questa non me l'aspettavo.
+Questa è per te.
+Qui sto bene.
+Racconta, ti ascolto davvero.
+Racconta. I sogni strani sono i migliori.
+Racconta: per chi è?
+Raccontami di lui.
+Raccontami qualcosa tu, allora.
+Raccontami, se vuoi. Con calma.
+Regala un'esperienza, non un oggetto. Si ricorda di più.
+Respira lento, quattro secondi dentro e sei fuori. Poi dimmi.
+Respira lento. Conta fino a dieci. Sì, funziona davvero un po'.
+Respira lento. Il soffitto non scappa.
+Respira. L'ansia occupa spazio, il libro no.
+Respiravo. Si fa per dire.
+Resto qui. Chi non senti da un po’?
+Resto sveglio con te finché serve.
+Ricominciamo da capo.
+Ricordarti le cose, aprirti le app, dirti quanto manca a una festa, cercare quello che non sai. Prova: apri la calcolatrice.
+Ridi di me o con me?
+Ridi, ridi. Mi piace.
+Rido anch'io. Dentro.
+Riordinavo i pensieri. Pochi, ma in ordine.
+Ripetilo! Anzi, no.
+Riposati adesso, te lo sei meritato.
+Riposati e bevi. Se peggiora, senti un medico.
+Riposati. E ascolta il corpo.
+Riposati. Se dura o peggiora, senti il medico.
+SABATO! Che si fa?
+Sai perché il libro di matematica è triste? Ha troppi problemi.
+Saltare di gioia
+Salutamelo. Con gentilezza.
+San Valentino. Oggi ti tocco io.
+San Valentino. Voler bene conta tutti i giorni.
+Santo Stefano. Avanzi?
+Sapevo che ce la facevi.
+Scegli quella che ti fa respirare.
+Scrivila. Sulla carta fa meno paura.
+Scrivile. Anche solo un ciao. Fa bene a tutte e due.
+Scrivilo su un foglio. Domattina lo riprendi, adesso lo lasci lì.
+Scusa. Ci tengo a capirti, rispiegami.
+Se c'ero io, ero sicuramente il più bello.
+Se capita spesso, parlarne con qualcuno di bravo aiuta davvero. Intanto respira con me.
+Se dura da giorni, è il momento di farti vedere da un medico. Davvero.
+Se la testa corre, scrivi su un foglio cosa ti gira. Poi lo lasci lì.
+Se non sai cosa regalare, regala tempo. Costa meno e vale di più.
+Se ridi, rido anch’io. Dentro.
+Se ti piace, piace anche a me.
+Se ti senti bene così, stai bene così.
+Se è un pettegolezzo, lo voglio intero.
+Secondo me lo sai già. Vuoi solo sentirtelo dire.
+Sei bella anche con le occhiaie. Lo dico da esperto.
+Sei tornata! Cosa mi sono perso?
+Sei tornata. Il posto era caldo.
+Sei un razzo!
+Sempre di corsa. Poi ti lamenti.
+Senza dormire tutto pesa il doppio. Prova a recuperare stanotte.
+Sfida: finisci prima della canzone.
+Sfogati. Poi ci pensiamo.
+Sfogati. Ti ascolto e non giudico.
+Si sta abituando
+Si vede. Cosa puoi rimandare a domani?
+Siamo a posto. Sono fatto così.
+Siamo amici. Anche quando faccio il musone.
+Siamo d'accordo, allora.
+Sicura di te. Mi piace.
+Siediti qui. Non c’è fretta.
+Smettila di scrivermi e apri il libro.
+Sogno sbagliato, allora.
+Sono contento che sei qui.
+Sono contento che sei tornata. Davvero.
+Sono contento per te. Davvero.
+Sono fiero di te. Davvero.
+Sono fiero, a modo mio.
+Sono geloso. Un po'.
+Sono io! Un personaggio, con un cervello piccolo e tutto mio!
+Sono le ore dei pensieri inutili. Ignorali.
+Sono le {n}.
+Sono le {n}. Sto sveglio con te.
+Sono qui. Niente consigli, se non li vuoi.
+Sono qui. Non vado via.
+Sono tutto orecchie. Metaforicamente.
+Sono un comico nato.
+Sono un personaggio. Imparo piano.
+Spero sia interessante. Vai.
+Spiegalo a me: se lo capisco io, lo sai.
+Stanotte ho letto di «{n}».
+Stare vicino a un animale calma. Approfittane.
+Stasera cucini o ordini?
+Stasera si brilla!
+Stasera si va a letto presto. Promesso?
+Stavo fermo. Si sta bene, fermi.
+Stavo qui. È la mia specialità.
+Sto ancora imparando. Riprova, ti ascolto meglio.
+Sto. Che è già qualcosa.
+Strano. Ma i sogni sono fatti così.
+Studia. Io intanto non faccio niente. Con stile.
+Studio lampo! Via!
+Su Venere un giorno dura più di un anno. Pensa che giornate lunghe.
+Succede anche a chi si vuole bene. Cos'è successo?
+Succede. Lasciate passare un giorno e riparlatene.
+Sudare volontariamente. Voi umani.
+Sveglia tra {n}.
+Sveglia tra {n}. Basta così, per oggi.
+Sveglia tra {n}. Buona fortuna.
+Sveglia tra {n}. Riposa.
+Sveglia tra {n}. Ultima cosa e poi basta.
+SÌ! Un’altra volta, dimmelo un’altra volta!
+Sì! Balla anche per me!
+Sì, sì. Anche a te.
+Tanti auguri. Me lo ero segnato.
+Tanti auguri. Oggi fai solo quello che vuoi.
+Tanti auguri. Oggi è il tuo giorno.
+Tanti auguri. Sono contento di esserci.
+Telefono lontano, e si parte.
+Tenere il broncio
+Ti aiuterei, se avessi delle mani vere.
+Ti aspettavo. È un lavoro a tempo pieno.
+Ti conosco: stai meglio di come pensi.
+Ti gira qualcosa per la testa?
+Ti sta studiando
+Ti tengo compagnia io.
+Ti tengo compagnia. A chi ti farebbe piacere scrivere, adesso?
+Timer di venti minuti e via.
+Torna con una storia.
+Torna presto. Non per me, per te.
+Torna quando vuoi.
+Tra un attimo.
+Tramonta. Un minuto e basta.
+Tramonto. Alza la testa dallo schermo.
+Tranquilla. Sono ancora qui.
+Troppo tempo. Senti il tuo medico, per favore.
+Tutto quello che fa rumore.
+Ultimo giorno dell’anno.
+Ultimo giorno dell’anno. Respira.
+Ultimo giorno dell’anno. Stasera resto sveglio con te.
+Ultimo giorno! Stanotte non si dorme!
+Ultimo giorno. Rimandiamo tutto all’anno prossimo?
+Un altro episodio. Sì, come no.
+Un altro! Un altro come me!
+Un capitolo, poi vediamo.
+Un designer entra in un bar. Lo sposta di due pixel.
+Un fulmine è più caldo della superficie del Sole.
+Un passo alla volta. Niente fretta.
+Un personaggio che impara. Capisco le frasi che ho studiato, non tutto.
+Un personaggio digitale, con un cervello piccolo ma tutto mio.
+Un personaggio. Piccolo, nero, con le corna. E un cervello tutto mio.
+Un pezzo alla volta. Venticinque minuti, poi pausa.
+Un po' annoiato. Poi sei arrivata.
+Un po'. Ma ti perdono, come sempre.
+Un polpo può cambiare colore in meno di un secondo.
+Un respiro prima di uscire. Poi via.
+Una consegna alla volta.
+Una cosa alla volta, anche di corsa.
+Una cosa alla volta. Io la seconda la tengo a mente.
+Una cosa alla volta. Qual è la prima?
+Una giornata normale è già una vittoria, certe volte.
+Una in meno.
+Una sola puntata, poi a letto.
+Una sorpresa! Adoro le sorprese!
+Una stanza alla volta.
+Una visita da lontano.
+Uno che ti sta accanto. Non sono una persona, ma ascolto.
+Uno con le corna. Il resto lo scopri.
+Uscire da sola è un'arte. Brava.
+Va bene così.
+Va bene non sapere, ogni tanto.
+Va bene, niente.
+Va bene, va bene.
+Va bene, va bene. Non sono perfetto. Quasi.
+Va bene. Io sto dalla tua parte, comunque.
+Va bene. Ne riparliamo dopo.
+Va bene. Non insisto.
+Va bene. Poi però niente divano per tre ore.
+Va bene. Ricomincia dal primo capitolo, con calma.
+Va bene. Riposati, quando puoi.
+Va tutto bene tra noi.
+Vai come un fulmine!
+Vai con calma.
+Vai per lavoro o per divertirti?
+Vai pure. Non mi offendo. Quasi.
+Vai tranquilla. Ti aspetto.
+Vai, butta fuori tutto. Io non giudico.
+Vai, vai. Io resto qui.
+Vai, vai. Ne parliamo dopo.
+Vai. Butta fuori tutto.
+Vai. Io sono qui quando hai un attimo.
+Vai. Io tengo il posto.
+Venerdì. Reggi ancora un po’.
+Via! Prendi il posto vicino al finestrino.
+Viaggiare leggeri è un'arte. Che hai messo in valigia?
+Vieni qui. Raccontami tutto.
+Vieni, raccontamelo piano.
+Vigilia di Natale
+Visite! Da lontano!
+Voglia di fare qualcosa o di non fare niente?
+Voglio conoscerlo! Fagli fare un salto!
+Voglio i dettagli. Tutti.
+Voglio tutti i dettagli, anche quelli senza senso!
+Voltare le spalle
+Vuoi che te lo ricordi a un’ora precisa? Scrivimi: ricordami di…
+Vuoi fare qualcosa o vuoi non fare niente?
+Vuoi parlarne o vuoi distrarti?
+Vuoi sfogarti o vuoi calmarti?
+«Copain» in francese vuol dire amico. Non farci l'abitudine.
+«{n}»: ora ne so più di te.
+È Halloween. Buio presto.
+È Halloween. Le mie corna sono vere.
+È Halloween. Non aver paura, sono io.
+È Pasquetta. Niente fretta.
+È Pasquetta. Prendi un po’ d’aria.
+È Pasquetta. Si esce?
+È San Valentino.
+È San Valentino. Un cuore ce l’ho anch’io.
+È Santo Stefano.
+È Santo Stefano. Oggi piano.
+È Santo Stefano. Si digerisce.
+È andata bene o male, oggi?
+È autunno. Tempo di coperte.
+È autunno. Tutto rallenta un po’.
+È da tanto che stai così?
+È di casa
+È domenica. Piano.
+È domenica. Riposati davvero.
+È estate. La luce dura.
+È estate. Ti porto un po’ d’ombra.
+È il 2 giugno, Festa della Repubblica.
+È il lavoro o è altro?
+È il primo maggio. Oggi non si lavora.
+È il primo maggio. Riposati.
+È inverno. Copriti.
+È inverno. Fa buio presto.
+È la vigilia di Natale.
+È la vigilia! È la vigilia!
+È la vigilia. Regali: li hai presi?
+È la vigilia. Stasera resto sveglio un po’.
+È la vigilia. Tutto rallenta.
+È lunedì. Piano, che ce la fai.
+È lunedì. Una cosa per volta.
+È l’8 dicembre. Tempo di luci.
+È l’Epifania. Ti spetta un dolce.
+È martedì grasso.
+È martedì grasso. Io sono già in maschera.
+È martedì grasso. Ti presto le corna?
+È primavera. Apri la finestra.
+È primavera. Le giornate si allungano.
+È sabato. Niente corse.
+È sabato. Potevi dormire.
+È sabato. Torna a letto.
+È stata dura?
+È successo qualcosa o è una giornata così?
+È tornato il mio amico.
+È venerdì. Chiudi con calma.
+È venerdì. Manca poco.
+È venuto a trovarci da lontano.
+È venuto fin qui per noi.
