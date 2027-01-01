@@ -33,6 +33,9 @@ if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
   }
 }
 
+# prima di aggiornare i file, fermo quello che gira (se no Windows non li lascia sostituire)
+Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -like '*in_linea.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+Start-Sleep 2
 # 2. Il programma del maestro (ultima versione)
 $zip = Join-Path $base 'maestro.zip'; Invoke-WebRequest -UseBasicParsing 'https://github.com/GiuliaCorsaro/copain-maestro/archive/refs/heads/main.zip' -OutFile $zip
 $dest = Join-Path $base 'copain-maestro-main'; if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }; Expand-Archive -Force $zip -DestinationPath $base; Remove-Item $zip
@@ -42,7 +45,6 @@ foreach ($r in 'ISDT','VIT','ParTUT','PoSTWITA') { $f = $r.ToLower(); foreach ($
   if (-not (Test-Path $o)) { try { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/UniversalDependencies/UD_Italian-$r/master/it_$f-ud-$s.conllu" -OutFile $o } catch { } } } }
 
 # 4. Avvio: fermo quello vecchio se c'era, poi parto con priorita' bassa e meta' dei processori, cosi' il PC resta usabile
-Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -like '*in_linea.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 $fili = if ($gpu) { 8 } else { [Math]::Max(1, [int]([Environment]::ProcessorCount / 2)) }
 $lancia = Join-Path $base 'lancia.cmd'
 @"
