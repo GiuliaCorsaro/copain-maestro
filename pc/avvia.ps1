@@ -14,7 +14,7 @@ $py = Trova-Python
 if (-not $py) { Write-Host "Installo Python 3.12..."; winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Null; $py = Trova-Python }
 if (-not $py) { Write-Host "Non trovo Python dopo l'installazione: chiudi e riapri PowerShell e rilancia la riga."; return }
 Write-Host "Python: $py"
-& $py -m pip install --user --quiet --disable-pip-version-check --no-warn-script-location numpy 2>$null
+& $py -m pip install --user --quiet --disable-pip-version-check --no-warn-script-location numpy certifi 2>$null
 
 # 1b. Scheda grafica NVIDIA: PyTorch con CUDA (circa 2,5 GB, una volta sola) e l'insegnante (Ollama + mistral-nemo, circa 7 GB)
 $gpu = $false; $insegnante = ''

@@ -15,7 +15,7 @@ from pezzi import Pezzi, parole
 from allena import frasi
 
 CASA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/cervello'); PUB = os.path.join(CASA, 'pubblica'); os.makedirs(PUB, exist_ok=True)
-LR = float(os.environ.get('LR', 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); T = 64
+LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); T = 64
 ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi ti si ci ma come del della al alla nel sono ho ha'.split())
 BRUTTE = A.BRUTTE; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'errori': {}, 'passi': 0}
 nuove = {k: collections.deque(maxlen=20000) for k in fonti.FONTI}; ripasso = []; visti = set(); serr = threading.Lock(); dall_insegnante = collections.deque(maxlen=200000)
@@ -124,9 +124,10 @@ def main():
         threading.Thread(target=insegnante.lavora, args=(mia, consegna, stato), daemon=True).start(); log('insegnante', insegnante.MODELLO)
     ultimo_punto = time.time()
     while True:
-        nv = pesca_nuove(B // 2); ripasso.extend(nv); del ripasso[:max(0, len(ripasso) - 300000)]
-        es = [Tf.riga(z, None, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in random.sample(mia, B // 6)]
-        if dall_insegnante: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), min(len(dall_insegnante), B // 6))]
+        # meta' della riga e' conversazione (la sua voce + l'insegnante), meta' lettura: cosi' impara a rispondere, non solo a leggere
+        nv = pesca_nuove(B // 3); ripasso.extend(nv); del ripasso[:max(0, len(ripasso) - 300000)]
+        ni = min(len(dall_insegnante), B // 4); es = [Tf.riga(z, None, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in random.sample(mia, B // 2 - ni)]
+        if ni: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), ni)]
         if ripasso: es += [Tf.riga(z, None, s, T) for s in random.sample(ripasso, min(len(ripasso), max(0, B - len(es))))]
         for X, Y, W in Tf.lotti(es, len(es)): M.passo(X, Y, W)
         t += 1; stato['passi'] = t

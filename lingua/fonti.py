@@ -6,9 +6,24 @@ import json, time, gzip, bz2, io, re, os, random, tarfile, urllib.request, urlli
 AGENTE = 'CopainLettore/1.0 (https://giuliacorsaro.com; companion che impara l\'italiano; una richiesta al secondo)'
 PAUSA = float(os.environ.get('PAUSA', 1.0))
 
+import threading, ssl
+WIKI = threading.Lock(); _ultima = [0.]
+try:
+    import certifi; CTX = ssl.create_default_context(cafile=certifi.where())
+except Exception: CTX = None
+
 def prendi(url, tempo=60, byte=False):
+    if 'wiki' in url:  # tutti i progetti Wikimedia insieme: al massimo una richiesta ogni 2 secondi (se no rispondono 429)
+        with WIKI:
+            d = 2.0 - (time.time() - _ultima[0])
+            if d > 0: time.sleep(d)
+            _ultima[0] = time.time()
     r = urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept-Encoding': 'identity'})
-    with urllib.request.urlopen(r, timeout=tempo) as f: b = f.read()
+    try:
+        with urllib.request.urlopen(r, timeout=tempo) as f: b = f.read()
+    except urllib.error.URLError as e:
+        if CTX is None or 'CERTIFICATE' not in str(e): raise
+        with urllib.request.urlopen(r, timeout=tempo, context=CTX) as f: b = f.read()
     time.sleep(PAUSA); return b if byte else b.decode('utf-8', 'replace')
 
 def wiki(sito, n=20):

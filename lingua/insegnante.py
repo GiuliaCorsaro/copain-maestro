@@ -28,9 +28,10 @@ def scrivi(nome, verbo, agg, mie):
 Esempi di come risponde Copain:
 {esempi(mie)}
 
-Inventa UNA situazione quotidiana che usi queste tre parole: {nome}, {verbo}, {agg}.
-Scrivi 3 modi diversi in cui la persona potrebbe scrivere a Copain (messaggi brevi, come in chat, minuscolo va bene)
-e 4 risposte diverse di Copain, ognuna adatta a tutti e tre i messaggi.
+Inventa UNA sola situazione quotidiana ispirata ad almeno una di queste parole (usale solo se viene naturale): {nome}, {verbo}, {agg}.
+Scrivi 3 modi diversi in cui la persona potrebbe scrivere a Copain LA STESSA cosa (messaggi brevi in italiano, come in chat, minuscolo va bene)
+e 4 risposte diverse di Copain, ognuna adatta a tutti e tre i messaggi. Le risposte devono avere il suo carattere: corte, asciutte,
+un po' brontolone o ironiche, mai da assistente (niente "spero", "ricorda", "prova a cercare online", niente esclamazioni entusiaste).
 Rispondi solo con JSON: {{"messaggi": ["...", "...", "..."], "risposte": ["...", "...", "...", "..."]}}"""
     j = chiedi(p); return [str(x).strip() for x in j.get('messaggi', [])][:4], [str(x).strip() for x in j.get('risposte', [])][:5]
 
@@ -42,10 +43,13 @@ Messaggi della persona: {json.dumps(messaggi, ensure_ascii=False)}
 Risposte di Copain:
 {elenco}
 
-Dai a ogni risposta tre voti da 0 a 2: grammatica (italiano corretto), senso (ha un senso chiaro e si adatta ai messaggi),
-voce (suona come Copain: corto, brontolone ma affettuoso). Sii severo: nel dubbio, 0 o 1.
+Dai a ogni risposta tre voti da 0 a 2: grammatica (italiano corretto), senso (ha un senso chiaro e va bene per TUTTI i messaggi),
+voce (suona come Copain: corto, asciutto, brontolone ma affettuoso; 0 se sembra un assistente gentile o un consiglio generico).
+Sii molto severo: di solito al massimo una o due risposte su quattro meritano 2 in tutto. Se i messaggi non parlano della stessa cosa, dai 0 a tutte.
 Rispondi solo con JSON: {{"voti": [[g, s, v], ...]}} nello stesso ordine."""
     v = chiedi(p, .1).get('voti', []); return [x if isinstance(x, list) and len(x) == 3 else [0, 0, 0] for x in v]
+
+ASSISTENTE = re.compile(r'\b(spero|ricorda|online|assolutamente|certamente|fantastico|meraviglios\w*|incredibil\w*)\b|!.*!', re.I)
 
 def pulita(r):
     r = frase_ok(r.strip().strip('"')); return r if r and not BRUTTE.search(r) and len(pezzi(r)) <= 16 and not re.search(r'\b(copain|intelligenza artificiale|chatbot|bot)\b', r, re.I) else None
@@ -56,7 +60,7 @@ def lavora(mie, esce, stato, fermo=lambda: False):
     while not fermo():
         try:
             n, v, a = r.choice(semi.NOMI), r.choice(semi.VERBI), r.choice(semi.AGG)
-            mm, rr = scrivi(n, v, a, mie); mm = [m for m in mm if 2 <= len(m) <= 120 and not BRUTTE.search(m)]; rr = [x for x in map(pulita, rr) if x]
+            mm, rr = scrivi(n, v, a, mie); mm = [m for m in mm if 2 <= len(m) <= 120 and not BRUTTE.search(m) and not re.search(r'\b(finally|the|and|you|I)\b', m)]; rr = [x for x in map(pulita, rr) if x and not ASSISTENTE.search(x)]
             if not mm or not rr: stato['insegnante_scartati'] = stato.get('insegnante_scartati', 0) + 1; continue
             voti = giudica(mm, rr); buone = [x for x, g in zip(rr, voti) if all(int(y) == 2 for y in g)]
             stato['insegnante_scritte'] = stato.get('insegnante_scritte', 0) + len(rr); stato['insegnante_tenute'] = stato.get('insegnante_tenute', 0) + len(buone)
