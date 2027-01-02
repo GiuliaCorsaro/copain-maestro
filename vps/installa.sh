@@ -70,10 +70,11 @@ cat > /etc/nginx/conf.d/copain-limiti.conf <<'N'
 limit_req_zone $binary_remote_addr zone=copain:10m rate=20r/m;
 server_tokens off;
 N
+V6=''; [ -f /proc/net/if_inet6 ] && V6='listen [::]:80 default_server;'  # senza IPv6 nel sistema nginx non partirebbe
 cat > /etc/nginx/sites-available/default <<N
 server {
   listen 80 default_server;
-  listen [::]:80 default_server;
+  $V6
   server_name ${DOMINIO:-_};
   client_max_body_size 16k;
   location = /parla { limit_except POST { deny all; } limit_req zone=copain burst=5 nodelay; proxy_pass http://127.0.0.1:8765; proxy_set_header X-Real-IP \$remote_addr; proxy_read_timeout 30s; }
