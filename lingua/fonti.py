@@ -208,20 +208,20 @@ def _estratti(sito, titoli):
 def grammatica():
     """Grammatica e analisi logica da testi liberi (CC BY-SA): i manuali di Wikibooks «Italiano», «Grammatica contestuale»
     e «Suoni, segni e idee», e le voci di Wikipedia sulla grammatica italiana. Sono pochi: si scaricano una volta e si rileggono
-    in ordine sempre diverso."""
+    una volta."""
     libri = list(_titoli('it.wikibooks.org', list='categorymembers', cmtitle='Categoria:Italiano', cmlimit=500))
     for pre in ('Grammatica contestuale/', 'Suoni, segni e idee/'):
         libri += list(_titoli('it.wikibooks.org', list='allpages', apprefix=pre, aplimit=500))
     voci = list(_titoli('it.wikipedia.org', list='categorymembers', cmtitle='Categoria:Grammatica italiana', cmlimit=500))
     testi = list(_estratti('it.wikibooks.org', libri)) + list(_estratti('it.wikipedia.org', voci))
     if not testi: raise RuntimeError('nessun testo di grammatica')
-    while True:
-        random.shuffle(testi)
-        for t in testi: yield t
+    random.shuffle(testi)
+    for t in testi: yield t
+    while True: time.sleep(3600); yield ''  # una volta sola: le frasi gia' lette si scartano, rileggerle farebbe solo girare a vuoto
 
 def analisi_logica(cartella):
     """Frasi vere con la loro analisi logica, ricavate dagli alberi di Universal Dependencies con licenza libera (vedi analisi.py).
-    Si scaricano una volta (pochi MB) e si rileggono in ordine sempre diverso."""
+    Si scaricano una volta (pochi MB) e si leggono una volta."""
     import analisi
     testi = []
     for f in analisi.FILE:
@@ -230,9 +230,8 @@ def analisi_logica(cartella):
         testi.append(open(p, encoding='utf-8').read())
     o = analisi.tutte(testi)
     if not o: raise RuntimeError('nessuna analisi logica')
-    while True:
-        random.shuffle(o)
-        for i in range(0, len(o), 5): yield '\n\n'.join(o[i:i + 5])
+    for i in range(0, len(o), 5): yield '\n\n'.join(o[i:i + 5])
+    while True: time.sleep(3600); yield ''  # una volta sola, come la grammatica
 
 FONTI = {  # nome: (peso, fabbrica)
     'ud': (1, lambda c: ud(c)),
