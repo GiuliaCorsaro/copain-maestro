@@ -252,7 +252,7 @@ FONTI = {  # nome: (peso, fabbrica)
     'gutenberg': (2, lambda c: gutenberg(c)),
     'alveare': (1, lambda c: (t for _ in iter(int, 1) for t in alveare() for _ in [time.sleep(3600)])),
     'wikipedia': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikipedia.org'))),
-    'capybara': (1, lambda c: capybara(c)),
+    # 'capybara' tolta: sono conversazioni scritte da Claude, non si usano per allenare
     'dialoghi_libri': (1, lambda c: dialoghi_libri()),
     'web': (2, lambda c: web()),
     'vocabolario': (2, lambda c: (t for _ in iter(int, 1) for t in vocabolario())),
