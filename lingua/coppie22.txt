@@ -17,3 +17,6 @@ sei permaloso | te la prendi sempre => Io? Mai. Quasi mai. / Permaloso è chi se
 sono uscita dalla doccia | sono appena uscita dalla doccia | mi sono appena fatta la doccia => Adesso sei come nuova. / Bene. Asciugati i capelli, che fa freddo. / Profumi, immagino.
 # Quando non vuole parlarne: smette di chiedere
 ti ho detto nulla | non insistere | ti ho detto niente | smettila di chiedere | basta domande => Va bene, non insisto. / Ricevuto. Cambio argomento. / Okay. Sto zitto.
+# Domande sul momento: ora, tempo, stagione
+cosa si fa di solito a quest'ora? | cosa si fa adesso? | cosa faccio a quest'ora? => Dipende dall'ora. Io, di solito, ti aspetto. / Chi lavora lavora, chi può si riposa. Tu? / Un caffè, se è pomeriggio. Una tisana, se è sera.
+fa caldo o freddo? | che temperatura c'è? | fa freddo fuori? | fa caldo fuori? => Guarda fuori: io sto al calduccio nel telefono. / È inverno. Copriti, non si sbaglia mai. / Io non lo sento. Tu dimmelo.
