@@ -73,10 +73,25 @@ cd /d "$dest\lingua"
 $p = Start-Process -FilePath $lancia -WindowStyle Minimized -PassThru
 Start-Sleep 3; Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -like '*in_linea.py*' } | ForEach-Object { (Get-Process -Id $_.ProcessId).PriorityClass = 'BelowNormal' }
 
-# 5. Ripartenza automatica quando accendi il PC ed entri
-$az = New-ScheduledTaskAction -Execute $lancia; $tr = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$st = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Priority 7 -ExecutionTimeLimit (New-TimeSpan -Days 365)
-try { Register-ScheduledTask -TaskName 'Copain cervello' -Action $az -Trigger $tr -Settings $st -Force | Out-Null; Write-Host "Ripartenza automatica all'accensione: attiva." } catch { Write-Host "Ripartenza automatica non attivata (va bene lo stesso)." }
+# 5. Due icone sul desktop: «Copain studia» e «Copain fermati»
+$desk = [Environment]::GetFolderPath('Desktop')
+"@echo off`r`nstart `"`" /min `"$lancia`"" | Set-Content -Encoding ASCII (Join-Path $desk 'Copain studia.cmd')
+@'
+Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -like '*in_linea.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+Write-Host "Copain ha smesso di studiare. Se il PC non studia, tra 50 minuti continua il cloud."
+Start-Sleep 4
+'@ | Set-Content -Encoding UTF8 (Join-Path $base 'fermati.ps1')
+"@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"$base\fermati.ps1`"" | Set-Content -Encoding ASCII (Join-Path $desk 'Copain fermati.cmd')
+
+# 6. Ripartenza automatica all'accensione, a meno che tu non abbia scelto di decidere tu (file manuale.txt accanto a lancia.cmd)
+if (Test-Path (Join-Path $base 'manuale.txt')) {
+  try { Unregister-ScheduledTask -TaskName 'Copain cervello' -Confirm:$false -ErrorAction Stop } catch {}
+  Write-Host "Ripartenza automatica: spenta. Fai studiare il PC con l'icona «Copain studia» sul desktop."
+} else {
+  $az = New-ScheduledTaskAction -Execute $lancia; $tr = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+  $st = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Priority 7 -ExecutionTimeLimit (New-TimeSpan -Days 365)
+  try { Register-ScheduledTask -TaskName 'Copain cervello' -Action $az -Trigger $tr -Settings $st -Force | Out-Null; Write-Host "Ripartenza automatica all'accensione: attiva." } catch { Write-Host "Ripartenza automatica non attivata (va bene lo stesso)." }
+}
 
 Write-Host ""
 Write-Host "OK: il cervello in linea sta girando (finestra ridotta a icona)." -ForegroundColor Green
