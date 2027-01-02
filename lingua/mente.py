@@ -199,6 +199,12 @@ class Repertorio:
     def cerca(s, msg, quanti=3, soglia=.68, muso=False):
         # "Certo! Tu cosa farai?": conta di piu' l'ultima frase (di solito e' la domanda). Si prova il messaggio intero e l'ultima frase.
         pezzi_ = [x for x in re.split(r'(?<=[.!?])\s+', msg.strip()) if piano(x)]
+        senza = msg.strip()  # "Va bene, cosa mi racconti?", "Ahahah va bene, sara' un nostro segreto": via le parole di riempimento davanti
+        while True:
+            x = re.sub(r'(?i)^(va bene|ok(ay)?|allora|dai|ah+|eh+|beh|boh|certo|a(h|ha)*ha\w*|haha\w*|ciao|copain)(\s*[,!.:]+\s*|\s+)', '', senza)
+            if x == senza: break
+            senza = x
+        if senza != msg.strip() and piano(senza): pezzi_ = [msg.strip(), senza]
         if len(pezzi_) > 1:
             tutti = s._cerca(msg, quanti, soglia, muso); ultima = s._cerca(pezzi_[-1], quanti, soglia, muso)
             return ultima if ultima and (not tutti or ultima[0][0] >= tutti[0][0] - .05) else tutti
