@@ -86,12 +86,13 @@ class Mente:
         # per ora la rete tiene poco il filo: delle battute di prima tiene solo l'ultima, e solo se e' corta (una risposta storta non ne trascina altre)
         tutta = list(storia)
         # "Ti ho chiesto cosa mi racconti" / "Non mi hai risposto": si torna alla domanda, e si risponde a quella (con una risposta diversa da prima)
-        META = r"(?i)\s*(?:ma\s+|tu\s+)*(?:non\s+mi\s+hai\s+risposto|non\s+hai\s+risposto|rispondimi|rispondi\s+alla\s+domanda|ti\s+ho\s+fatto\s+una\s+domanda)"
+        META = r"(?i).{0,25}?\b(?:non\s+mi\s+hai\s+risposto|non\s+hai\s+risposto|rispondimi|rispondi\s+(?:tu\s+)?(?:alla\s+)?(?:mia\s+)?domanda|ti\s+ho\s+fatto\s+una\s+domanda)"
         k = re.match(r"(?i)\s*(?:ma\s+)?ti\s+(?:ho|avevo)\s+chiesto\s+(?:se\s+|di\s+)?(.{3,})", msg)
         if not libero and (k or (re.match(META, msg) and tutta)):
             if k: dom, pre = k.group(1), 'Giusto. '
             else:
-                dom = next((a for a, _ in reversed(tutta) if not re.match(META, a)), None); pre = 'Hai ragione. '
+                cand = [a for a, _ in reversed(tutta[-4:]) if not re.match(META, a)]  # meglio l'ultima domanda vera, se c'e'
+                dom = next((a for a in cand if a.strip().endswith('?') or re.match(r'(?i)\s*(?:ma\s+|e\s+|va bene,?\s+)?(cosa|come|perch|quando|dove|chi|quale|quanto|che|ti |sei |hai )', a)), cand[0] if cand else None); pre = 'Hai ragione. '
                 if dom is None: dom = ''
                 else:
                     k2 = re.match(r"(?i)\s*(?:ma\s+)?ti\s+(?:ho|avevo)\s+chiesto\s+(?:se\s+|di\s+)?(.{3,})", dom); dom = k2.group(1) if k2 else dom
@@ -130,7 +131,7 @@ class Mente:
             # 3) niente di sicuro: una risposta d'ascolto, sempre sensata, scelta dalla rete tra poche
             dom = msg.strip().endswith('?') or bool(re.match(r'(?i)\s*(cosa|come|perch|quando|dove|chi|quale|quanto)\b', msg))
             t = msg.lower()
-            lista = ASCOLTO_DOMANDA if dom else ASCOLTO_PIACE if re.search(r'\bmi piac|\badoro\b|\bamo\b', t) else ASCOLTO_PASSATO if re.search(r"\b(ho|hai|ha|abbiamo|hanno)\s+(\w+\s+)?\w+([aiu]t|tt|es|st)[oaie]\b|\b(sono|siamo|sei|è)\s+(andat|uscit|tornat|stat|arrivat|partit|cadut|rimast)[oaie]\b", t) else ASCOLTO
+            lista = ASCOLTO_PERCHE if re.match(r'(?i)\s*(e\s+)?(perch|come mai)', msg) else ASCOLTO_DOMANDA if dom else ASCOLTO_PIACE if re.search(r'\bmi piac|\badoro\b|\bamo\b', t) else ASCOLTO_PASSATO if re.search(r"\b(ho|hai|ha|abbiamo|hanno)\s+(\w+\s+)?\w+([aiu]t|tt|es|st)[oaie]\b|\b(sono|siamo|sei|è)\s+(andat|uscit|tornat|stat|arrivat|partit|cadut|rimast)[oaie]\b", t) else ASCOLTO
             dette = {b for _, b in storia}; ult = list(RECENTI)[-12:]
             # mai la stessa frase di poco fa: vince quella detta meno di recente, poi quella che la rete preferisce
             f = min(lista, key=lambda x: (x in dette, (len(ult) - ult[::-1].index(x)) if x in ult else -1, -s.prob(q, s.z.codifica(x))))
@@ -143,6 +144,7 @@ SOGLIA = float(os.environ.get('SOGLIA', '-0.65')); MMI_MIN = float(os.environ.ge
 ASCOLTO = ['Racconta.', 'Dimmi di più.', 'Ah sì? Racconta meglio.', 'Mh. E poi?']
 ASCOLTO_PASSATO = ['Ah sì? Racconta.', 'E poi?', 'Racconta meglio.']
 ASCOLTO_PIACE = ['Ah sì? Cosa ti piace di più?', 'Bello. Perché ti piace?']
+ASCOLTO_PERCHE = ['Perché sì. Non tutto si spiega.', 'Bella domanda. Lasciamela pensare.', 'Perché mi va così. Sono fatto così.']
 ASCOLTO_DOMANDA = ['Bella domanda. Tu che ne pensi?', 'Non lo so. Tu cosa dici?', 'Ci devo pensare. Tu intanto cosa pensi?']
 def fuori_ora(f, ora=None):
     """«Buongiorno» alle quattro del pomeriggio no: l'ora e' quella italiana."""

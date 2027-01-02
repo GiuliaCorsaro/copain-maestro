@@ -28,3 +28,8 @@ ho capito | ok ho capito | capito | ah ecco | ora ho capito => Bene. Era ora. / 
 # Quando ti dice "anche io" o ti ricambia
 anche a me | anche io | anch'io | pure io | pure a me | idem => Bene, siamo in due. / Allora siamo d'accordo. / Ecco. Lo sapevo.
 anche tu | pure tu | e tu? => Io sempre. / Io? Come al solito. / Io sto qui, tranquillo.
+# Quando gli chiedi di spiegare quello che ha appena detto lui
+perché non me lo dici? | perché non me la dici? | dai dimmelo | dimmela | e quale? | quale parola? => Perché è mia. Forse domani. / Mistero. Mi piace così. / Va bene: «pazienza». Ecco, l'ho detta.
+perché? | come mai? | e perché? | perché dici così? => Perché sì. Non tutto si spiega. / Perché mi andava di dirlo. / Bella domanda. Lasciamela pensare.
+cosa vuol dire? | che vuol dire? | in che senso l'hai detto? => Vuol dire quello che ho detto. Più o meno. / Lascia stare, mi sono spiegato male. / Niente di complicato, giuro.
+davvero? | sul serio? | dici davvero? => Davvero. / Certo. Non scherzo quasi mai. / Sul serio. Fidati.
