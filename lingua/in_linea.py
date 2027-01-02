@@ -171,6 +171,8 @@ def main():
             dall_insegnante.extend(x for x in coppie if x[0] not in esame)
             with open(fi, 'a', encoding='utf-8') as o: o.write(riga.replace('\n', ' ') + '\n')
         threading.Thread(target=insegnante.lavora, args=(mia, consegna, stato), daemon=True).start(); log('insegnante', insegnante.MODELLO)
+        if os.path.exists(os.path.join(PUB, 'parla.q')):  # e parla con Copain: lui risponde con le sue frasi, l'insegnante corregge
+            threading.Thread(target=insegnante.conversa, args=(PUB, consegna, stato, CASA, log), daemon=True).start(); log('insegnante: dialogo con Copain acceso')
     ultimo_punto = time.time()
     t_fatti = [0, time.time()]
     def salva():

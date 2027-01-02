@@ -69,3 +69,58 @@ def lavora(mie, esce, stato, fermo=lambda: False):
             attesa = 30
         except Exception as e:
             stato['insegnante_errore'] = f'{time.strftime("%d/%m %H:%M")} {type(e).__name__}: {str(e)[:120]}'; time.sleep(attesa); attesa = min(attesa * 2, 900)
+
+# --- La conversazione con l'insegnante: Copain risponde con le SUE frasi (niente copione), l'insegnante gli dice se c'entrano,
+# perche' no, e come avrebbe dovuto rispondere. Le correzioni buone diventano lezioni; i voti dicono se sta migliorando davvero.
+def messaggio(r):
+    n, v, a = r.choice(semi.NOMI), r.choice(semi.VERBI), r.choice(semi.AGG)
+    tipo = r.choice(['racconta una cosa che ti e\' successa oggi', 'fai una domanda a Copain', 'di\' come ti senti', 'racconta un piccolo problema',
+                     'racconta una bella notizia', 'fai una battuta o una provocazione', 'parla di una persona della tua vita (senza nomi veri)', 'di\' cosa farai stasera'])
+    p = f"""Sei una persona qualunque che scrive in chat al suo personaggio Copain, che vive nel telefono. Scrivi UN messaggio breve (3-15 parole),
+in italiano di tutti i giorni, come in chat: {tipo}. Se viene naturale, ispirati a una di queste parole: {n}, {v}, {a}.
+Rispondi solo con JSON: {{"messaggio": "..."}}"""
+    return str(chiedi(p, 1.).get('messaggio', '')).strip().strip('"')
+
+def correggi(msg, risposta, storia):
+    prima = f'Prima si erano detti: "{storia[-1][0]}" -> Copain: "{storia[-1][1]}"\n' if storia else ''
+    p = f"""{CARATTERE}
+
+Sei l'insegnante di Copain: correggi le sue risposte.
+{prima}La persona scrive: "{msg}"
+Copain ha risposto: "{risposta}"
+
+Voti da 0 a 2: attinente (c'entra con quello che la persona ha appena detto; 0 se parla d'altro), senso (frase italiana di senso compiuto e corretta),
+voce (suona come Copain). Sii severo: una risposta che potrebbe andare bene per qualsiasi messaggio prende al massimo 1 in attinente.
+Poi in "perche" spiega in una frase breve cosa non va (o "va bene"). In "meglio" scrivi 3 risposte di Copain giuste per QUESTO messaggio: corte (3-14 parole), attinenti, nel suo carattere.
+Rispondi solo con JSON: {{"attinente": 0, "senso": 0, "voce": 0, "perche": "...", "meglio": ["...", "...", "..."]}}"""
+    return chiedi(p, .2)
+
+def conversa(pubblica, esce, stato, casa, log=print, fermo=lambda: False):
+    import collections, mente as MT
+    r = random.Random(); attesa = 30; storia = []; ultimi = collections.deque(maxlen=100); fd = os.path.join(casa, 'dialogo.txt'); M = None
+    while not fermo():
+        try:
+            if M is None: M = MT.Mente(pubblica)
+            else: M.ricarica()
+            if r.random() < .6: storia = []  # a volte continua lo stesso discorso, cosi' impara anche a tenere il filo
+            msg = messaggio(r)
+            if not (2 <= len(msg) <= 120) or BRUTTE.search(msg): continue
+            risp, _ = M.rispondi(msg, storia, libero=True, r=r)
+            if not risp: continue
+            j = correggi(msg, risp, storia); v = [int(j.get(k, 0)) for k in ('attinente', 'senso', 'voce')]
+            buona = v == [2, 2, 2]; ultimi.append((v[0] == 2, v[1] == 2, buona))
+            d = stato.setdefault('dialogo', {'giudicate': 0, 'attinenti': 0, 'sensate': 0, 'buone': 0})
+            d['giudicate'] += 1; d['attinenti'] += v[0] == 2; d['sensate'] += v[1] == 2; d['buone'] += buona
+            n = len(ultimi); d['ultime'] = {'quante': n, 'attinenti_%': round(100 * sum(a for a, _, _ in ultimi) / n), 'sensate_%': round(100 * sum(b for _, b, _ in ultimi) / n), 'buone_%': round(100 * sum(c for _, _, c in ultimi) / n)}
+            meglio = [x for x in (pulita(str(y)) for y in (j.get('meglio') or [])[:3]) if x and not ASSISTENTE.search(x)]
+            if meglio:  # le correzioni passano anche dal giudizio solito (grammatica, senso, voce): entrano solo quelle col massimo
+                ok = [x for x, g in zip(meglio, giudica([msg], meglio)) if all(int(y) == 2 for y in g)]
+                if ok: esce([(msg, x) for x in ok], f'{msg} => {" / ".join(ok)}')
+            if buona: esce([(msg, risp)], f'{msg} => {risp}')
+            if os.path.exists(fd) and os.path.getsize(fd) > 5e6: os.replace(fd, fd + '.vecchio')
+            with open(fd, 'a', encoding='utf-8') as o:
+                o.write(json.dumps({'ora': time.strftime('%d/%m %H:%M'), 'messaggio': msg, 'copain': risp, 'voti': v, 'perche': str(j.get('perche', ''))[:200], 'meglio': meglio}, ensure_ascii=False) + '\n')
+            if d['giudicate'] % 25 == 0: log('insegnante: dialogo, ultime', n, 'risposte sue:', d['ultime'])
+            storia = [(msg, risp)]; attesa = 30
+        except Exception as e:
+            stato['dialogo_errore'] = f'{time.strftime("%d/%m %H:%M")} {type(e).__name__}: {str(e)[:120]}'; time.sleep(attesa); attesa = min(attesa * 2, 900)

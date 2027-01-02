@@ -79,7 +79,8 @@ class Mente:
             if w == Tf.FINE or cache['n'] >= s.R.c['t']: break
             lg = s.passo(np.array([w]), cache)
         return t / (len(ids) + 1)
-    def rispondi(s, msg, storia=(), ricordo=None, testo=None, prove=8, r=random, soglia=None):
+    def rispondi(s, msg, storia=(), ricordo=None, testo=None, prove=8, r=random, soglia=None, libero=False):
+        """libero=True: solo frasi sue, senza lezioni e senza filtri (serve per l'esame e per l'insegnante che lo corregge)."""
         """Piu' candidati; vince quello che c'entra di piu' con il messaggio: probabilita' con il messaggio meno meta' di quella
         senza (cosi' le frasi buone per tutto perdono). Se nessuno c'entra abbastanza, non risponde: il telefono usa le sue regole."""
         # per ora la rete tiene poco il filo: delle battute di prima tiene solo l'ultima, e solo se e' corta (una risposta storta non ne trascina altre)
@@ -87,7 +88,7 @@ class Mente:
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo); vuoto = [Tf.S, Tf.SEP]
         # 1) prima il repertorio: le risposte scritte a mano per i messaggi simili, scelte dalla rete
         muso = bool(ricordo and re.search(r'litigato forte|insultato pesantemente', ricordo))
-        trovati = [] if testo else REP.cerca(msg, muso=muso)  # il ricordo non blocca le lezioni: serve solo per i nomi
+        trovati = [] if (testo or libero) else REP.cerca(msg, muso=muso)  # il ricordo non blocca le lezioni: serve solo per i nomi
         if trovati:
             fatte = {b for _, b in storia}; best = None
             for sim, rs in trovati:
@@ -100,7 +101,7 @@ class Mente:
                 RECENTI.append(best[1]); return maiuscole(best[1], msg, ricordo or ''), best[2]
         # 2) niente di simile nelle lezioni: scrive lui, ma tiene solo le frasi di cui e' sicuro
         # la rete da sola sbaglia ancora troppo spesso: scrive di suo solo per commentare un testo (o se il server lo chiede con GENERA=1)
-        c = [x for x in (s.una(q, r=r) for _ in range(prove)) if x] if (testo or GENERA) else []
+        c = [x for x in (s.una(q, r=r) for _ in range(prove)) if x] if (testo or GENERA or libero) else []
         c = list({f: lp for f, lp in c}.items())
         p = []
         for f, lp in c:
@@ -108,7 +109,9 @@ class Mente:
             if not fr or 'gesto' in fr.lower() or fuori_ora(fr): continue
             if any(fr == b for _, b in storia): continue  # non ripete quello che ha appena detto
             ids = s.z.codifica(f); p.append((lp - .5 * s.prob(vuoto, ids) - .4 * RECENTI.count(fr), lp, fr, g))
-        p = [x for x in p if x[1] >= (SOGLIA if soglia is None else soglia) and x[0] >= MMI_MIN]  # solo frasi sicure e che c'entrano
+        if libero: p = p[:] or []
+        else: p = [x for x in p if x[1] >= (SOGLIA if soglia is None else soglia) and x[0] >= MMI_MIN]  # solo frasi sicure e che c'entrano
+        if not p and libero: return None, None
         if not p:
             # 3) niente di sicuro: una risposta d'ascolto, sempre sensata, scelta dalla rete tra poche
             dom = msg.strip().endswith('?') or bool(re.match(r'(?i)\s*(cosa|come|perch|quando|dove|chi|quale|quanto)\b', msg))
@@ -241,7 +244,7 @@ def servi(mente, porta=8765):
                 storia = [(str(a)[:300], str(b)[:300]) for a, b in (d.get('storia') or [])[-4:] if a and b]
                 ric = (str(d['ricordo'])[:600] or None) if d.get('ricordo') else None; tes = (str(d['testo'])[:1500] or None) if d.get('testo') else None
                 if not msg: return self._json(400, {})
-                t0 = time.time(); r, g = mente.rispondi(msg, storia, ric, tes); CONTI['ok'] += 1; CONTI['t'] += time.time() - t0
+                t0 = time.time(); r, g = mente.rispondi(msg, storia, ric, tes, libero=d.get('libero') is True); CONTI['ok'] += 1; CONTI['t'] += time.time() - t0
                 self._json(200, {'risposta': r, 'gesto': g, 'era': mente.era})
             except Exception as e: traceback.print_exc(); self._json(500, {'errore': type(e).__name__})
     ThreadingHTTPServer(('127.0.0.1', porta), G).serve_forever()  # solo in locale: fuori si passa da nginx con HTTPS
