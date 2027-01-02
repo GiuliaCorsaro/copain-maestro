@@ -7,12 +7,17 @@ AGENTE = 'CopainLettore/1.0 (https://giuliacorsaro.com; companion che impara l\'
 PAUSA = float(os.environ.get('PAUSA', 1.0))
 
 import threading, ssl, html
-WIKI = threading.Lock(); _ultima = [0.]
+WIKI = threading.Lock(); _ultima = [0.]; HF = threading.Lock(); _ultima_hf = [0.]
 try:
     import certifi; CTX = ssl.create_default_context(cafile=certifi.where())
 except Exception: CTX = None
 
 def prendi(url, tempo=60, byte=False):
+    if 'huggingface.co' in url:  # Hugging Face (web e Capybara insieme): al massimo una richiesta ogni 6 secondi, se no risponde 429
+        with HF:
+            d = 6.0 - (time.time() - _ultima_hf[0])
+            if d > 0: time.sleep(d)
+            _ultima_hf[0] = time.time()
     if 'wiki' in url:  # tutti i progetti Wikimedia insieme: al massimo una richiesta ogni 2 secondi (se no rispondono 429)
         with WIKI:
             d = 2.0 - (time.time() - _ultima[0])
