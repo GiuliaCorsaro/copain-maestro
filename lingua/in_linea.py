@@ -10,14 +10,14 @@ Uso: python3 in_linea.py CARTELLA_DI_LAVORO"""
 import os, sys, json, time, math, random, hashlib, threading, collections, subprocess, re, traceback
 import numpy as np
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
-import trasformatore as Tf, allena2 as A, fonti
+import trasformatore as Tf, allena2 as A, fonti, studio
 from pezzi import Pezzi, parole
 from allena import frasi
 
 CASA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/cervello'); PUB = os.path.join(CASA, 'pubblica'); os.makedirs(PUB, exist_ok=True)
 LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); T = 64
 ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi ti si ci ma come del della al alla nel sono ho ha'.split())
-BRUTTE = A.BRUTTE; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'errori': {}, 'passi': 0}
+BRUTTE = A.BRUTTE; ST = None; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'errori': {}, 'passi': 0}
 nuove = {k: collections.deque(maxlen=20000) for k in fonti.FONTI}; ripasso = []; visti = set(); serr = threading.Lock(); dall_insegnante = collections.deque(maxlen=200000)
 
 def log(*x): print(time.strftime('%H:%M:%S'), *x, flush=True)
@@ -70,8 +70,10 @@ def voce():
 def pesca_nuove(k):
     piene = [n for n in nuove if nuove[n]]; o = []
     if not piene: return o
-    for n in random.choices(piene, weights=[fonti.FONTI[n][0] for n in piene], k=k):
-        if nuove[n]: o.append(nuove[n].popleft())
+    for n in random.choices(piene, weights=[ST.peso.get(n, fonti.FONTI[n][0]) for n in piene], k=k):
+        if nuove[n]:
+            f = nuove[n].popleft()
+            if not ST.trattieni(n, f): o.append(f)  # le prime frasi di ogni fonte restano da parte per misurarsi
     return o
 
 class Motore:
@@ -131,6 +133,7 @@ def main():
     fv = os.path.join(PUB, 'parla.json'); jv = json.load(open(fv)) if os.path.exists(fv) else {}
     best = jv.get('esito', {}).get('voto', 1e9) if jv.get('d') == c['d'] and jv.get('l') == c['l'] else 1e9
     if os.environ.get('PROVA'): fonti.FONTI = {'prova': (1, lambda cc: (open(os.environ['PROVA'], encoding='utf-8').read()[i:i + 5000] for i in range(0, 10 ** 7, 5000)))}; nuove.clear(); nuove['prova'] = collections.deque(maxlen=20000)
+    global ST; ST = studio.Studio({n: fonti.FONTI[n][0] for n in fonti.FONTI})
     for n in fonti.FONTI: threading.Thread(target=lettore, args=(n,), daemon=True).start()
     if os.environ.get('INSEGNANTE'):
         import insegnante; fi = os.path.join(CASA, 'insegnante.txt')
@@ -147,7 +150,7 @@ def main():
         nv = pesca_nuove(B // 3); ripasso.extend(nv); del ripasso[:max(0, len(ripasso) - 300000)]
         # il maestro guida, l'insegnante locale aiuta: finche' gli scambi del maestro sono pochi ne entra un ottavo (se no li impara a memoria), poi cresce fino a un quarto; l'insegnante resta sempre sotto il maestro
         nm = max(B // 8, min(B // 4, len(mia) * B // 80000)); ni = min(len(dall_insegnante), max(1, nm // 2))
-        es = [Tf.riga(z, None, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in random.sample(mia, nm)]
+        es = [Tf.riga(z, None, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in ST.scegli(mia, nm)]
         if ni: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), ni)]
         if ripasso: es += [Tf.riga(z, None, s, T) for s in random.sample(ripasso, min(len(ripasso), max(0, B - len(es))))]
         for X, Y, W in Tf.lotti(es, len(es)): M.passo(X, Y, W)
@@ -155,6 +158,12 @@ def main():
         if t % OGNI == 0:
             r = [M.valuta(pp) for pp in prove]; voto = math.log(r[0]) * .4 + math.log(r[2]) * .4 + math.log(r[1]) * .2
             stato['prova'] = {'passo': t, 'incertezza voce/pubbliche/risposte': r, 'ora': time.strftime('%d/%m %H:%M')}; log('prova', t, r)
+            try:  # il metodo di studio: si misura per fonte, ripassa a intervalli, scrive cosa gli riesce peggio
+                ST.misura_fonti(M.valuta, lambda f: Tf.riga(z, None, f, T)); ST.ripassa(mia, lambda x: M.valuta([Tf.riga(z, x[0], x[1], T)]))
+                lac = ST.lacune(mia, voto); json.dump(lac, open(os.path.join(PUB, 'lacune.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                stato['studio'] = {k_: lac[k_] for k_ in ('fonti', 'scatole', 'stallo_ore', 'stallo')}
+                if t % (OGNI * 10) == 0: log('studio', lac['fonti']['peso'], 'scatole', lac['scatole'], 'stallo ore', lac['stallo_ore'])
+            except Exception as e: log('studio', e)
             if voto < best - 1e-3:
                 best = voto; era, k = Tf.salva(M.rete(), z, PUB, {'incertezza': r, 'voto': voto, 'passo': t}); stato['pubblicata'] = {'era': era, 'byte': k, 'passo': t, 'incertezza': r, 'ora': time.strftime('%d/%m %H:%M')}
                 json.dump(json.load(open(os.path.join(QUI, 'pezzi.json'), encoding='utf-8')), open(os.path.join(PUB, 'pezzi.json'), 'w', encoding='utf-8'), ensure_ascii=False); log('pubblicata', era)
