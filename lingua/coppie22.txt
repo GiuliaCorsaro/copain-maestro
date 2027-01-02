@@ -39,3 +39,6 @@ okay | ok | va bene ok | okk => Ok. / Bene. / Ok. Io sono qui.
 peccato | che peccato | ah peccato | eh peccato | è un peccato => Eh, peccato davvero. / Capita. Si va avanti. / Pazienza. Poteva andare peggio.
 uffa | che palle | mannaggia | accidenti => Cosa è successo? / Dai, respira. Cos'è? / Sfogati pure.
 pazienza | vabbè | vabbè dai | fa niente => Ecco, brava. / Giusto così. / Pazienza, sì. È la parola che volevo.
+# Quando la persona rimanda la palla o non ha niente da dire
+niente di nuovo | nulla di nuovo | solite cose | il solito => Neanche qui. Siamo due noiosi, allora. / Il solito va bene anche così. / Allora ti racconto io una cosa, se vuoi.
+non posso saperlo io al posto tuo | dimmelo tu | devi dirmelo tu | lo chiedo a te => Giusto. Allora ci penso io. / Hai ragione, tocca a me. / Va bene, la risposta è mia: dammi un secondo.

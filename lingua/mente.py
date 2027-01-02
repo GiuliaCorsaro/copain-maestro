@@ -445,7 +445,7 @@ class Notizie:
             if time.time() - s.t > 1800 or not s.n: s.leggi()
         return [x for x in s.n if time.time() - x['d'] < 86400] or s.n
 NOTIZIE = Notizie()
-CHIEDE_NOTIZIE = re.compile(r"(?i)\b(notizie|novit[aà] dal mondo|news|cosa succede nel mondo|che succede nel mondo|cosa dicono i giornali|cosa dice il telegiornale|cosa c'?[eè] di nuovo nel mondo|ultime dal mondo|cosa hai letto oggi|cos'hai letto oggi)\b")
+CHIEDE_NOTIZIE = re.compile(r"(?i)\b(notizie|novit[aà] dal mondo|news|cosa succede nel mondo|che succede nel mondo|cosa dicono i giornali|cosa dice il telegiornale|cosa c'?[eè] di nuovo nel mondo|ultime dal mondo|cosa hai letto oggi|cos'hai letto oggi|hai letto qualcosa|hai letto niente|hai letto i giornali|cosa dicono le notizie)\b")
 def notizie(msg, r=random, storia=(), mente=None):
     # "la seconda" / "dimmi di piu' sulla prima", subito dopo le tre notizie
     if storia and re.search(r'Uno: .+ Due: .+ Tre: ', storia[-1][1]):
