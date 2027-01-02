@@ -71,13 +71,41 @@ class Mente:
         f = s.z.scrivi(out).strip()
         if len(f.split()) < 2 or f[-1:] not in '.?!' or A.VOCE_VIA.search(f): return None
         return f, lp / (len(out) + 1)
-    def rispondi(s, msg, storia=(), ricordo=None, testo=None, prove=4, r=random):
-        s.ricarica(); q = s.inizio(msg, storia, ricordo, testo)
+    def prob(s, q0, ids):
+        """Logaritmo medio della probabilita' di dire proprio questi pezzi (e poi la fine) dopo q0."""
+        cache = {}; lg = s.passo(np.array(q0), cache); t = 0.
+        for w in list(ids) + [Tf.FINE]:
+            m = lg.max(); t += lg[w] - m - math.log(np.exp(lg - m).sum())
+            if w == Tf.FINE or cache['n'] >= s.R.c['t']: break
+            lg = s.passo(np.array([w]), cache)
+        return t / (len(ids) + 1)
+    def rispondi(s, msg, storia=(), ricordo=None, testo=None, prove=12, r=random, soglia=None):
+        """Piu' candidati; vince quello che c'entra di piu' con il messaggio: probabilita' con il messaggio meno meta' di quella
+        senza (cosi' le frasi buone per tutto perdono). Se nessuno c'entra abbastanza, non risponde: il telefono usa le sue regole."""
+        s.ricarica(); q = s.inizio(msg, storia, ricordo, testo); vuoto = [Tf.S, Tf.SEP]
         c = [x for x in (s.una(q, r=r) for _ in range(prove)) if x]
-        c = [(separa(f), lp) for f, lp in c]; c = [(fg, lp) for fg, lp in c if fg[0] and 'gesto' not in fg[0].lower()]
-        if not c: return None, None
-        f, g = max(c, key=lambda x: x[1])[0]
+        c = list({f: lp for f, lp in c}.items())
+        p = []
+        for f, lp in c:
+            (fr, g) = separa(f)
+            if not fr or 'gesto' in fr.lower() or fuori_ora(fr): continue
+            if any(fr == b for _, b in storia): continue  # non ripete quello che ha appena detto
+            ids = s.z.codifica(f); p.append((lp - .5 * s.prob(vuoto, ids) - .4 * RECENTI.count(fr), lp, fr, g))
+        if not p: return None, None
+        mmi, lp, f, g = max(p); RECENTI.append(f)
+        if lp < (SOGLIA if soglia is None else soglia): return None, None
         return maiuscole(f, ' '.join([msg, testo or ''] + [str(x) for x in storia]), ricordo or ''), g
+
+RECENTI = collections.deque(maxlen=300)  # le frasi uscite di recente (a tutti): quelle gia' dette tante volte perdono punti
+SOGLIA = float(os.environ.get('SOGLIA', '-9'))  # sotto questa sicurezza (log medio per pezzo) meglio le regole del telefono
+def fuori_ora(f, ora=None):
+    """«Buongiorno» alle quattro del pomeriggio no: l'ora e' quella italiana."""
+    import datetime, zoneinfo
+    h = (ora if ora is not None else datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')).hour); t = f.lower()
+    if 'buongiorno' in t and not 5 <= h < 13: return True
+    if 'buonasera' in t and not (h >= 17 or h < 2): return True
+    if 'buonanotte' in t and 7 <= h < 20: return True
+    return False
 
 NOMI = ('Copain', 'Giulia', 'Corsaro')
 def maiuscole(f, contesto, ricordo=''):
