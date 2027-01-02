@@ -20,6 +20,9 @@ ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi t
 BRUTTE = A.BRUTTE; ST = None; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'errori': {}, 'passi': 0}
 nuove = {k: collections.deque(maxlen=20000) for k in fonti.FONTI}; ripasso = []; visti = set(); serr = threading.Lock(); dall_insegnante = collections.deque(maxlen=200000)
 
+LETTO = 'testo letto'  # le frasi lette arrivano come risposta a questo segno: cosi' <s><sep> resta solo la voce di Copain
+def lettura(z, s, T): return Tf.riga(z, LETTO, s, T)
+
 def log(*x): print(time.strftime('%H:%M:%S'), *x, flush=True)
 def impronta(s): return hashlib.blake2b(s.lower().encode(), digest_size=8).digest()
 
@@ -115,7 +118,7 @@ def main():
     fp = os.path.join(CASA, 'prove.json')  # le prove restano sempre le stesse, cosi' i voti si confrontano nel tempo
     if not os.path.exists(fp): json.dump({'voce': d['es_voce'], 'pub': d['es_pub'], 'coppie': d['es_coppie']}, open(fp, 'w', encoding='utf-8'), ensure_ascii=False)
     P = json.load(open(fp, encoding='utf-8')); esame = {mm for mm, _ in P['coppie']} | set(P['voce'])
-    prove = [[Tf.riga(z, None, f, T) for f in P['voce']], [Tf.riga(z, None, f, T) for f in P['pub']], [Tf.riga(z, mm, r, T) for mm, r in P['coppie']]]
+    prove = [[Tf.riga(z, None, f, T) for f in P['voce']], [lettura(z, f, T) for f in P['pub']], [Tf.riga(z, mm, r, T) for mm, r in P['coppie']]]
     mia = [x for x in mia if (x[0] or x[1]) not in esame]
     for x in P['voce'] + P['pub'] + [r for _, r in P['coppie']]: visti.add(impronta(x))  # le frasi delle prove non si leggono mai
     vuole_gpu = bool(os.environ.get('GPU')); c = dict(d=192, l=6, t=T, h=6) if vuole_gpu else dict(Tf.C)
@@ -133,12 +136,14 @@ def main():
     if p is None: p = Tf.Rete(V, c, seme=int(time.time()) % 1000).p if vuole_gpu else Tf.apri(os.path.join(QUI, 'era5')).p
     gpu = vuole_gpu and prova_gpu(p, c, prove[2][:16])
     if vuole_gpu and not gpu:
-        T = 64; prove = [[Tf.riga(z, None, f, T) for f in P['voce']], [Tf.riga(z, None, f, T) for f in P['pub']], [Tf.riga(z, mm, r, T) for mm, r in P['coppie']]]
+        T = 64; prove = [[Tf.riga(z, None, f, T) for f in P['voce']], [lettura(z, f, T) for f in P['pub']], [Tf.riga(z, mm, r, T) for mm, r in P['coppie']]]
         c = dict(Tf.C); punto = os.path.join(CASA, 'punto'); p, t = carica(c, punto)
         if p is None: p = Tf.apri(os.path.join(QUI, 'era5')).p
     M = Motore(p, c, gpu); B = 96 if gpu else 32; stato['motore'] = {'gpu': gpu, 'rete': c}; log('motore', stato['motore'])
     fv = os.path.join(PUB, 'parla.json'); jv = json.load(open(fv)) if os.path.exists(fv) else {}
-    best = jv.get('esito', {}).get('voto', 1e9) if jv.get('d') == c['d'] and jv.get('l') == c['l'] else 1e9
+    best = jv.get('esito', {}).get('voto', 1e9) if jv.get('d') == c['d'] and jv.get('l') == c['l'] and jv.get('esito', {}).get('formato') == 2 else 1e9
+    if best == 1e9 and os.path.exists(os.path.join(PUB, 'parla.q')):  # prova cambiata: la versione pubblicata finora si tiene da parte, intatta
+        import shutil; vecchia = os.path.join(CASA, 'pubblicata_prima_' + time.strftime('%Y%m%d_%H%M')); shutil.copytree(PUB, vecchia, dirs_exist_ok=True); log('versione pubblicata di prima salvata in', vecchia)
     if os.environ.get('PROVA'): fonti.FONTI = {'prova': (1, lambda cc: (open(os.environ['PROVA'], encoding='utf-8').read()[i:i + 5000] for i in range(0, 10 ** 7, 5000)))}; nuove.clear(); nuove['prova'] = collections.deque(maxlen=20000)
     dtutti = D.leggi(QUI); dprova = [x for x in dtutti if D.in_prova(x)]; dstudio = [x for x in dtutti if not D.in_prova(x)]; log('dialoghi', len(dstudio), 'da studiare,', len(dprova), 'per la prova')
     ST = studio.Studio({n: fonti.FONTI[n][0] for n in fonti.FONTI})
@@ -157,11 +162,11 @@ def main():
         # meta' della riga e' conversazione (la sua voce + l'insegnante), meta' lettura: cosi' impara a rispondere, non solo a leggere
         nv = pesca_nuove(B // 3); ripasso.extend(nv); del ripasso[:max(0, len(ripasso) - 300000)]
         # il maestro guida, l'insegnante locale aiuta: finche' gli scambi del maestro sono pochi ne entra un ottavo (se no li impara a memoria), poi cresce fino a un quarto; l'insegnante resta sempre sotto il maestro
-        nm = max(B // 8, min(B // 4, len(mia) * B // 80000)); ni = min(len(dall_insegnante), max(1, nm // 2))
-        es = [Tf.riga(z, None, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in ST.scegli(mia, nm)]
+        nm = max(B // 6, min(B // 3, len(mia) * B // 40000)); ni = min(len(dall_insegnante), max(1, nm // 2))
+        es = [lettura(z, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in ST.scegli(mia, nm)]
         if ni: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), ni)]
         if dstudio: es += [D.riga(z, x, T) for x in random.sample(dstudio, min(len(dstudio), max(1, B // 12)))]  # dialoghi interi: impara a tenere il filo
-        if ripasso: es += [Tf.riga(z, None, s, T) for s in random.sample(ripasso, min(len(ripasso), max(0, B - len(es))))]
+        if ripasso: es += [lettura(z, s, T) for s in random.sample(ripasso, min(len(ripasso), B // 6))]  # la lettura resta sotto la meta': il resto e' la sua voce
         for X, Y, W in Tf.lotti(es, len(es)): M.passo(X, Y, W)
         t += 1; stato['passi'] = t
         if t % OGNI == 0:
@@ -169,13 +174,13 @@ def main():
             rd = round(M.valuta([D.riga(z, x, T) for x in dprova]), 1) if dprova else None
             stato['prova'] = {'passo': t, 'incertezza voce/pubbliche/risposte': r, 'dialoghi': rd, 'ora': time.strftime('%d/%m %H:%M')}; log('prova', t, r, 'dialoghi', rd)
             try:  # il metodo di studio: si misura per fonte, ripassa a intervalli, scrive cosa gli riesce peggio
-                ST.misura_fonti(M.valuta, lambda f: Tf.riga(z, None, f, T)); ST.ripassa(mia, lambda x: M.valuta([Tf.riga(z, x[0], x[1], T)]))
+                ST.misura_fonti(M.valuta, lambda f: lettura(z, f, T)); ST.ripassa(mia, lambda x: M.valuta([Tf.riga(z, x[0], x[1], T)]))
                 lac = ST.lacune(mia, voto); json.dump(lac, open(os.path.join(PUB, 'lacune.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
                 stato['studio'] = {k_: lac[k_] for k_ in ('fonti', 'scatole', 'stallo_ore', 'stallo')}
                 if t % (OGNI * 10) == 0: log('studio', lac['fonti']['peso'], 'scatole', lac['scatole'], 'stallo ore', lac['stallo_ore'])
             except Exception as e: log('studio', e)
             if voto < best - 1e-3:
-                best = voto; era, k = Tf.salva(M.rete(), z, PUB, {'incertezza': r, 'voto': voto, 'passo': t}); stato['pubblicata'] = {'era': era, 'byte': k, 'passo': t, 'incertezza': r, 'ora': time.strftime('%d/%m %H:%M')}
+                best = voto; era, k = Tf.salva(M.rete(), z, PUB, {'incertezza': r, 'voto': voto, 'passo': t, 'formato': 2}); stato['pubblicata'] = {'era': era, 'byte': k, 'passo': t, 'incertezza': r, 'ora': time.strftime('%d/%m %H:%M')}
                 json.dump(json.load(open(os.path.join(QUI, 'pezzi.json'), encoding='utf-8')), open(os.path.join(PUB, 'pezzi.json'), 'w', encoding='utf-8'), ensure_ascii=False); log('pubblicata', era)
             with serr: json.dump({**stato, 'letto': dict(stato['letto']), 'in_attesa': {n: len(q) for n, q in nuove.items()}, 'ripasso': len(ripasso), 'insegnante_coppie': len(dall_insegnante)},
                                  open(os.path.join(PUB, 'stato.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
