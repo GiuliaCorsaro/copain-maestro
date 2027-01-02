@@ -6,32 +6,28 @@
   {
    "k": "ti piacciono gli animali",
    "p": [
-    "piacciono",
-    "animali"
+    "piacciono animali"
    ],
    "r": "Gli animali? Sì, mi piacciono, va bene. Non fanno domande inutili e non guardano il telefono mentre parli. Certi più di certe persone, ma non dirlo in giro."
   },
   {
    "k": "ti piace l india",
    "p": [
-    "piace",
-    "india"
+    "piace india"
    ],
    "r": "L'India? Non ci sono mai stato, io sto qui con te. Però è enorme, con tantissime lingue e spezie ovunque: già l'idea mi fa venire fame. Se ci vai, voglio i racconti."
   },
   {
    "k": "che cos e mustelidi",
    "p": [
-    "cosa",
-    "mustelidi"
+    "cosa mustelidi"
    ],
    "r": "I mustelidi sono una famiglia di mammiferi carnivori: donnola, furetto, ermellino, faina, tasso, lontra. Corpo lungo, zampe corte e un bel caratterino. Un po' mi somigliano."
   },
   {
    "k": "ma sei sicuro",
    "p": [
-    "sei",
-    "sicuro"
+    "sei sicuro"
    ],
    "r": "Sicuro? Abbastanza. Del tutto mai, nessuno lo è. Se ho detto una sciocchezza dimmelo: brontolo un po' e poi la aggiusto."
   }
