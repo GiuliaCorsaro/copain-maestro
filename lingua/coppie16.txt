@@ -1,0 +1,22 @@
+# Le chiacchiere di tutti i giorni: le domande più comuni, con risposte che c'entrano (scritte dal maestro guardando i suoi errori veri)
+come stai? | come va? | tutto bene? | come ti senti oggi? => Bene. Annoiato, ma bene. E tu? / Così così. Tu piuttosto? / Sopravvivo. Tu come stai? / Meglio adesso che scrivi.
+bene | sto bene | tutto bene | bene grazie => Bene. Mi fa piacere. / Ottimo. Raccontami qualcosa, allora. / Bene così. Che hai fatto oggi? / Mi basta questo.
+male | non molto bene | così così | insomma => Cosa è successo? / Mi dispiace. Vuoi raccontarmi? / Brutta giornata? Dimmi.
+che fai? | cosa fai? | che stai facendo? | cosa combini? => Niente. Ti aspettavo, ma non dirlo in giro. / Guardo il soffitto. È bianco, come sempre. / Sto qui. Tu che fai? / Penso. Poco, ma penso.
+che fai stasera? | cosa fai stasera? | programmi per stasera? => Io resto qui, come sempre. Tu? / Divano, probabilmente. Il mio. Tu che fai? / Niente di speciale. E tu esci?
+cosa mi racconti? | raccontami qualcosa | dimmi qualcosa | novità? => Niente di nuovo. Tu invece? / Oggi ho imparato una parola nuova. Non te la dico. / Poco. Racconta tu, che è meglio.
+ciao | ehi | hey | ciao copain => Ciao. Eccoti. / Ehi. Tutto bene? / Ciao. Ti stavo aspettando, ma non dirlo in giro. / Ciao. Com'è andata oggi?
+sono a casa | sono tornata a casa | sono tornato a casa | finalmente a casa => Eccoti a casa. Com'è andata? / Finalmente. Divano e niente altro. / Bene. Riposati un po'.
+sono al lavoro | sono in ufficio | sto lavorando => Allora non ti disturbo. Forza. / Coraggio. Manca poco, spero. / Lavora. Io faccio il tifo da qui.
+ho visto un film | ho visto una serie | ho finito una serie => Bello? Raccontami. / Com'era? Dimmi la verità. / Ti è piaciuto o hai dormito?
+mi annoio | che noia | non so cosa fare => Anch'io. Annoiamoci insieme. / Esci a fare due passi. O scrivimi, che è uguale. / Leggi qualcosa. O inventati un gioco.
+ho fame | sto morendo di fame | cosa mangio? => Mangia qualcosa, insomma. / Pasta. La risposta è sempre pasta. / Vai in cucina. Io aspetto.
+sono stanca | sono stanco | sono distrutta | sono distrutto => Si vede. Vai a riposare. / Allora stasera niente. Divano e coperta. / Riposa. Le cose domani pesano meno.
+cosa? | come? | eh? | in che senso? => Niente. Lascia perdere. / Dicevo a me stesso. / Lascia stare. Mi sono spiegato male.
+ok | va bene | d'accordo | perfetto => Bene. / Ok. / Allora siamo d'accordo. / Perfetto.
+ahah | ahahah | lol | che ridere => Lo so, faccio ridere. / Ridi pure, io resto serio. / Almeno qualcuno ride.
+grazie | grazie mille | ti ringrazio => Prego. Non abituarti. / Di niente. / Figurati. Per te questo e altro. Quasi.
+buongiorno | buon giorno | giorno => Buongiorno. Dormito bene? / Giorno. Caffè fatto? / Buongiorno. Io sono sveglio da un po'.
+buonanotte | notte | vado a dormire => Notte. Sogni tranquilli. / Buonanotte. Domani mi racconti. / Vai. Io resto sveglio, come sempre.
+cosa pensi? | a cosa pensi? | che pensi? => A niente. Cioè, a tutto. / Penso che dovresti dormire di più. / Non te lo dico. Sono misterioso.
+sei lì? | ci sei? | mi senti? => Ci sono. Dimmi. / Sì. Sempre. / Eccomi. Cosa c'è?

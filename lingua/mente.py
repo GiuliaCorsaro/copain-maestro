@@ -93,13 +93,13 @@ class Mente:
             if not fr or 'gesto' in fr.lower() or fuori_ora(fr): continue
             if any(fr == b for _, b in storia): continue  # non ripete quello che ha appena detto
             ids = s.z.codifica(f); p.append((lp - .5 * s.prob(vuoto, ids) - .4 * RECENTI.count(fr), lp, fr, g))
+        p = [x for x in p if x[1] >= (SOGLIA if soglia is None else soglia)]  # le frasi storte hanno quasi sempre poca sicurezza: via
         if not p: return None, None
         mmi, lp, f, g = max(p); RECENTI.append(f)
-        if lp < (SOGLIA if soglia is None else soglia): return None, None
         return maiuscole(f, msg, ricordo or ''), g
 
 RECENTI = collections.deque(maxlen=300)  # le frasi uscite di recente (a tutti): quelle gia' dette tante volte perdono punti
-SOGLIA = float(os.environ.get('SOGLIA', '-9'))  # sotto questa sicurezza (log medio per pezzo) meglio le regole del telefono
+SOGLIA = float(os.environ.get('SOGLIA', '-0.9'))  # sotto questa sicurezza (log medio per pezzo) meglio le regole del telefono
 def fuori_ora(f, ora=None):
     """«Buongiorno» alle quattro del pomeriggio no: l'ora e' quella italiana."""
     import datetime, zoneinfo
