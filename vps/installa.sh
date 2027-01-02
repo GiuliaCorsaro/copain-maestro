@@ -68,8 +68,9 @@ U
 
 cat > /etc/nginx/conf.d/copain-limiti.conf <<'N'
 limit_req_zone $binary_remote_addr zone=copain:10m rate=20r/m;
-server_tokens off;
 N
+# nasconde la versione di nginx, se nginx.conf non lo fa gia'
+grep -q '^\s*server_tokens' /etc/nginx/nginx.conf || sed -i 's/^\(\s*\)# *server_tokens off;/\1server_tokens off;/' /etc/nginx/nginx.conf
 V6=''; [ -f /proc/net/if_inet6 ] && V6='listen [::]:80 default_server;'  # senza IPv6 nel sistema nginx non partirebbe
 cat > /etc/nginx/sites-available/default <<N
 server {
