@@ -66,6 +66,25 @@ Nice=10
 WantedBy=multi-user.target
 U
 
+# ogni 5 minuti: se il PC ha mandato una versione nuova (in cervello/dal_pc), la passa alla mente
+cat > /etc/systemd/system/copain-aggiorna.service <<'U'
+[Unit]
+Description=Passa alla mente la versione mandata dal PC
+[Service]
+Type=oneshot
+User=copain
+ExecStart=/usr/bin/python3 /home/copain/copain-maestro/vps/aggiorna.py /home/copain/cervello
+U
+cat > /etc/systemd/system/copain-aggiorna.timer <<'U'
+[Unit]
+Description=Ogni 5 minuti controlla se il PC ha mandato una versione nuova
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target
+U
+
 cat > /etc/nginx/conf.d/copain-limiti.conf <<'N'
 limit_req_zone $binary_remote_addr zone=copain:10m rate=20r/m;
 N
@@ -86,6 +105,7 @@ N
 nginx -t -q
 systemctl daemon-reload
 systemctl enable -q nginx copain-mente
+systemctl enable -q --now copain-aggiorna.timer
 systemctl disable -q copain 2>/dev/null || true
 systemctl restart nginx
 [ -f /home/copain/cervello/pubblica/parla.q ] && systemctl restart copain-mente || true

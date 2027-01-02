@@ -61,6 +61,9 @@ rem ritmo: 1 = al massimo, 0.6 = circa il 60% del tempo (piu' silenzioso). Per c
 set RITMO=0.4
 if exist "%~dp0ritmo.txt" set /p RITMO=<"%~dp0ritmo.txt"
 set OLLAMA_FILI=4
+rem il cloud: se c'e' remoto.txt (lo scrive chiave.ps1) il PC gli manda da solo la versione migliore
+if exist "%~dp0remoto.txt" set /p REMOTO=<"%~dp0remoto.txt"
+if exist "%~dp0chiave_cloud" set CHIAVE=%~dp0chiave_cloud
 netstat -ano | findstr /c:"127.0.0.1:11434" >nul || if not "%INSEGNANTE%"=="" start "" /b "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" serve
 cd /d "$dest\lingua"
 "$py" -u in_linea.py "$casa" >> "$casa\diario.txt" 2>&1

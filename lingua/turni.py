@@ -19,9 +19,9 @@ def _scp(a, b):
 
 class PC:
     def __init__(s, casa, log):
-        s.casa, s.log, s.remoto = casa, log, os.environ.get('REMOTO'); s.ultimo = 0
+        s.casa, s.log, s.remoto = casa, log, os.environ.get('REMOTO'); s.ultimo = 0; s.mandata = 0
     def all_avvio(s, punto):
-        if not s.remoto: return
+        if not s.remoto or not os.environ.get('MANDA_PUNTO'): return  # finche' il cloud non studia, il punto del PC e' l'unico
         tmp = os.path.join(s.casa, 'dal_cloud.npz')
         if _scp(f'{s.remoto}:cervello/punto_gpu.npz', tmp):
             a, b = passi(tmp), passi(punto + '.npz')
@@ -29,11 +29,20 @@ class PC:
             else: os.remove(tmp); s.log('il mio punto', b, 'e\' piu\' avanti di quello del cloud', a)
         else: s.log('cloud non raggiungibile: studio da solo')
     def dopo_il_punto(s, punto, pub):
+        """Ogni 20 minuti, solo se c'e' una versione pubblicata nuova: la manda al cloud (parla.q per primo, parla.json per ultimo:
+        il cloud la prende solo quando e' arrivata intera). Il punto di studio (90 MB) solo con MANDA_PUNTO=1, cioe' quando
+        anche il cloud studiera' a turno."""
         if not s.remoto or time.time() - s.ultimo < SPEDISCI: return
-        s.ultimo = time.time(); ok = _scp(punto + '.npz', f'{s.remoto}:cervello/dal_pc/punto_gpu.npz')
-        for f in ('parla.q', 'parla.json', 'pezzi.json'):
-            if ok and os.path.exists(os.path.join(pub, f)): ok = _scp(os.path.join(pub, f), f'{s.remoto}:cervello/dal_pc/{f}')
-        s.log('mandato al cloud' if ok else 'invio al cloud non riuscito')
+        q = os.path.join(pub, 'parla.q'); m = os.path.getmtime(q) if os.path.exists(q) else 0
+        manda_punto = bool(os.environ.get('MANDA_PUNTO'))
+        if m <= s.mandata and not manda_punto: return
+        s.ultimo = time.time(); ok = True
+        if manda_punto: ok = _scp(punto + '.npz', f'{s.remoto}:cervello/dal_pc/punto_gpu.npz')
+        if m > s.mandata:
+            for f in ('parla.q', 'pezzi.json', 'parla.json'):
+                if ok and os.path.exists(os.path.join(pub, f)): ok = _scp(os.path.join(pub, f), f'{s.remoto}:cervello/dal_pc/{f}')
+            if ok: s.mandata = m
+        s.log('mandata al cloud la versione pubblicata' if ok else 'invio al cloud non riuscito')
 
 class Cloud:
     def __init__(s, casa, log):
