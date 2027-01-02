@@ -10,7 +10,7 @@ Uso: python3 in_linea.py CARTELLA_DI_LAVORO"""
 import os, sys, json, time, math, random, hashlib, threading, collections, subprocess, re, traceback
 import numpy as np
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
-import trasformatore as Tf, allena2 as A, fonti, studio, dialoghi as D, crescita
+import trasformatore as Tf, allena2 as A, fonti, studio, dialoghi as D, crescita, turni
 from pezzi import Pezzi, parole
 from allena import frasi
 
@@ -135,14 +135,17 @@ def main():
             p, _ = crescita.cresci(p, cq, c)  # la rete cresce senza dimenticare: all'inizio risponde come prima (crescita.py)
             log('rete cresciuta da', cq, 'a', c, f'({sum(a.size for a in p.values()) / 1e6:.1f} milioni di parametri); la rete di prima e\' in', copia)
         log('riprendo dal passo', int(q['t']), c); return p, int(q['t'])
-    punto = os.path.join(CASA, 'punto_gpu' if vuole_gpu else 'punto'); p, t = carica(c, punto)
+    punto = os.path.join(CASA, 'punto_gpu' if vuole_gpu else 'punto')
+    TP, TC = turni.PC(CASA, log), turni.Cloud(CASA, log)  # il testimone tra PC e cloud (turni.py)
+    if vuole_gpu: TP.all_avvio(punto); TC.all_avvio(punto)
+    p, t = carica(c, punto)
     if p is None: p = Tf.Rete(V, c, seme=int(time.time()) % 1000).p if vuole_gpu else Tf.apri(os.path.join(QUI, 'era5')).p
     gpu = vuole_gpu and prova_gpu(p, c, prove[2][:16])
     if vuole_gpu and not gpu:
         T = 64; prove = [[Tf.riga(z, None, f, T) for f in P['voce']], [lettura(z, f, T) for f in P['pub']], [Tf.riga(z, mm, r, T) for mm, r in P['coppie']]]
         c = dict(Tf.C); punto = os.path.join(CASA, 'punto'); p, t = carica(c, punto)
         if p is None: p = Tf.apri(os.path.join(QUI, 'era5')).p
-    M = Motore(p, c, gpu); B = 96 if gpu else 32; stato['motore'] = {'gpu': gpu, 'rete': c}; log('motore', stato['motore'])
+    M = Motore(p, c, gpu); B = int(os.environ.get('LOTTO') or (96 if gpu else 32)); stato['motore'] = {'gpu': gpu, 'rete': c}; log('motore', stato['motore'])
     fv = os.path.join(PUB, 'parla.json'); jv = json.load(open(fv)) if os.path.exists(fv) else {}
     best = jv.get('esito', {}).get('voto', 1e9) if jv.get('d') == c['d'] and jv.get('l') == c['l'] and jv.get('esito', {}).get('formato') == 2 else 1e9
     if best == 1e9 and os.path.exists(os.path.join(PUB, 'parla.q')):  # prova cambiata: la versione pubblicata finora si tiene da parte, intatta
@@ -161,7 +164,10 @@ def main():
             with open(fi, 'a', encoding='utf-8') as o: o.write(riga.replace('\n', ' ') + '\n')
         threading.Thread(target=insegnante.lavora, args=(mia, consegna, stato), daemon=True).start(); log('insegnante', insegnante.MODELLO)
     ultimo_punto = time.time()
+    def salva():
+        np.savez(punto + '.tmp.npz', **{'p_' + n: a for n, a in M.pesi().items()}, t=t, c=json.dumps(c)); os.replace(punto + '.tmp.npz', punto + '.npz')
     while True:
+        TC.aspetta_il_pc(salva, punto, PUB)
         # meta' della riga e' conversazione (la sua voce + l'insegnante), meta' lettura: cosi' impara a rispondere, non solo a leggere
         nv = pesca_nuove(B // 3); ripasso.extend(nv); del ripasso[:max(0, len(ripasso) - 300000)]
         # il maestro guida, l'insegnante locale aiuta: finche' gli scambi del maestro sono pochi ne entra un ottavo (se no li impara a memoria), poi cresce fino a un quarto; l'insegnante resta sempre sotto il maestro
@@ -188,7 +194,7 @@ def main():
             with serr: json.dump({**stato, 'letto': dict(stato['letto']), 'in_attesa': {n: len(q) for n, q in nuove.items()}, 'ripasso': len(ripasso), 'insegnante_coppie': len(dall_insegnante)},
                                  open(os.path.join(PUB, 'stato.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         if time.time() - ultimo_punto > 600:
-            np.savez(punto + '.tmp.npz', **{'p_' + n: a for n, a in M.pesi().items()}, t=t, c=json.dumps(c)); os.replace(punto + '.tmp.npz', punto + '.npz'); ultimo_punto = time.time()
+            salva(); ultimo_punto = time.time(); TP.dopo_il_punto(punto, PUB)
         if time.time() - ultimo_pull > 3600:
             try:
                 d, nuova = voce(); mia[:] = [x for x in nuova if (x[0] or x[1]) not in esame]

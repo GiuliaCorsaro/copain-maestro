@@ -1,0 +1,61 @@
+"""Il testimone: una mente sola, studiata a turno dal PC (con la scheda grafica) e dal cloud (sempre acceso, piu' lento).
+- PC (variabile REMOTO=copain@indirizzo): all'avvio prende dal cloud il punto se e' piu' avanti del suo; ogni 20 minuti gli manda
+  il proprio punto e la versione pubblicata. Finche' arrivano, il cloud non studia: legge soltanto e risponde ai telefoni.
+- Cloud (variabile TURNO=cloud): se dal PC non arriva niente da 50 minuti riprende a studiare, partendo dall'ultimo punto del PC
+  se e' piu' avanti del suo. Chi e' piu' avanti si riconosce dal numero di passi.
+Il trasferimento usa scp con una chiave dedicata (da creare con Giulia): nessuna password nei programmi."""
+import os, subprocess, time, shutil, json
+import numpy as np
+
+SPEDISCI = 20 * 60; SVEGLIA = 50 * 60
+
+def passi(f):
+    try: return int(np.load(f, allow_pickle=False)['t'])
+    except Exception: return -1
+
+def _scp(a, b):
+    chiave = os.environ.get('CHIAVE'); o = ['scp', '-q', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ConnectTimeout=20']
+    return subprocess.run(o + (['-i', chiave] if chiave else []) + [a, b], timeout=900, capture_output=True).returncode == 0
+
+class PC:
+    def __init__(s, casa, log):
+        s.casa, s.log, s.remoto = casa, log, os.environ.get('REMOTO'); s.ultimo = 0
+    def all_avvio(s, punto):
+        if not s.remoto: return
+        tmp = os.path.join(s.casa, 'dal_cloud.npz')
+        if _scp(f'{s.remoto}:cervello/punto_gpu.npz', tmp):
+            a, b = passi(tmp), passi(punto + '.npz')
+            if a > b: shutil.copy(punto + '.npz', punto + '_prima_del_cloud.npz') if b >= 0 else None; os.replace(tmp, punto + '.npz'); s.log('preso dal cloud il punto', a, '(il mio era', b, ')')
+            else: os.remove(tmp); s.log('il mio punto', b, 'e\' piu\' avanti di quello del cloud', a)
+        else: s.log('cloud non raggiungibile: studio da solo')
+    def dopo_il_punto(s, punto, pub):
+        if not s.remoto or time.time() - s.ultimo < SPEDISCI: return
+        s.ultimo = time.time(); ok = _scp(punto + '.npz', f'{s.remoto}:cervello/dal_pc/punto_gpu.npz')
+        for f in ('parla.q', 'parla.json', 'pezzi.json'):
+            if ok and os.path.exists(os.path.join(pub, f)): ok = _scp(os.path.join(pub, f), f'{s.remoto}:cervello/dal_pc/{f}')
+        s.log('mandato al cloud' if ok else 'invio al cloud non riuscito')
+
+class Cloud:
+    def __init__(s, casa, log):
+        s.casa, s.log, s.attivo = casa, log, os.environ.get('TURNO') == 'cloud'; s.dal = os.path.join(casa, 'dal_pc'); os.makedirs(s.dal, exist_ok=True); s.visto = 0
+    def pc_acceso(s):
+        f = os.path.join(s.dal, 'punto_gpu.npz'); return os.path.exists(f) and time.time() - os.path.getmtime(f) < SVEGLIA
+    def all_avvio(s, punto):
+        if not s.attivo: return
+        f = os.path.join(s.dal, 'punto_gpu.npz')
+        if os.path.exists(f) and passi(f) > passi(punto + '.npz'): shutil.copy(f, punto + '.npz'); s.log('riparto dal punto del PC', passi(f))
+    def pubblica_dal_pc(s, pub):
+        """Se il PC ha pubblicato una versione, il cloud la serve ai telefoni (mente.py la ricarica da sola)."""
+        f = os.path.join(s.dal, 'parla.q')
+        if os.path.exists(f) and os.path.getmtime(f) > s.visto and os.path.exists(os.path.join(s.dal, 'parla.json')):
+            for n in ('pezzi.json', 'parla.json', 'parla.q'):
+                if os.path.exists(os.path.join(s.dal, n)): shutil.copy(os.path.join(s.dal, n), os.path.join(pub, n + '.nuovo')); os.replace(os.path.join(pub, n + '.nuovo'), os.path.join(pub, n))
+            s.visto = os.path.getmtime(f); s.log('servo la versione pubblicata dal PC')
+    def aspetta_il_pc(s, salva, punto, pub):
+        """Chiamata a ogni giro: se il PC studia, il cloud si ferma (i lettori continuano). Quando il PC tace, riparte dal suo punto."""
+        if not s.attivo or not s.pc_acceso(): return
+        salva(); s.log('il PC sta studiando: mi fermo e leggo soltanto')
+        while s.pc_acceso(): s.pubblica_dal_pc(pub); time.sleep(60)
+        s.pubblica_dal_pc(pub); f = os.path.join(s.dal, 'punto_gpu.npz')
+        if passi(f) > passi(punto + '.npz'): shutil.copy(f, punto + '.npz')
+        s.log('il PC tace da', SVEGLIA // 60, 'minuti: riparto dal suo punto'); os._exit(3)  # systemd mi riavvia e carico il punto nuovo
