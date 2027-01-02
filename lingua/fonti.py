@@ -185,6 +185,40 @@ def vocabolario(n=10):
         righe += [punto(f'Per esempio: {e[0].upper() + e[1:]}') for e in es] + [punto(e[0].upper() + e[1:]) for e in modi]
         yield '\n'.join(righe)
 
+def _titoli(sito, **q):
+    q = dict(q, action='query', format='json', formatversion=2)
+    while True:
+        j = json.loads(prendi(f'https://{sito}/w/api.php?{urllib.parse.urlencode(q)}'))
+        for k in ('categorymembers', 'allpages'):
+            for p in j.get('query', {}).get(k, []):
+                if p.get('ns', 0) == 0: yield p['title']
+        if 'continue' not in j: return
+        q.update(j['continue'])
+
+def _estratti(sito, titoli):
+    for t in titoli:  # una pagina per volta: il testo intero si ha solo cosi'
+        q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'formatversion': 2, 'titles': t,
+                                    'prop': 'extracts', 'explaintext': 1, 'exsectionformat': 'plain'})
+        try: pp = json.loads(prendi(f'https://{sito}/w/api.php?{q}')).get('query', {}).get('pages', [])
+        except Exception: continue
+        for p in pp:
+            x = p.get('extract') or ''
+            if len(x) > 300: yield x
+
+def grammatica():
+    """Grammatica e analisi logica da testi liberi (CC BY-SA): i manuali di Wikibooks «Italiano», «Grammatica contestuale»
+    e «Suoni, segni e idee», e le voci di Wikipedia sulla grammatica italiana. Sono pochi: si scaricano una volta e si rileggono
+    in ordine sempre diverso."""
+    libri = list(_titoli('it.wikibooks.org', list='categorymembers', cmtitle='Categoria:Italiano', cmlimit=500))
+    for pre in ('Grammatica contestuale/', 'Suoni, segni e idee/'):
+        libri += list(_titoli('it.wikibooks.org', list='allpages', apprefix=pre, aplimit=500))
+    voci = list(_titoli('it.wikipedia.org', list='categorymembers', cmtitle='Categoria:Grammatica italiana', cmlimit=500))
+    testi = list(_estratti('it.wikibooks.org', libri)) + list(_estratti('it.wikipedia.org', voci))
+    if not testi: raise RuntimeError('nessun testo di grammatica')
+    while True:
+        random.shuffle(testi)
+        for t in testi: yield t
+
 FONTI = {  # nome: (peso, fabbrica)
     'ud': (1, lambda c: ud(c)),
     'tatoeba': (2, lambda c: tatoeba(c)),  # meno di prima: parlava come il libro di frasi di Tatoeba (Tom e Mary)
@@ -201,4 +235,5 @@ FONTI = {  # nome: (peso, fabbrica)
     'dialoghi_libri': (1, lambda c: dialoghi_libri()),
     'web': (2, lambda c: web()),
     'vocabolario': (2, lambda c: (t for _ in iter(int, 1) for t in vocabolario())),
+    'grammatica': (1, lambda c: grammatica()),
 }
