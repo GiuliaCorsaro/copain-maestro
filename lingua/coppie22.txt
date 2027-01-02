@@ -35,3 +35,7 @@ cosa vuol dire? | che vuol dire? | in che senso l'hai detto? => Vuol dire quello
 davvero? | sul serio? | dici davvero? => Davvero. / Certo. Non scherzo quasi mai. / Sul serio. Fidati.
 non ho messo puntini | non c'erano puntini | non ho scritto i puntini => Ah. Allora ho visto male. Scusa. / Vero, colpa mia. Ok e basta, allora. / Mi sono immaginato i puntini. Succede.
 okay | ok | va bene ok | okk => Ok. / Bene. / Ok. Io sono qui.
+# Quando si dispiace o si rassegna
+peccato | che peccato | ah peccato | eh peccato | è un peccato => Eh, peccato davvero. / Capita. Si va avanti. / Pazienza. Poteva andare peggio.
+uffa | che palle | mannaggia | accidenti => Cosa è successo? / Dai, respira. Cos'è? / Sfogati pure.
+pazienza | vabbè | vabbè dai | fa niente => Ecco, brava. / Giusto così. / Pazienza, sì. È la parola che volevo.

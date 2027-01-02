@@ -99,6 +99,9 @@ class Mente:
             if dom:
                 f, g = s.rispondi(dom, [(dom, b) for _, b in tutta[-1:]], ricordo, testo, prove, r, soglia)
                 if f and not (tutta and f == tutta[-1][1]): return pre + f, g
+        # ha appena tenuto un segreto ("non te la dico") e la persona insiste o se ne dispiace: resta sul filo, senza cedere
+        if not libero and tutta and any(re.search(r"(?i)te l[aoie] dico|segreto|mistero|forse domani|perch[eé] [eè] mia|indizio|crudele", b) for _, b in tutta[-2:]) and re.search(r"(?i)peccato|dai\b|ti prego|dimmel[aoie]|dirmel[aoie]|voglia dire|vuoi dire|uffa|per favore|cattivo|antipatico|non vale", msg):
+            fr = next((x for x in r.sample(SEGRETO, len(SEGRETO)) if x not in RECENTI and x != tutta[-1][1]), SEGRETO[0]); RECENTI.append(fr); return fr, None
         storia = [(a, b) for a, b in tutta[-1:] if len(a) <= 120 and len(b) <= 90]
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo); vuoto = [Tf.S, Tf.SEP]
         # 1) prima il repertorio: le risposte scritte a mano per i messaggi simili, scelte dalla rete
@@ -147,6 +150,7 @@ SOGLIA = float(os.environ.get('SOGLIA', '-0.65')); MMI_MIN = float(os.environ.ge
 ASCOLTO = ['Racconta.', 'Dimmi di più.', 'Ah sì? Racconta meglio.', 'Mh. E poi?']
 ASCOLTO_PASSATO = ['Ah sì? Racconta.', 'E poi?', 'Racconta meglio.']
 ASCOLTO_PIACE = ['Ah sì? Cosa ti piace di più?', 'Bello. Perché ti piace?']
+SEGRETO = ['Insisti, eh? Va bene: domani. Forse.', 'Se te la dico non è più mia.', 'Un indizio: comincia con la P. Basta così.', 'Lo so, sono crudele. Fa parte del fascino.']
 ASCOLTO_SI = ['Appunto.', 'Ecco. Lo sapevo.', 'Visto? Ho occhio.']
 ASCOLTO_NO = ['Ah. Va bene.', 'Peccato.', 'Come vuoi tu.']
 ASCOLTO_PERCHE = ['Perché sì. Non tutto si spiega.', 'Bella domanda. Lasciamela pensare.', 'Perché mi va così. Sono fatto così.']
@@ -239,7 +243,7 @@ class Repertorio:
         if not p: return []
         dom = msg.strip().endswith('?')  # a un'affermazione non si risponde come a una domanda
         pun = lambda t: '...' in t or '…' in t  # "ok..." non e' "ok": i puntini contano
-        v = sorted(((max(s.simile(p, pm) - (.1 if m.strip().endswith('?') and not dom else 0.) - (.5 if pun(m) != pun(msg) else 0.) for pm, m in ms) + (.1 if mu else 0.), rs) for ms, rs, mu in s.righe if mu == muso or (muso and not mu)), key=lambda x: -x[0])
+        v = sorted(((max(s.simile(p, pm) - (.1 if m.strip().endswith('?') and not dom else 0.) - (.5 if pun(m) != pun(msg) and len(p) <= 2 else 0.) for pm, m in ms) + (.1 if mu else 0.), rs) for ms, rs, mu in s.righe if mu == muso or (muso and not mu)), key=lambda x: -x[0])
         return [(x, rs) for x, rs in v[:quanti] if x >= max(soglia, v[0][0] - .03)] if v else []  # solo i piu' vicini al migliore
 REP = Repertorio()
 
