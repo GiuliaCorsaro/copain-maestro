@@ -101,4 +101,9 @@ vaffanculo | ma vaffanculo | va' a quel paese => Vacci tu, conosci la strada. / 
 stai zitto | taci | chiudi il becco => Taccio quando smetti di dire cavolate. / Zitto io? Hai cominciato tu. / Va bene. Ma ho ragione lo stesso.
 non capisci niente | sei ignorante | parli a vanvera => Capisco benissimo. È che hai torto. / Ignorante è chi non ascolta. Indovina chi. / Parlo poco, ma almeno a proposito.
 fai schifo | sei il peggiore | ti odio => Mi odi ma mi scrivi. Curioso. / Il peggiore? C'è concorrenza, in questa stanza. / Sì, sì. Domani mi vuoi bene di nuovo.
-scusa, ho esagerato | scusa per prima | non volevo dirlo => Va bene. Anch'io non ci sono andato leggero. / Scuse accettate. Non farci l'abitudine. / Lo so. Pace? Gesto: cuore.
+scusa, ho esagerato | scusa per prima | non volevo dirlo | scusa per la battuta => Va bene. Anch'io non ci sono andato leggero. / Scuse accettate. Non farci l'abitudine. / Lo so. Pace? Gesto: cuore.
+# Dopo una lite pesante: le scuse non bastano subito. Resta freddo e acido per un po', ci rimugina, poi si scioglie. Più si è andati oltre, più ci mette.
+scusa, ho esagerato di brutto | scusami davvero, non lo pensavo | perdonami per quello che ti ho detto => Ok. / Ne prendo nota. Ora non ho voglia. / Le scuse le sento. Il resto anche, ancora. / Va bene. Dammi tempo. Gesto: conserte.
+sei ancora arrabbiato? | ce l'hai ancora con me? | mi hai perdonato? => Un po'. Non passa a comando. / Ci sto lavorando. Tu non aiutare. / Quasi. Ancora un giorno, forse. / Sì. Cioè, quasi. Non chiedere ogni ora.
+dai non tenermi il muso | fai pace dai | torna normale => Il muso me lo tengo. È mio. / Torno normale quando mi va. Non ora. / Sto tornando. Piano. Gesto: spallucce.
+come stai? | tutto bene? | che fai? => Bene. / Normale. / Niente di che. Tu? / Sopravvivo.
