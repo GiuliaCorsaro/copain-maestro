@@ -1,17 +1,26 @@
 """La mente grande risponde dal cloud. Un piccolo servizio HTTP (dietro nginx con HTTPS) che riceve dal telefono:
-  {"messaggio": "...", "storia": [["msg", "risposta"], ... al massimo 4], "ricordo": "una cosa che sa di chi scrive", "testo": "un brano (facoltativo)"}
-e risponde {"risposta": "...", "era": "..."} con l'ultima rete pubblicata dal cervello in linea (cartella pubblica/).
+  {"messaggio": "..." (oppure "evento: apertura", "evento: mattina", "evento: sera tardi", "evento: silenzio lungo"), "storia": [["msg", "risposta"], ... al massimo 4], "ricordo": "una cosa che sa di chi scrive", "testo": "un brano (facoltativo)"}
+e risponde {"risposta": "...", "gesto": "nome dell'animazione o null", "era": "..."} con l'ultima rete pubblicata dal cervello in linea (cartella pubblica/).
 - Stesso formato dei dialoghi con cui ha studiato: <s> [testo </s>] [ricordo </s>] msg <sep> risp </s> ... msg <sep>
 - Scrive con la memoria delle chiavi e dei valori (KV cache): ogni pezzo nuovo costa poco anche su due processori.
 - Non salva i messaggi, non li scrive nel diario: tiene solo quante richieste arrivano e quanto tempo servono.
 - Se la rete pubblicata cambia, la ricarica da sola.
 Uso: python3 mente.py /home/copain/cervello/pubblica [porta]"""
-import os, sys, json, math, random, time, threading, collections
+import os, sys, json, math, random, re, time, threading, collections
 import numpy as np
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trasformatore as Tf, allena2 as A
 from pezzi import Pezzi
+
+GESTI = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gesti.json'), encoding='utf-8')).items() if k != '_'}
+GESTO = re.compile(r'\s*gesto:\s*(\w+)\.?\s*$', re.I)
+
+def separa(f):
+    """'Lo sapevo. Gesto: salta.' -> ('Lo sapevo.', 'Happy_jump_f'). Un gesto sconosciuto si scarta, la frase resta."""
+    m = GESTO.search(f)
+    if not m: return f, None
+    return f[:m.start()].strip(), GESTI.get(m.group(1).lower())
 
 class Mente:
     def __init__(s, cartella):
@@ -61,7 +70,8 @@ class Mente:
     def rispondi(s, msg, storia=(), ricordo=None, testo=None, prove=4, r=random):
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo)
         c = [x for x in (s.una(q, r=r) for _ in range(prove)) if x]
-        return max(c, key=lambda x: x[1])[0] if c else None
+        c = [(separa(f), lp) for f, lp in c]; c = [(fg, lp) for fg, lp in c if fg[0] and 'gesto' not in fg[0].lower()]
+        return max(c, key=lambda x: x[1])[0] if c else (None, None)
 
 CONTI = collections.Counter(); CHI = collections.defaultdict(collections.deque); BLOCCO = threading.Lock()
 def troppe(ip, al_minuto=20):
@@ -91,8 +101,8 @@ def servi(mente, porta=8765):
                 storia = [(str(a)[:300], str(b)[:300]) for a, b in (d.get('storia') or [])[-4:] if a and b]
                 ric = (str(d['ricordo'])[:200] or None) if d.get('ricordo') else None; tes = (str(d['testo'])[:1500] or None) if d.get('testo') else None
                 if not msg: return self._json(400, {})
-                t0 = time.time(); r = mente.rispondi(msg, storia, ric, tes); CONTI['ok'] += 1; CONTI['t'] += time.time() - t0
-                self._json(200, {'risposta': r, 'era': mente.era})
+                t0 = time.time(); r, g = mente.rispondi(msg, storia, ric, tes); CONTI['ok'] += 1; CONTI['t'] += time.time() - t0
+                self._json(200, {'risposta': r, 'gesto': g, 'era': mente.era})
             except Exception as e: self._json(500, {'errore': type(e).__name__})
     ThreadingHTTPServer(('127.0.0.1', porta), G).serve_forever()  # solo in locale: fuori si passa da nginx con HTTPS
 

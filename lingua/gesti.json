@@ -1,0 +1,9 @@
+{
+ "_": "Nome del gesto nelle lezioni (ultima frase della risposta: 'Gesto: nome.') -> animazione del personaggio 3D (clip.json dell'app)",
+ "saluta": "Saluta", "ciao": "Big_Wave_Hello", "mano": "Wave_One_Hand",
+ "spallucce": "Shrug", "sbalordito": "Look_Around_Dumbfounded", "fianchi": "Hand_on_Hip_Gesture",
+ "conserte": "Conserte", "no": "Finger_Wag_No", "trama": "Scheming_Hand_Rub", "mamma": "Not_Your_Mom",
+ "giu": "Depressed_Full_Turn_Left", "salta": "Happy_jump_f", "cuore": "Big_Heart_Gesture",
+ "testa": "Headache_Relief", "piedi": "Angry_Stomp", "capriccio": "Angry_To_Tantrum_Sit", "cuori": "cuori",
+ "dorme": "dorme", "siede": "siede", "cammina": "cammina"
+}
