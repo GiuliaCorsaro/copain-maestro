@@ -82,6 +82,8 @@ class Mente:
     def rispondi(s, msg, storia=(), ricordo=None, testo=None, prove=8, r=random, soglia=None):
         """Piu' candidati; vince quello che c'entra di piu' con il messaggio: probabilita' con il messaggio meno meta' di quella
         senza (cosi' le frasi buone per tutto perdono). Se nessuno c'entra abbastanza, non risponde: il telefono usa le sue regole."""
+        # per ora la rete tiene poco il filo: delle battute di prima tiene solo l'ultima, e solo se e' corta (una risposta storta non ne trascina altre)
+        storia = [(a, b) for a, b in list(storia)[-1:] if len(a) <= 120 and len(b) <= 90]
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo); vuoto = [Tf.S, Tf.SEP]
         c = [x for x in (s.una(q, r=r) for _ in range(prove)) if x]
         c = list({f: lp for f, lp in c}.items())
@@ -94,7 +96,7 @@ class Mente:
         if not p: return None, None
         mmi, lp, f, g = max(p); RECENTI.append(f)
         if lp < (SOGLIA if soglia is None else soglia): return None, None
-        return maiuscole(f, ' '.join([msg, testo or ''] + [str(x) for x in storia]), ricordo or ''), g
+        return maiuscole(f, msg, ricordo or ''), g
 
 RECENTI = collections.deque(maxlen=300)  # le frasi uscite di recente (a tutti): quelle gia' dette tante volte perdono punti
 SOGLIA = float(os.environ.get('SOGLIA', '-9'))  # sotto questa sicurezza (log medio per pezzo) meglio le regole del telefono
