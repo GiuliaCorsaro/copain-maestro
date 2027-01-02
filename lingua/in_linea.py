@@ -10,12 +10,12 @@ Uso: python3 in_linea.py CARTELLA_DI_LAVORO"""
 import os, sys, json, time, math, random, hashlib, threading, collections, subprocess, re, traceback
 import numpy as np
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
-import trasformatore as Tf, allena2 as A, fonti, studio
+import trasformatore as Tf, allena2 as A, fonti, studio, dialoghi as D
 from pezzi import Pezzi, parole
 from allena import frasi
 
 CASA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/cervello'); PUB = os.path.join(CASA, 'pubblica'); os.makedirs(PUB, exist_ok=True)
-LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); T = 64
+LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); T = 192 if os.environ.get('GPU') else 64  # con la scheda grafica vede fino a 192 pezzi: piu' battute di conversazione
 ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi ti si ci ma come del della al alla nel sono ho ha'.split())
 BRUTTE = A.BRUTTE; ST = None; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'errori': {}, 'passi': 0}
 nuove = {k: collections.deque(maxlen=20000) for k in fonti.FONTI}; ripasso = []; visti = set(); serr = threading.Lock(); dall_insegnante = collections.deque(maxlen=200000)
@@ -49,7 +49,7 @@ def dati_nuovi():
     n = 0
     for f in l:
         nome = f.get('name', '')
-        if not re.fullmatch(r'coppie\d+\.txt|voce_giudicata\.txt', nome) or f.get('size', 0) > 2_000_000: continue
+        if not re.fullmatch(r'coppie\d+\.txt|dialoghi\d+\.txt|voce_giudicata\.txt', nome) or f.get('size', 0) > 2_000_000: continue
         dest = os.path.join(QUI, nome)
         if os.path.exists(dest) and os.path.getsize(dest) == f['size']: continue
         t = urllib.request.urlopen(f['download_url'], timeout=60).read().decode('utf-8')
@@ -109,6 +109,7 @@ def prova_gpu(p, c, es):
     except Exception as e: log('PyTorch non va:', e); return False
 
 def main():
+    global T, ST
     z = Pezzi(json.load(open(os.path.join(QUI, 'pezzi.json'), encoding='utf-8'))); V = len(z.pezzi)
     d, mia = voce(); ultimo_pull = time.time()
     fp = os.path.join(CASA, 'prove.json')  # le prove restano sempre le stesse, cosi' i voti si confrontano nel tempo
@@ -121,19 +122,26 @@ def main():
     def carica(c, punto):
         if not os.path.exists(punto + '.npz'): return None, 0
         q = np.load(punto + '.npz', allow_pickle=False); cq = json.loads(str(q['c'])) if 'c' in q.files else dict(Tf.C)
-        if cq != c: return None, 0
-        log('riprendo dal passo', int(q['t']), c); return {n[2:]: q[n] for n in q.files if n.startswith('p_')}, int(q['t'])
+        p = {n[2:]: q[n] for n in q.files if n.startswith('p_')}
+        if {k: v for k, v in cq.items() if k != 't'} != {k: v for k, v in c.items() if k != 't'}: return None, 0
+        if cq['t'] < c['t']:  # memoria piu' lunga: tutto quello che ha imparato resta, si aggiungono solo i posti nuovi
+            nuovi = (np.random.default_rng(7).standard_normal((c['t'] - cq['t'], p['P'].shape[1])) * .02).astype(p['P'].dtype)
+            p['P'] = np.concatenate([p['P'], nuovi]); log('memoria allungata da', cq['t'], 'a', c['t'], 'pezzi: i pesi imparati restano')
+        elif cq['t'] > c['t']: p['P'] = p['P'][:c['t']]
+        log('riprendo dal passo', int(q['t']), c); return p, int(q['t'])
     punto = os.path.join(CASA, 'punto_gpu' if vuole_gpu else 'punto'); p, t = carica(c, punto)
     if p is None: p = Tf.Rete(V, c, seme=int(time.time()) % 1000).p if vuole_gpu else Tf.apri(os.path.join(QUI, 'era5')).p
     gpu = vuole_gpu and prova_gpu(p, c, prove[2][:16])
     if vuole_gpu and not gpu:
+        T = 64; prove = [[Tf.riga(z, None, f, T) for f in P['voce']], [Tf.riga(z, None, f, T) for f in P['pub']], [Tf.riga(z, mm, r, T) for mm, r in P['coppie']]]
         c = dict(Tf.C); punto = os.path.join(CASA, 'punto'); p, t = carica(c, punto)
         if p is None: p = Tf.apri(os.path.join(QUI, 'era5')).p
     M = Motore(p, c, gpu); B = 96 if gpu else 32; stato['motore'] = {'gpu': gpu, 'rete': c}; log('motore', stato['motore'])
     fv = os.path.join(PUB, 'parla.json'); jv = json.load(open(fv)) if os.path.exists(fv) else {}
     best = jv.get('esito', {}).get('voto', 1e9) if jv.get('d') == c['d'] and jv.get('l') == c['l'] else 1e9
     if os.environ.get('PROVA'): fonti.FONTI = {'prova': (1, lambda cc: (open(os.environ['PROVA'], encoding='utf-8').read()[i:i + 5000] for i in range(0, 10 ** 7, 5000)))}; nuove.clear(); nuove['prova'] = collections.deque(maxlen=20000)
-    global ST; ST = studio.Studio({n: fonti.FONTI[n][0] for n in fonti.FONTI})
+    dtutti = D.leggi(QUI); dprova = [x for x in dtutti if D.in_prova(x)]; dstudio = [x for x in dtutti if not D.in_prova(x)]; log('dialoghi', len(dstudio), 'da studiare,', len(dprova), 'per la prova')
+    ST = studio.Studio({n: fonti.FONTI[n][0] for n in fonti.FONTI})
     for n in fonti.FONTI: threading.Thread(target=lettore, args=(n,), daemon=True).start()
     if os.environ.get('INSEGNANTE'):
         import insegnante; fi = os.path.join(CASA, 'insegnante.txt')
@@ -152,12 +160,14 @@ def main():
         nm = max(B // 8, min(B // 4, len(mia) * B // 80000)); ni = min(len(dall_insegnante), max(1, nm // 2))
         es = [Tf.riga(z, None, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in ST.scegli(mia, nm)]
         if ni: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), ni)]
+        if dstudio: es += [D.riga(z, x, T) for x in random.sample(dstudio, min(len(dstudio), max(1, B // 12)))]  # dialoghi interi: impara a tenere il filo
         if ripasso: es += [Tf.riga(z, None, s, T) for s in random.sample(ripasso, min(len(ripasso), max(0, B - len(es))))]
         for X, Y, W in Tf.lotti(es, len(es)): M.passo(X, Y, W)
         t += 1; stato['passi'] = t
         if t % OGNI == 0:
             r = [M.valuta(pp) for pp in prove]; voto = math.log(r[0]) * .4 + math.log(r[2]) * .4 + math.log(r[1]) * .2
-            stato['prova'] = {'passo': t, 'incertezza voce/pubbliche/risposte': r, 'ora': time.strftime('%d/%m %H:%M')}; log('prova', t, r)
+            rd = round(M.valuta([D.riga(z, x, T) for x in dprova]), 1) if dprova else None
+            stato['prova'] = {'passo': t, 'incertezza voce/pubbliche/risposte': r, 'dialoghi': rd, 'ora': time.strftime('%d/%m %H:%M')}; log('prova', t, r, 'dialoghi', rd)
             try:  # il metodo di studio: si misura per fonte, ripassa a intervalli, scrive cosa gli riesce peggio
                 ST.misura_fonti(M.valuta, lambda f: Tf.riga(z, None, f, T)); ST.ripassa(mia, lambda x: M.valuta([Tf.riga(z, x[0], x[1], T)]))
                 lac = ST.lacune(mia, voto); json.dump(lac, open(os.path.join(PUB, 'lacune.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -172,7 +182,9 @@ def main():
         if time.time() - ultimo_punto > 600:
             np.savez(punto + '.tmp.npz', **{'p_' + n: a for n, a in M.pesi().items()}, t=t, c=json.dumps(c)); os.replace(punto + '.tmp.npz', punto + '.npz'); ultimo_punto = time.time()
         if time.time() - ultimo_pull > 3600:
-            try: d, nuova = voce(); mia[:] = [x for x in nuova if (x[0] or x[1]) not in esame]
+            try:
+                d, nuova = voce(); mia[:] = [x for x in nuova if (x[0] or x[1]) not in esame]
+                dtutti = D.leggi(QUI); dprova[:] = [x for x in dtutti if D.in_prova(x)]; dstudio[:] = [x for x in dtutti if not D.in_prova(x)]
             except Exception as e: log('voce', e)
             ultimo_pull = time.time()
 
