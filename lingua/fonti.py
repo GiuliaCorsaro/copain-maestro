@@ -149,6 +149,42 @@ def europarl(cartella):
     righe = open(f, encoding='utf-8').read().splitlines(); random.shuffle(righe)
     for i in range(0, len(righe), 200): yield '\n'.join(righe[i:i + 200])
 
+FORME = re.compile(r'^(plurale|femminile|maschile|prima|seconda|terza|participio|gerundio|indicativo|congiuntivo|condizionale|imperativo|infinito|forma|variante|grafia|abbreviazione|sigla)\b', re.I)
+
+def _pulisci_wikt(x):
+    x = re.sub(r"\{\{(?:Term|term)\|([^|}]+)[^}]*\}\}", r"(\1)", x)
+    x = re.sub(r"\{\{[^{}]*\}\}", "", x); x = re.sub(r"\{\{[^{}]*\}\}", "", x)
+    x = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", x); x = re.sub(r"<ref[^>]*/>|<ref.*?</ref>|<[^>]+>", "", x)
+    x = x.replace("'" * 3, "").replace("'" * 2, "")
+    return re.sub(r"\s+", " ", html.unescape(x)).strip(" :;,")
+
+def vocabolario(n=10):
+    """Il vocabolario: voci italiane a caso del Wikizionario (CC BY-SA), scritte come frasi: la parola, cosa vuol dire,
+    un esempio e i modi di dire. Si saltano le parole di altre lingue e le voci che sono solo forme (plurali, coniugazioni)."""
+    q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'formatversion': 2, 'generator': 'random', 'grnnamespace': 0,
+                                'grnlimit': n, 'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main'})
+    punto = lambda z: z if z[-1:] in '.?!' else z + '.'
+    for p in json.loads(prendi(f'https://it.wiktionary.org/w/api.php?{q}')).get('query', {}).get('pages', []):
+        w = ((p.get('revisions') or [{}])[0].get('slots', {}).get('main', {}) or {}).get('content', '')
+        m = re.search(r'\{\{-it-\}\}(.*?)(?=\n==\s*\{\{-[a-z]{2,3}-\}\}|\Z)', w, re.S)
+        if not m: continue
+        defi, es, modi = [], [], []
+        for r in m.group(1).split('\n'):
+            if r.startswith('#') and not r.startswith(('#*', '#:')):
+                d = _pulisci_wikt(r.lstrip('# '))
+                if len(d.split()) >= 2 and not FORME.match(d): defi.append(d)
+            elif r.startswith(('#*', '#:')) and len(es) < 3:
+                e = _pulisci_wikt(r.lstrip('#*: '))
+                if 3 <= len(e.split()) <= 30: es.append(e)
+            elif r.startswith('*') and "'" * 3 in r and len(modi) < 3:
+                e = _pulisci_wikt(r.lstrip('* '))
+                if 3 <= len(e.split()) <= 30: modi.append(e)
+        if not defi: continue
+        t = p['title']
+        righe = [punto(f'«{t}» vuol dire: {defi[0]}')] + [punto(f'Può voler dire anche: {d}') for d in defi[1:4]]
+        righe += [punto(f'Per esempio: {e[0].upper() + e[1:]}') for e in es] + [punto(e[0].upper() + e[1:]) for e in modi]
+        yield '\n'.join(righe)
+
 FONTI = {  # nome: (peso, fabbrica)
     'ud': (1, lambda c: ud(c)),
     'tatoeba': (2, lambda c: tatoeba(c)),  # meno di prima: parlava come il libro di frasi di Tatoeba (Tom e Mary)
@@ -164,4 +200,5 @@ FONTI = {  # nome: (peso, fabbrica)
     'capybara': (1, lambda c: capybara(c)),
     'dialoghi_libri': (1, lambda c: dialoghi_libri()),
     'web': (2, lambda c: web()),
+    'vocabolario': (2, lambda c: (t for _ in iter(int, 1) for t in vocabolario())),
 }
