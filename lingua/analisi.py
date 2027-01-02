@@ -1,14 +1,13 @@
 """Analisi logica scritta in frasi, ricavata dagli alberi sintattici di Universal Dependencies.
 
-Si usano solo le raccolte italiane con licenza che permette ogni uso (PUD, MarkIT, ParlaMint: CC BY-SA e CC BY) e solo
+Si usano solo le raccolte italiane con licenza che permette ogni uso (MarkIT, ParlaMint: CC BY e CC BY-SA; PUD resta per la prova d'italiano) e solo
 le frasi semplici, con un verbo solo: li' la corrispondenza tra l'albero e l'analisi logica di scuola e' sicura.
 I complementi indiretti si nominano per tipo solo quando l'albero lo dice (d'agente, di termine, di specificazione);
 gli altri si dicono con la preposizione che li introduce, senza tirare a indovinare.
 """
 import random
 
-FILE = ['UD_Italian-PUD/master/it_pud-ud-test.conllu',
-        'UD_Italian-MarkIT/master/it_markit-ud-train.conllu', 'UD_Italian-MarkIT/master/it_markit-ud-dev.conllu',
+FILE = ['UD_Italian-MarkIT/master/it_markit-ud-train.conllu', 'UD_Italian-MarkIT/master/it_markit-ud-dev.conllu',
         'UD_Italian-MarkIT/master/it_markit-ud-test.conllu',
         'UD_Italian-ParlaMint/master/it_parlamint-ud-train.conllu', 'UD_Italian-ParlaMint/master/it_parlamint-ud-test.conllu']
 RADICE = 'https://raw.githubusercontent.com/UniversalDependencies/'

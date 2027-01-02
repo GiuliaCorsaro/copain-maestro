@@ -120,7 +120,14 @@ def main():
     d, mia = voce(); ultimo_pull = time.time()
     fp = os.path.join(CASA, 'prove.json')  # le prove restano sempre le stesse, cosi' i voti si confrontano nel tempo
     if not os.path.exists(fp): json.dump({'voce': d['es_voce'], 'pub': d['es_pub'], 'coppie': d['es_coppie']}, open(fp, 'w', encoding='utf-8'), ensure_ascii=False)
-    P = json.load(open(fp, encoding='utf-8')); esame = {mm for mm, _ in P['coppie']} | set(P['voce'])
+    P = json.load(open(fp, encoding='utf-8'))
+    if P.get('versione', 1) < 2:  # la prova d'italiano era presa per due terzi da ISDT (licenza non commerciale): ora e' PUD (CC BY-SA), mai letto
+        import analisi; pf = os.path.join(CASA, 'fonti', 'ud_it_pud-ud-test.conllu'); os.makedirs(os.path.dirname(pf), exist_ok=True)
+        if not os.path.exists(pf): open(pf, 'w', encoding='utf-8').write(fonti.prendi(analisi.RADICE + 'UD_Italian-PUD/master/it_pud-ud-test.conllu', tempo=120))
+        fr = [t for t, _ in analisi.frasi(open(pf, encoding='utf-8').read()) if 5 <= len(t.split()) <= 30]
+        P['pub'] = random.Random(7).sample(fr, min(210, len(fr))); P['versione'] = 2
+        json.dump(P, open(fp, 'w', encoding='utf-8'), ensure_ascii=False); log('prova d\'italiano nuova: frasi PUD, licenza libera')
+    esame = {mm for mm, _ in P['coppie']} | set(P['voce'])
     prove = [[Tf.riga(z, None, f, T) for f in P['voce']], [lettura(z, f, T) for f in P['pub']], [Tf.riga(z, mm, r, T) for mm, r in P['coppie']]]
     mia = [x for x in mia if (x[0] or x[1]) not in esame]
     for x in P['voce'] + P['pub'] + [r for _, r in P['coppie']]: visti.add(impronta(x))  # le frasi delle prove non si leggono mai
@@ -147,7 +154,7 @@ def main():
         if p is None: p = Tf.apri(os.path.join(QUI, 'era5')).p
     M = Motore(p, c, gpu); B = int(os.environ.get('LOTTO') or (96 if gpu else 32)); stato['motore'] = {'gpu': gpu, 'rete': c}; log('motore', stato['motore'])
     fv = os.path.join(PUB, 'parla.json'); jv = json.load(open(fv)) if os.path.exists(fv) else {}
-    best = jv.get('esito', {}).get('voto', 1e9) if jv.get('d') == c['d'] and jv.get('l') == c['l'] and jv.get('esito', {}).get('formato') == 2 else 1e9
+    best = jv.get('esito', {}).get('voto', 1e9) if jv.get('d') == c['d'] and jv.get('l') == c['l'] and jv.get('esito', {}).get('formato') == 3 else 1e9
     if best == 1e9 and os.path.exists(os.path.join(PUB, 'parla.q')):  # prova cambiata: la versione pubblicata finora si tiene da parte, intatta
         import shutil; vecchia = os.path.join(CASA, 'pubblicata_prima_' + time.strftime('%Y%m%d_%H%M')); shutil.copytree(PUB, vecchia, dirs_exist_ok=True); log('versione pubblicata di prima salvata in', vecchia)
     if os.environ.get('PROVA'): fonti.FONTI = {'prova': (1, lambda cc: (open(os.environ['PROVA'], encoding='utf-8').read()[i:i + 5000] for i in range(0, 10 ** 7, 5000)))}; nuove.clear(); nuove['prova'] = collections.deque(maxlen=20000)
@@ -197,7 +204,7 @@ def main():
                 if t % (OGNI * 10) == 0: log('studio', lac['fonti']['peso'], 'scatole', lac['scatole'], 'stallo ore', lac['stallo_ore'])
             except Exception as e: log('studio', e)
             if voto < best - 1e-3:
-                best = voto; era, k = Tf.salva(M.rete(), z, PUB, {'incertezza': r, 'voto': voto, 'passo': t, 'formato': 2}); stato['pubblicata'] = {'era': era, 'byte': k, 'passo': t, 'incertezza': r, 'ora': time.strftime('%d/%m %H:%M')}
+                best = voto; era, k = Tf.salva(M.rete(), z, PUB, {'incertezza': r, 'voto': voto, 'passo': t, 'formato': 3}); stato['pubblicata'] = {'era': era, 'byte': k, 'passo': t, 'incertezza': r, 'ora': time.strftime('%d/%m %H:%M')}
                 json.dump(json.load(open(os.path.join(QUI, 'pezzi.json'), encoding='utf-8')), open(os.path.join(PUB, 'pezzi.json'), 'w', encoding='utf-8'), ensure_ascii=False); log('pubblicata', era)
             with serr: json.dump({**stato, 'letto': dict(stato['letto']), 'in_attesa': {n: len(q) for n, q in nuove.items()}, 'ripasso': len(ripasso), 'insegnante_coppie': len(dall_insegnante)},
                                  open(os.path.join(PUB, 'stato.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
