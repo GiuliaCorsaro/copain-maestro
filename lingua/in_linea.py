@@ -15,7 +15,7 @@ from pezzi import Pezzi, parole
 from allena import frasi
 
 CASA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/cervello'); PUB = os.path.join(CASA, 'pubblica'); os.makedirs(PUB, exist_ok=True)
-LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); T = 512 if os.environ.get('GPU') else 64  # con la scheda grafica vede fino a 512 pezzi: conversazioni e brani interi
+LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); RITMO = min(1., max(.1, float(os.environ.get('RITMO') or 1))); T = 512 if os.environ.get('GPU') else 64  # con la scheda grafica vede fino a 512 pezzi: conversazioni e brani interi
 ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi ti si ci ma come del della al alla nel sono ho ha'.split())
 BRUTTE = A.BRUTTE  # vale per la SUA voce (lezioni, insegnante): niente parolacce in bocca a lui
 # per la LETTURA quasi niente filtri, come ha chiesto Giulia: politica, cronaca, storia, religione, sesso come argomento restano.
@@ -176,7 +176,9 @@ def main():
         if ni: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), ni)]
         if dstudio: es += [D.riga(z, x, T) for x in random.sample(dstudio, min(len(dstudio), max(1, B // 12)))]  # dialoghi interi: impara a tenere il filo
         if ripasso: es += [lettura(z, s, T) for s in random.sample(ripasso, min(len(ripasso), B // 6))]  # la lettura resta sotto la meta': il resto e' la sua voce
+        t0_ = time.time()
         for X, Y, W in Tf.lotti(es, max(1, len(es) // 2)): M.passo(X, Y, W)  # due lotti per lunghezza: le righe lunghe non gonfiano tutte le altre
+        if RITMO < 1: time.sleep((time.time() - t0_) * (1 / RITMO - 1))  # pause tra un passo e l'altro: meno caldo e meno ventole
         t += 1; stato['passi'] = t
         if t % OGNI == 0:
             r = [M.valuta(pp) for pp in prove]; voto = math.log(r[0]) * .4 + math.log(r[2]) * .4 + math.log(r[1]) * .2

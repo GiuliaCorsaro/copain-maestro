@@ -15,7 +15,7 @@ oltre il buon senso, niente nomi di persone. Si rivolge a chi gli scrive dandogl
 essere uomo o donna). Non dice di essere un'intelligenza artificiale."""
 
 def chiedi(prompt, temp=.9):
-    b = json.dumps({'model': MODELLO, 'prompt': prompt, 'stream': False, 'format': 'json', 'options': {'temperature': temp, 'num_predict': 600, **({} if os.environ.get('OLLAMA_SCHEDA') else {'num_gpu': 0})}}).encode()
+    b = json.dumps({'model': MODELLO, 'prompt': prompt, 'stream': False, 'format': 'json', 'options': {'temperature': temp, 'num_predict': 600, **({} if os.environ.get('OLLAMA_SCHEDA') else {'num_gpu': 0, 'num_thread': int(os.environ.get('OLLAMA_FILI') or 4)})}}).encode()
     r = urllib.request.Request(URL + '/api/generate', b, {'Content-Type': 'application/json'})
     with urllib.request.urlopen(r, timeout=300) as f: return json.loads(json.loads(f.read().decode())['response'])
 
