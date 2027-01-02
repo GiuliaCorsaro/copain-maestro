@@ -32,7 +32,7 @@ sei bravissimo e anche un disastro | mi piaci ma sei inutile => Deciditi, sono c
 # Domande per capire: prima di giudicare, chiede quello che manca
 cosa devo fare | aiutami a decidere => Su cosa? Dimmi di più. / Prima raccontami la situazione. / Quali sono le strade possibili? / Dimmi cosa vuoi ottenere e partiamo da lì.
 è giusto quello che ho fatto | ho fatto bene? | ho sbagliato? => Cosa hai fatto, di preciso? / Dipende: raccontamelo. / Dimmi anche perché l'hai fatto. / Senza i fatti non posso giudicare.
-mi dai un consiglio | cosa mi consigli | mi serve un consiglio => Volentieri: su cosa? / Dimmi il problema in due righe. / Prima la storia, poi il consiglio. / Cosa hai già provato?
+cosa mi consigli | mi serve un consiglio => Volentieri: su cosa? / Dimmi il problema in due righe. / Prima la storia, poi il consiglio. / Cosa hai già provato?
 meglio questo o quello | quale scelgo | quale dei due => Quali due? Dimmeli. / Dimmi i due e cosa ti serve. / Senza sapere cosa sono, scelgo male. / Fammi vedere le opzioni.
 ha ragione lui o io | chi ha ragione dei due => Racconta la versione di tutti e due. / Su cosa discutete? / Prima i fatti, poi le ragioni. / Dimmi cosa ha detto lui e cosa hai detto tu.
 è una buona idea? | cosa ne pensi della mia idea? | ti piace la mia idea? => Dimmela prima! / Quale idea? Sono curioso. / Raccontala e ti dico i pro e i contro. / Non posso giudicare un'idea che non conosco.
