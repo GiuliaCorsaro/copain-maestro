@@ -106,6 +106,8 @@ class Mente:
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo); vuoto = [Tf.S, Tf.SEP]
         # 1) prima il repertorio: le risposte scritte a mano per i messaggi simili, scelte dalla rete
         if not libero and not testo:
+            fr = notizie(msg, r, tutta)
+            if fr: return fr, None
             fr = gusto(msg, r)
             if fr: RECENTI.append(fr); return maiuscole(fr, msg, ricordo or ''), None
         muso = bool(ricordo and re.search(r'litigato forte|insultato pesantemente', ricordo))
@@ -326,6 +328,50 @@ def gusto(msg, r=random):
     GUSTI.chiedi(p.group(1) if p else x)
     X = (p.group(1) if p else x).strip(' ?!.'); X = X[0].upper() + X[1:]
     return r.choice([f'{X}? Non ci ho mai pensato davvero. Mi informo e te lo dico.', f'{X}? Bella domanda. Fammi informare, poi ti do una risposta seria.'])
+
+FEED = [('ANSA', 'https://www.ansa.it/sito/ansait_rss.xml'), ('ANSA Mondo', 'https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml'), ('Il Post', 'https://www.ilpost.it/feed/')]
+class Notizie:
+    """Le notizie del giorno, lette dai giornali (RSS) ogni mezz'ora. Di ogni notizia tiene solo il titolo e il giornale."""
+    def __init__(s): s.n = []; s.t = 0; s.blocco = threading.Lock()
+    def leggi(s):
+        import urllib.request, xml.etree.ElementTree as ET, email.utils, html
+        nuove = []
+        for fonte, u in FEED:
+            try:
+                q = urllib.request.Request(u, headers={'User-Agent': 'Copain/1.0 (https://giuliacorsaro.com)'})
+                x = ET.fromstring(urllib.request.urlopen(q, timeout=10).read())
+                for it in x.iter('item'):
+                    t = html.unescape((it.findtext('title') or '').strip()); d = it.findtext('pubDate') or ''
+                    try: quando = email.utils.parsedate_to_datetime(d).timestamp()
+                    except Exception: quando = time.time()
+                    if 10 < len(t) < 160: nuove.append({'t': re.sub(r'\s+', ' ', t), 'f': fonte, 'd': quando})
+            except Exception as e: print('notizie', fonte, type(e).__name__)
+        if nuove:
+            visti = set(); s.n = [x for x in sorted(nuove, key=lambda z: -z['d']) if not (x['t'].lower()[:40] in visti or visti.add(x['t'].lower()[:40]))]
+        s.t = time.time()
+    def oggi(s):
+        with s.blocco:
+            if time.time() - s.t > 1800 or not s.n: s.leggi()
+        return [x for x in s.n if time.time() - x['d'] < 86400] or s.n
+NOTIZIE = Notizie()
+CHIEDE_NOTIZIE = re.compile(r"(?i)\b(notizie|novit[aà] dal mondo|news|cosa succede nel mondo|che succede nel mondo|cosa dicono i giornali|cosa dice il telegiornale|cosa c'?[eè] di nuovo nel mondo|ultime dal mondo|cosa hai letto oggi|cos'hai letto oggi)\b")
+def notizie(msg, r=random, storia=()):
+    # "la seconda" / "dimmi di piu' sulla prima", subito dopo le tre notizie
+    if storia and re.search(r'Uno: .+ Due: .+ Tre: ', storia[-1][1]):
+        k = re.search(r"(?i)\b(prim[ao]|second[ao]|terz[ao]|uno|due|tre|1|2|3)\b", msg)
+        if k:
+            i = {'p': 0, 'u': 0, '1': 0, 's': 1, 'd': 1, '2': 1, 't': 2, '3': 2}[k.group(1)[0].lower()]
+            v = re.findall(r'(?:Uno|Due|Tre): (.+?) \(([^()]+)\)\.', storia[-1][1])
+            if i < len(v): return f'«{v[i][0]}». Di questa ho letto solo il titolo, su {v[i][1]}. Se la apri tu, poi me la racconti?'
+    if not CHIEDE_NOTIZIE.search(msg): return None
+    n = NOTIZIE.oggi()
+    if not n: return 'Oggi i giornali non mi rispondono. Riprova più tardi, o guarda tu e poi raccontami.'
+    scelte = []; fonti = collections.Counter()
+    for x in n:  # tre notizie recenti, da giornali diversi quando si puo'
+        if fonti[x['f']] < 2 and len(scelte) < 3: scelte.append(x); fonti[x['f']] += 1
+    inizio = r.choice(['Ho letto i giornali di oggi. Tre cose:', 'Dal mondo, oggi. In breve:', 'Ecco cosa ho letto oggi, in tre righe:'])
+    corpo = ' '.join(f'{["Uno", "Due", "Tre"][i]}: {x["t"].rstrip(".")} ({x["f"]}).' for i, x in enumerate(scelte))
+    return f'{inizio} {corpo} ' + r.choice(['Su quale vuoi sapere di più?', 'Quale ti interessa?', 'Dimmi tu quale approfondire.'])
 
 def a_modello(msg, r=random):
     """Domande aperte che il copione non puo' coprire tutte: si risponde con le parole della persona, senza inventare fatti."""
