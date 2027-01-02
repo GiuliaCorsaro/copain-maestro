@@ -15,7 +15,7 @@ from pezzi import Pezzi, parole
 from allena import frasi
 
 CASA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/cervello'); PUB = os.path.join(CASA, 'pubblica'); os.makedirs(PUB, exist_ok=True)
-LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); RITMO = min(1., max(.1, float(os.environ.get('RITMO') or 1))); T = 512 if os.environ.get('GPU') else 64  # con la scheda grafica vede fino a 512 pezzi: conversazioni e brani interi
+LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); EPOCHE = float(os.environ.get('EPOCHE') or 4); RITMO = min(1., max(.1, float(os.environ.get('RITMO') or 1))); T = 512 if os.environ.get('GPU') else 64  # con la scheda grafica vede fino a 512 pezzi: conversazioni e brani interi
 ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi ti si ci ma come del della al alla nel sono ho ha'.split())
 BRUTTE = A.BRUTTE  # vale per la SUA voce (lezioni, insegnante): niente parolacce in bocca a lui
 # per la LETTURA quasi niente filtri, come ha chiesto Giulia: politica, cronaca, storia, religione, sesso come argomento restano.
@@ -164,6 +164,7 @@ def main():
             with open(fi, 'a', encoding='utf-8') as o: o.write(riga.replace('\n', ' ') + '\n')
         threading.Thread(target=insegnante.lavora, args=(mia, consegna, stato), daemon=True).start(); log('insegnante', insegnante.MODELLO)
     ultimo_punto = time.time()
+    t_fatti = [0, time.time()]
     def salva():
         np.savez(punto + '.tmp.npz', **{'p_' + n: a for n, a in M.pesi().items()}, t=t, c=json.dumps(c)); os.replace(punto + '.tmp.npz', punto + '.npz')
     while True:
@@ -171,19 +172,24 @@ def main():
         # meta' della riga e' conversazione (la sua voce + l'insegnante), meta' lettura: cosi' impara a rispondere, non solo a leggere
         nv = pesca_nuove(B // 3); ripasso.extend(nv); del ripasso[:max(0, len(ripasso) - 300000)]
         # il maestro guida, l'insegnante locale aiuta: finche' gli scambi del maestro sono pochi ne entra un ottavo (se no li impara a memoria), poi cresce fino a un quarto; l'insegnante resta sempre sotto il maestro
-        nm = max(B // 6, min(B // 3, len(mia) * B // 40000)); ni = min(len(dall_insegnante), max(1, nm // 2))
+        # quanto spesso ripassare gli esempi curati (lezioni, insegnante, dialoghi): al massimo EPOCHE volte l'ora ciascuno,
+        # se no con la scheda grafica li rivede decine di volte l'ora e li impara a memoria (peggiora sulle cose mai viste)
+        passi_ora = 3600 * t_fatti[0] / max(60., time.time() - t_fatti[1]); quota = lambda n: n * EPOCHE / max(passi_ora, 1.)
+        a_caso = lambda x: int(x) + (random.random() < x - int(x))
+        nm = min(B // 3, a_caso(quota(len(mia)))); ni = min(len(dall_insegnante), B // 6, a_caso(quota(len(dall_insegnante))))
         es = [lettura(z, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in ST.scegli(mia, nm)]
         if ni: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), ni)]
-        if dstudio: es += [D.riga(z, x, T) for x in random.sample(dstudio, min(len(dstudio), max(1, B // 12)))]  # dialoghi interi: impara a tenere il filo
-        if ripasso: es += [lettura(z, s, T) for s in random.sample(ripasso, min(len(ripasso), B // 6))]  # la lettura resta sotto la meta': il resto e' la sua voce
+        nd = min(len(dstudio), B // 12, a_caso(quota(len(dstudio))))
+        if nd: es += [D.riga(z, x, T) for x in random.sample(dstudio, nd)]  # dialoghi interi: impara a tenere il filo
+        if ripasso: es += [lettura(z, s, T) for s in random.sample(ripasso, min(len(ripasso), max(B // 6, B - len(es))))]  # il resto del lotto e' lettura
         t0_ = time.time()
         for X, Y, W in Tf.lotti(es, max(1, len(es) // 2)): M.passo(X, Y, W)  # due lotti per lunghezza: le righe lunghe non gonfiano tutte le altre
         if RITMO < 1: time.sleep((time.time() - t0_) * (1 / RITMO - 1))  # pause tra un passo e l'altro: meno caldo e meno ventole
-        t += 1; stato['passi'] = t
+        t += 1; stato['passi'] = t; t_fatti[0] += 1
         if t % OGNI == 0:
             r = [M.valuta(pp) for pp in prove]; voto = math.log(r[0]) * .4 + math.log(r[2]) * .4 + math.log(r[1]) * .2
             rd = round(M.valuta([D.riga(z, x, T) for x in dprova]), 1) if dprova else None
-            stato['prova'] = {'passo': t, 'incertezza voce/pubbliche/risposte': r, 'dialoghi': rd, 'ora': time.strftime('%d/%m %H:%M')}; log('prova', t, r, 'dialoghi', rd)
+            stato['prova'] = {'passo': t, 'incertezza voce/pubbliche/risposte': r, 'dialoghi': rd, 'ora': time.strftime('%d/%m %H:%M')}; log('prova', t, r, 'dialoghi', rd, f'| per lotto: maestro {nm}, insegnante {ni}, dialoghi {nd}, passi/ora {passi_ora:.0f}')
             try:  # il metodo di studio: si misura per fonte, ripassa a intervalli, scrive cosa gli riesce peggio
                 ST.misura_fonti(M.valuta, lambda f: lettura(z, f, T)); ST.ripassa(mia, lambda x: M.valuta([Tf.riga(z, x[0], x[1], T)]))
                 lac = ST.lacune(mia, voto); json.dump(lac, open(os.path.join(PUB, 'lacune.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
