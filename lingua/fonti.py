@@ -106,6 +106,20 @@ def dialoghi_libri():
             b = [x.rstrip(',;: —–-') for x in b]
             if len(b) >= 6: yield '\n'.join(x if x[-1:] in '.?!' else x + '.' for x in b if x)
 
+PRIVATO = re.compile(r'@|https?://|www\.|\d[\d .-]{6,}\d|\b(iscriviti|cookie|privacy|carrello|password|login|newsletter|clicca|casin[oò]|roulette|scommess\w*|slot|escort|incontri|bonus|spedizion\w*)\b', re.I)
+
+def web():
+    """Il web italiano scelto per qualita' (FineWeb2-HQ dell'EPFL, ita_Latn: 21 milioni di pagine da Common Crawl, il 10% migliore di FineWeb-2; licenza ODC-By).
+    Si pesca in punti a caso, cosi' spazia su tutto. Si tolgono le righe con indirizzi, numeri lunghi, email e pezzi di sito."""
+    while True:
+        da = random.randrange(0, 21_180_000)
+        j = json.loads(prendi(f'https://datasets-server.huggingface.co/rows?dataset=epfml%2FFineWeb2-HQ&config=ita_Latn&split=train&offset={da}&length=50', 60))
+        for r in j.get('rows') or []:
+            t = (r.get('row') or {}).get('text') or ''
+            t = '\n'.join(l for l in t.splitlines() if len(l.split()) >= 4 and not PRIVATO.search(l))
+            if len(t) > 200: yield t
+        time.sleep(1)
+
 def alveare():
     """Le frasi vere che i telefoni non hanno capito (anonime, con consenso): poche, ma sono la lingua di chi gli parla."""
     j = json.loads(prendi('https://giuliacorsaro.com/compagni/api.php?a=frasi_vere'))
@@ -144,4 +158,5 @@ FONTI = {  # nome: (peso, fabbrica)
     'wikipedia': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikipedia.org'))),
     'capybara': (1, lambda c: capybara(c)),
     'dialoghi_libri': (1, lambda c: dialoghi_libri()),
+    'web': (2, lambda c: web()),
 }
