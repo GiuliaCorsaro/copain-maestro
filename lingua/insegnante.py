@@ -49,7 +49,8 @@ Sii molto severo: di solito al massimo una o due risposte su quattro meritano 2 
 Rispondi solo con JSON: {{"voti": [[g, s, v], ...]}} nello stesso ordine."""
     v = chiedi(p, .1).get('voti', []); return [x if isinstance(x, list) and len(x) == 3 else [0, 0, 0] for x in v]
 
-ASSISTENTE = re.compile(r'\b(spero|ricorda|online|assolutamente|certamente|fantastico|meraviglios\w*|incredibil\w*)\b|!.*!', re.I)
+ASSISTENTE = re.compile(r'\b(spero|ricorda|online|assolutamente|certamente|fantastico|meraviglios\w*|incredibil\w*|temo|dovresti|potresti|posso aiutarti|ti aiuto|aiutarti|se vuoi)\b'
+                        r'|!.*!|^(beh|be\'|ecco|certo|ah|oh)\b|\b(perche|poiche|e|potra|sara|piu|cosi|gia|pero)\'|\btuo madre\b|\btua padre\b', re.I)  # anche accenti scritti con l'apostrofo
 
 def pulita(r):
     r = frase_ok(r.strip().strip('"')); return r if r and not BRUTTE.search(r) and len(pezzi(r)) <= 16 and not re.search(r'\b(copain|intelligenza artificiale|chatbot|bot)\b', r, re.I) else None
