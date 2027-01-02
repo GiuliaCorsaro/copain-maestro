@@ -294,6 +294,15 @@ def servi(mente, porta=8765):
                 if d.get('impara') is True and r: impara(mente.cartella, storia, msg, r)
                 self._json(200, {'risposta': r, 'gesto': g, 'era': mente.era})
             except Exception as e: traceback.print_exc(); self._json(500, {'errore': type(e).__name__})
+    def guardia():  # quando aggiorna.py ha provato un programma nuovo e l'ha tenuto (scrive .provata), la mente esce e systemd la riavvia
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.provata'); leggi = lambda: open(f).read() if os.path.exists(f) else ''
+        prima = leggi()
+        while True:
+            time.sleep(30)
+            try:
+                if leggi() != prima: print('programma nuovo provato: riparto', flush=True); os._exit(0)
+            except Exception: pass
+    threading.Thread(target=guardia, daemon=True).start()
     ThreadingHTTPServer(('127.0.0.1', porta), G).serve_forever()  # solo in locale: fuori si passa da nginx con HTTPS
 
 if __name__ == '__main__':
