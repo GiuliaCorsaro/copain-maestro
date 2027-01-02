@@ -1,6 +1,6 @@
 """Il metodo di studio del cervello in linea: decide lui cosa studiare, quanto ripassare e cosa chiedere al maestro.
 1. Si mette alla prova: per ogni fonte tiene da parte poche frasi mai studiate (la sonda) e misura quanto le capisce.
-2. Studia dove impara di piu': le fonti su cui sta migliorando di piu' pesano di piu' (al massimo il doppio, al minimo la meta').
+2. Studia dove impara di piu': le fonti su cui sta migliorando di piu' pesano un po' di piu' (da 0,8 a 1,25 volte il peso di partenza).
 3. Ripasso a intervalli: gli scambi che sbaglia tornano presto, quelli che sa tornano di rado (come le schede di Leitner).
 4. Chiede: scrive in lacune.json le situazioni che gli riescono peggio, perche' il maestro ci faccia lezione.
 5. Si accorge quando non migliora piu' (stallo): e' il segnale che serve una rete piu' grande o materiale nuovo.
@@ -26,7 +26,7 @@ class Studio:
         prog = {n: (h[0] - h[-1]) / max(h[0], 1e-6) for n, h in s.storia.items() if len(h) >= 3}
         if len(prog) >= 2:
             ordine = sorted(prog, key=prog.get); k = len(ordine) - 1
-            for i, n in enumerate(ordine): s.peso[n] = s.base[n] * (0.5 + 1.5 * i / k)
+            for i, n in enumerate(ordine): s.peso[n] = s.base[n] * (0.8 + 0.45 * i / k)  # spinta piccola: imparare in fretta le frasi facili non vuol dire imparare di piu'
         return {n: round(h[-1], 1) for n, h in s.storia.items() if h}
 
     # 3. ripasso a intervalli sugli scambi del maestro
