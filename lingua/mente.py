@@ -6,7 +6,7 @@ e risponde {"risposta": "...", "gesto": "nome dell'animazione o null", "era": ".
 - Non salva i messaggi, non li scrive nel diario: tiene solo quante richieste arrivano e quanto tempo servono.
 - Se la rete pubblicata cambia, la ricarica da sola.
 Uso: python3 mente.py /home/copain/cervello/pubblica [porta]"""
-import os, sys, json, math, random, re, time, threading, collections
+import os, sys, json, math, random, re, time, traceback, threading, collections
 import numpy as np
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -79,7 +79,7 @@ class Mente:
             if w == Tf.FINE or cache['n'] >= s.R.c['t']: break
             lg = s.passo(np.array([w]), cache)
         return t / (len(ids) + 1)
-    def rispondi(s, msg, storia=(), ricordo=None, testo=None, prove=12, r=random, soglia=None):
+    def rispondi(s, msg, storia=(), ricordo=None, testo=None, prove=8, r=random, soglia=None):
         """Piu' candidati; vince quello che c'entra di piu' con il messaggio: probabilita' con il messaggio meno meta' di quella
         senza (cosi' le frasi buone per tutto perdono). Se nessuno c'entra abbastanza, non risponde: il telefono usa le sue regole."""
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo); vuoto = [Tf.S, Tf.SEP]
@@ -111,7 +111,9 @@ NOMI = ('Copain', 'Giulia', 'Corsaro')
 def maiuscole(f, contesto, ricordo=''):
     """I pezzi di parola sono tutti minuscoli: i nomi tornano con la maiuscola. Sono i suoi, quelli con la maiuscola
     nel ricordo (lo scrive il telefono) e quelli con la maiuscola in mezzo a una frase del messaggio."""
-    nomi = set(NOMI) | set(re.findall(r"\b([A-ZÀ-Ý][a-zà-ÿ]{2,})\b", ricordo)) | set(re.findall(r"(?<![.!?] )(?<!^)\b([A-ZÀ-Ý][a-zà-ÿ]{2,})\b", contesto))
+    nomi = set(NOMI) | set(re.findall(r"\b([A-ZÀ-Ý][a-zà-ÿ]{2,})\b", ricordo))
+    for m in re.finditer(r"\b([A-ZÀ-Ý][a-zà-ÿ]{2,})\b", contesto):  # non a inizio frase: li' la maiuscola c'e' per tutti
+        if m.start() > 0 and contesto[:m.start()].rstrip()[-1:] not in '.!?': nomi.add(m.group(1))
     for n in nomi:
         f = re.sub(r'\b' + n.lower() + r'\b', n, f)
     return f
@@ -149,7 +151,7 @@ def servi(mente, porta=8765):
                 if not msg: return self._json(400, {})
                 t0 = time.time(); r, g = mente.rispondi(msg, storia, ric, tes); CONTI['ok'] += 1; CONTI['t'] += time.time() - t0
                 self._json(200, {'risposta': r, 'gesto': g, 'era': mente.era})
-            except Exception as e: self._json(500, {'errore': type(e).__name__})
+            except Exception as e: traceback.print_exc(); self._json(500, {'errore': type(e).__name__})
     ThreadingHTTPServer(('127.0.0.1', porta), G).serve_forever()  # solo in locale: fuori si passa da nginx con HTTPS
 
 if __name__ == '__main__':
