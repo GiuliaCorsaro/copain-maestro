@@ -63,3 +63,11 @@ ESAME["cosa_fai"] += ["che combini di bello stasera"]
 ESAME["fame"] += ["stasera ordino giapponese"]
 ESAME["uscita"] += ["sabato vado a ballare"]
 ESAME.update({"altro": ["mia madre mi ha chiamata", "ho sentito mio fratello al telefono", "la mia amica mi ha mandato una foto"]})  # lezione 4
+ESAME.update({  # lezione 5: scritte prima di guardare il cervello
+ "soldi": ["sono rimasta senza un euro", "mi e arrivata una bolletta altissima"],
+ "guasto": ["mi si e rotto il telefono", "il wifi non funziona da stamattina"],
+ "propositi": ["da lunedi cambio vita", "ho scritto la lista dei buoni propositi"],
+})
+ESAME["faccende"] += ["devo stirare una montagna di panni"]
+ESAME["sonno"] += ["mi sono addormentata sul divano"]
+ESAME["viaggio"] += ["sono in aeroporto"]

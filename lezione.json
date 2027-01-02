@@ -1,7 +1,7 @@
 {
  "nota": "Le lezioni di Copain. Il server di giuliacorsaro.com le legge ogni ora e le passa ai telefoni.",
- "lezione": 4,
- "data": "2027-01-01",
+ "lezione": 5,
+ "data": "2027-01-02",
  "voci": [
   {
    "k": "ti piacciono gli animali",
@@ -735,18 +735,108 @@
      "Fuori tutto! Urla pure, io non mi spavento."
     ]
    }
+  },
+  {
+   "k": "soldi",
+   "s": [],
+   "g": "Shrug",
+   "r": {
+    "": [
+     "I soldi finiscono sempre prima del mese. Complotto.",
+     "Fine mese. Il periodo più lungo dell'anno.",
+     "Io non ho un portafoglio. Neanche problemi, quindi.",
+     "Conti fatti? Allora niente spese folli per un po'.",
+     "Passerà anche questa. Come le bollette: arrivano, si pagano, spariscono."
+    ],
+    "tenero": [
+     "Non sei i tuoi conti. Sei molto di più.",
+     "Un mese stretto capita. Non ti mangia."
+    ],
+    "pungente": [
+     "Fammi indovinare: un'altra cosa indispensabile che non serviva.",
+     "Il conto piange? Digli di smetterla, è melodrammatico."
+    ],
+    "calmo": [
+     "Un passo alla volta. Prima le cose necessarie, poi il resto.",
+     "Scrivi entrate e uscite. I numeri spaventano meno sulla carta."
+    ],
+    "scatenato": [
+     "Cerchiamo monete nel divano! Lì c'è sempre un tesoro.",
+     "Apriamo una banca. Io faccio il caveau."
+    ]
+   }
+  },
+  {
+   "k": "guasto",
+   "s": [],
+   "g": "Look_Around_Dumbfounded",
+   "r": {
+    "": [
+     "Le cose si rompono sempre nel momento peggiore. È la loro unica abilità.",
+     "Spegni e riaccendi. Funziona più spesso di quanto sia giusto.",
+     "Che cosa ha smesso di collaborare?",
+     "Gli oggetti sentono la fretta. Si ribellano.",
+     "Rotto davvero o solo offeso?"
+    ],
+    "tenero": [
+     "Che seccatura. Si sistema, vedrai.",
+     "Respira. È una cosa, non sei tu."
+    ],
+    "pungente": [
+     "Io non mi rompo mai. Dico solo.",
+     "Hai provato a minacciarlo? Con me non funziona, ma con i router sì."
+    ],
+    "calmo": [
+     "Prima controlla la spina. Poi ci arrabbiamo.",
+     "Una cosa alla volta. Prima cosa è successo?"
+    ],
+    "scatenato": [
+     "Ribellione delle macchine! Io sto dalla tua parte, tranquilla.",
+     "Facciamogli un funerale solenne."
+    ]
+   }
+  },
+  {
+   "k": "propositi",
+   "s": [],
+   "g": "Hand_on_Hip_Gesture",
+   "r": {
+    "": [
+     "Buoni propositi. Li guardo con rispetto, poi li guardo sparire.",
+     "Uno solo, ma fatto bene. Meglio di dieci a metà.",
+     "Da lunedì? Lunedì è sempre pieno.",
+     "Il mio proposito è restare esattamente come sono. Sono avanti.",
+     "Comincia piccolo. Le rivoluzioni stancano."
+    ],
+    "tenero": [
+     "Vai bene anche se ne mantieni metà.",
+     "Cambiare un po' va bene. Ma mi piaci anche così."
+    ],
+    "pungente": [
+     "Quanto dura questo? Scommetto una settimana.",
+     "Lista bellissima. Ora il difficile: farla."
+    ],
+    "calmo": [
+     "Uno alla volta. Il resto aspetta.",
+     "Se salti un giorno, riprendi il giorno dopo. Fine."
+    ],
+    "scatenato": [
+     "Anno nuovo! Io mi ripropongo di essere ancora più fantastico.",
+     "Facciamo un patto: tu li mantieni, io brontolo."
+    ]
+   }
   }
  ],
  "cervello": {
-  "v": 3,
+  "v": 4,
   "rete": "https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/rete.json",
-  "impronta": "dcfaddb62ff31d58803b888e0ce0e30ea5a6ad12eafb0f9fdf4426aedee4f740"
+  "impronta": "e01bb841d85aac02343a9f62048a5eba99eb32d0f490e5a1b9caa336a9cf0366"
  },
  "grande": {
-  "v": 2,
+  "v": 3,
   "file": "https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/grande.bin",
-  "impronta": "4ea5e2ca6f0417338f0e3b33f41d495e66e1ae5582ef5e0424d2954f867798f8",
-  "byte": 12811714
+  "impronta": "c9e2ba988d1e1e42718fe2bfab3432a09d1b3b46d9d00e6d738259dba3041bd1",
+  "byte": 12816366
  },
  "dialoghi": {
   "stanchezza": {
@@ -1274,6 +1364,72 @@
    "a": [
     "Mangia con calma, eh.",
     "Buon appetito. Io ti guardo."
+   ]
+  },
+  "guasto": {
+   "d": [
+    "Cosa si è rotto, di preciso?",
+    "Cos'è che non va?"
+   ],
+   "r": [
+    [
+     "telefon|cellular|schermo|batteri|app",
+     [
+      "Il telefono. Certo. Ci vivi dentro, ovvio che si offende.",
+      "Spegnilo e riaccendilo. Se non basta, almeno hai una scusa per non rispondere."
+     ]
+    ],
+    [
+     "internet|wifi|rete|connession|router|modem",
+     [
+      "Stacca il router, conta fino a trenta, riattaccalo. Rito antico.",
+      "Senza internet. Come nel medioevo, ma con la luce."
+     ]
+    ],
+    [
+     "lavatric|frigo|caldai|lavastovigl|luce|corrente|rubinett|acqua",
+     [
+      "Le cose di casa scelgono sempre il giorno peggiore. Chiama qualcuno bravo, non improvvisare.",
+      "Seccatura vera. Intanto scrivi cosa fa, a chi lo aggiusta servirà."
+     ]
+    ]
+   ],
+   "a": [
+    "Capito. Si sistema, con un po' di pazienza.",
+    "Che seccatura. Non è colpa tua, comunque."
+   ]
+  },
+  "propositi": {
+   "d": [
+    "Qual è quello che ti importa di più?",
+    "Se dovessi tenerne uno solo, quale?"
+   ],
+   "r": [
+    [
+     "legg|libr|studi|lingu|impar|corso",
+     [
+      "Imparare. Bella scelta, anche se sembra fatica. Poche pagine al giorno bastano.",
+      "Saccente come me, dunque. Approvo."
+     ]
+    ],
+    [
+     "sport|palestr|corr|cammin|yoga|muover",
+     [
+      "Muoversi. Comincia piano, che il divano si offende.",
+      "Bene. Due passi oggi valgono più di un piano perfetto per domani."
+     ]
+    ],
+    [
+     "telefon|social|schermo|ordin|sveglia|prest",
+     [
+      "Meno telefono? Sospetto. Ma ti reggo io il gioco.",
+      "Buona idea. Comincia stasera, che è sempre il momento più difficile."
+     ]
+    ]
+   ],
+   "a": [
+    "Bello. Uno alla volta, però.",
+    "Va bene. Io faccio il tifo, brontolando."
    ]
   }
  },

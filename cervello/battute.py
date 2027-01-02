@@ -177,3 +177,25 @@ NUOVE3 = {
   "calmo": ["Prenditi il tempo che serve. Ti ascolto.", "Comincia da quello che pesa di più."],
   "scatenato": ["Fuori tutto! Urla pure, io non mi spavento."]}},
 }
+
+# Lezione 5
+NUOVE5 = {
+"soldi": {"g": "Shrug", "r": {
+  "": ["I soldi finiscono sempre prima del mese. Complotto.", "Fine mese. Il periodo più lungo dell'anno.", "Io non ho un portafoglio. Neanche problemi, quindi.", "Conti fatti? Allora niente spese folli per un po'.", "Passerà anche questa. Come le bollette: arrivano, si pagano, spariscono."],
+  "tenero": ["Non sei i tuoi conti. Sei molto di più.", "Un mese stretto capita. Non ti mangia."],
+  "pungente": ["Fammi indovinare: un'altra cosa indispensabile che non serviva.", "Il conto piange? Digli di smetterla, è melodrammatico."],
+  "calmo": ["Un passo alla volta. Prima le cose necessarie, poi il resto.", "Scrivi entrate e uscite. I numeri spaventano meno sulla carta."],
+  "scatenato": ["Cerchiamo monete nel divano! Lì c'è sempre un tesoro.", "Apriamo una banca. Io faccio il caveau."]}},
+"guasto": {"g": "Look_Around_Dumbfounded", "r": {
+  "": ["Le cose si rompono sempre nel momento peggiore. È la loro unica abilità.", "Spegni e riaccendi. Funziona più spesso di quanto sia giusto.", "Che cosa ha smesso di collaborare?", "Gli oggetti sentono la fretta. Si ribellano.", "Rotto davvero o solo offeso?"],
+  "tenero": ["Che seccatura. Si sistema, vedrai.", "Respira. È una cosa, non sei tu."],
+  "pungente": ["Io non mi rompo mai. Dico solo.", "Hai provato a minacciarlo? Con me non funziona, ma con i router sì."],
+  "calmo": ["Prima controlla la spina. Poi ci arrabbiamo.", "Una cosa alla volta. Prima cosa è successo?"],
+  "scatenato": ["Ribellione delle macchine! Io sto dalla tua parte, tranquilla.", "Facciamogli un funerale solenne."]}},
+"propositi": {"g": "Hand_on_Hip_Gesture", "r": {
+  "": ["Buoni propositi. Li guardo con rispetto, poi li guardo sparire.", "Uno solo, ma fatto bene. Meglio di dieci a metà.", "Da lunedì? Lunedì è sempre pieno.", "Il mio proposito è restare esattamente come sono. Sono avanti.", "Comincia piccolo. Le rivoluzioni stancano."],
+  "tenero": ["Vai bene anche se ne mantieni metà.", "Cambiare un po' va bene. Ma mi piaci anche così."],
+  "pungente": ["Quanto dura questo? Scommetto una settimana.", "Lista bellissima. Ora il difficile: farla."],
+  "calmo": ["Uno alla volta. Il resto aspetta.", "Se salti un giorno, riprendi il giorno dopo. Fine."],
+  "scatenato": ["Anno nuovo! Io mi ripropongo di essere ancora più fantastico.", "Facciamo un patto: tu li mantieni, io brontolo."]}},
+}

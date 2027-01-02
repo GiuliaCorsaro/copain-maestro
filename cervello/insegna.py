@@ -191,3 +191,42 @@ ANCORA4 = {
 }
 for k, v in ANCORA4.items():
     F[k] = F[k] + '|' + v
+
+# Lezione 5: soldi, cose che si rompono, buoni propositi; piu esempi dove sbagliava
+NUOVE5 = {
+"soldi": """sono al verde|non ho un soldo|non ho piu soldi|ho finito i soldi|sono senza soldi|ho speso troppo|ho speso un sacco di soldi|devo risparmiare
+|sto cercando di risparmiare|e arrivata la bolletta|la bolletta della luce e carissima|devo pagare l affitto|devo pagare le bollette|lo stipendio non e ancora arrivato
+|aspetto lo stipendio|e arrivato lo stipendio|la fine del mese e lunga|a fine mese non ci arrivo|tutto costa troppo|i prezzi sono altissimi|la spesa costa un occhio della testa
+|ho fatto shopping e ora sono povera|il conto in banca piange|devo fare i conti|mi servono soldi|ho preso una multa|mi hanno fatto una multa|devo pagare le tasse
+|ho trovato cinque euro per terra|sono in rosso|ho le tasche vuote|mi tocca fare economia|questo mese niente spese|ho comprato una cosa inutile|non posso permettermelo
+|costa troppo|mi e rimasto qualche spicciolo|ho il portafoglio vuoto|la bolletta del gas e arrivata|ho sforato il budget""",
+"guasto": """si e rotto il telefono|il telefono non si accende|il telefono e morto|ho il telefono scarico|mi si e scaricato il telefono|internet non va|non c e connessione
+|il wifi non va|la connessione e lentissima|il computer si e bloccato|il pc non parte|il computer si e spento da solo|non si e salvato niente|la lavatrice si e rotta
+|si e rotta la lavastoviglie|il frigo non raffredda|si e bruciata la lampadina|e saltata la luce|e andata via la corrente|la macchina non parte|ho bucato una gomma
+|mi si e rotta la bici|lo schermo del telefono si e crepato|mi e caduto il telefono e si e rotto|l app non funziona|la stampante non stampa|si e rotto il riscaldamento
+|non c e acqua calda|il rubinetto perde|il telefono si blocca di continuo|mi si e rotto l ombrello|si sono rotte le cuffie|la tv non si accende|il router non funziona
+|il portatile non si carica|non funziona niente oggi|si e rotta la caldaia""",
+"propositi": """buoni propositi|i miei buoni propositi|propositi per l anno nuovo|quest anno voglio cambiare|da domani cambio vita|quest anno mi impegno
+|quest anno voglio leggere di piu|voglio imparare una lingua nuova|quest anno imparo a suonare la chitarra|voglio smettere di fumare|ho deciso di cambiare abitudini
+|voglio essere piu ordinata|voglio alzarmi prima la mattina|da oggi niente telefono a letto|voglio stare meno sui social|voglio viaggiare di piu quest anno
+|ho fatto una lista di obiettivi|obiettivi per quest anno|anno nuovo vita nuova|voglio iniziare a disegnare ogni giorno|mi sono ripromessa di cambiare
+|prometto che da domani cambio|devo mantenere i propositi|ho gia rotto i propositi|i propositi durano una settimana|da lunedi inizio sul serio|voglio camminare di piu
+|quest anno voglio essere piu gentile con me stessa|hai dei buoni propositi|tu che propositi hai|voglio finalmente finire quel progetto|nuovo anno nuove abitudini
+|ho scritto i miei obiettivi|la lista delle cose da cambiare quest anno""",
+}
+ANCORA5 = {
+"litigio": "abbiamo litigato di brutto|abbiamo discusso tantissimo|ci siamo detti di tutto|ho discusso di brutto con il mio coinquilino|discussione pesante con mio padre|abbiamo discusso di nuovo|abbiamo avuto una brutta discussione",
+"stanchezza": "ho dormito due ore|ho dormito quattro ore e sono distrutta|stanotte ho dormito pochissimo e sono a pezzi|ho dormito cinque ore e non mi reggo|dormito tre ore in tutto e ora sono uno straccio",
+"sonno": "non riesco a prendere sonno|non riesco ad addormentarmi|non riesco proprio a chiudere occhio|stanotte non riesco a dormire|non riesco piu a dormire la notte|mi giro nel letto e non dormo|mi sono appisolata",
+"successo": "ho passato l esame di inglese|ho passato l orale|esame passato|ho passato il colloquio|ho superato la prova|mi hanno promossa|ho passato il test|passato anche questo esame",
+"lavoro": "il mio capo oggi|il mio capo e insopportabile|il mio capo mi ha chiamata|la mia capa|il mio responsabile|il mio capo mi fa impazzire|il mio capo vuole tutto per ieri",
+"chi_sei": "sei tipo un robot|ma sei un robot vero|sei una macchina|sei un bot|sei un chatbot|sei finto|sei vero|sei un robot o cosa",
+"si": "si esatto|esatto proprio|esattissimo|proprio cosi|esatto si|si si esatto",
+"novita_mie": "non ci crederai|non ci puoi credere|non crederai a quello che e successo|non ci crederai ma|non indovinerai mai|roba da non credere|non ci crederesti mai|indovina un po",
+"faccende": "devo stendere i panni|ho una pila di roba da stirare|devo stirare tutto|oggi stiro",
+"viaggio": "sono al gate|il mio volo e in ritardo|sono appena atterrata|sto per imbarcarmi",
+}
+for k, v in NUOVE5.items():
+    F[k] = '|'.join(x.strip() for x in v.replace('\n', '').split('|') if x.strip())
+for k, v in ANCORA5.items():
+    F[k] = F[k] + '|' + v

@@ -84,6 +84,16 @@ D = {
   "r": [["ordin|asporto|deliveroo|glovo|pizza|sushi|fuori", ["Ordina, stasera si può. Ma qualcosa di verde domani.", "Va bene. Poi però niente divano per tre ore."]],
         ["cucin|faccio|preparo|io", ["Brava. Cucinare è quasi meditare.", "Allora fai qualcosa di semplice e buono."]]],
   "a": ["Mangia con calma, eh.", "Buon appetito. Io ti guardo."]},
+"guasto": {"d": ["Cosa si è rotto, di preciso?", "Cos'è che non va?"],
+  "r": [["telefon|cellular|schermo|batteri|app", ["Il telefono. Certo. Ci vivi dentro, ovvio che si offende.", "Spegnilo e riaccendilo. Se non basta, almeno hai una scusa per non rispondere."]],
+        ["internet|wifi|rete|connession|router|modem", ["Stacca il router, conta fino a trenta, riattaccalo. Rito antico.", "Senza internet. Come nel medioevo, ma con la luce."]],
+        ["lavatric|frigo|caldai|lavastovigl|luce|corrente|rubinett|acqua", ["Le cose di casa scelgono sempre il giorno peggiore. Chiama qualcuno bravo, non improvvisare.", "Seccatura vera. Intanto scrivi cosa fa, a chi lo aggiusta servirà."]]],
+  "a": ["Capito. Si sistema, con un po' di pazienza.", "Che seccatura. Non è colpa tua, comunque."]},
+"propositi": {"d": ["Qual è quello che ti importa di più?", "Se dovessi tenerne uno solo, quale?"],
+  "r": [["legg|libr|studi|lingu|impar|corso", ["Imparare. Bella scelta, anche se sembra fatica. Poche pagine al giorno bastano.", "Saccente come me, dunque. Approvo."]],
+        ["sport|palestr|corr|cammin|yoga|muover", ["Muoversi. Comincia piano, che il divano si offende.", "Bene. Due passi oggi valgono più di un piano perfetto per domani."]],
+        ["telefon|social|schermo|ordin|sveglia|prest", ["Meno telefono? Sospetto. Ma ti reggo io il gioco.", "Buona idea. Comincia stasera, che è sempre il momento più difficile."]]],
+  "a": ["Bello. Uno alla volta, però.", "Va bene. Io faccio il tifo, brontolando."]},
 }
 json.dump(D, open('dialoghi.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(D), 'dialoghi')
