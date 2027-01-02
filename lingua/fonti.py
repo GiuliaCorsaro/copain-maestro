@@ -48,21 +48,20 @@ def tatoeba(cartella):
     for i in range(0, len(righe), 200): yield '\n'.join(righe[i:i + 200])
 
 def gutenberg(cartella):
-    """Libri italiani di pubblico dominio (Project Gutenberg, tramite l'elenco di gutendex)."""
+    """Libri italiani di pubblico dominio (Project Gutenberg). L'elenco viene dal catalogo di gutenberg.org; gutendex.com
+    (lento e a volte irraggiungibile) non serve piu'."""
+    import csv, gzip, io
     fatti = os.path.join(cartella, 'gutenberg_letti.txt'); letti = set(open(fatti).read().split()) if os.path.exists(fatti) else set()
-    url = 'https://gutendex.com/books/?languages=it'
-    while url:
-        j = json.loads(prendi(url))
-        for b in j.get('results', []):
-            k = str(b['id'])
-            if k in letti or b.get('copyright'): continue
-            tx = next((v for f_, v in b.get('formats', {}).items() if f_.startswith('text/plain')), None)
-            if not tx: continue
-            t = prendi(tx, 120)
-            i = t.find('*** START'); j_ = t.find('*** END'); t = t[t.find('\n', i) + 1 if i >= 0 else 0: j_ if j_ > 0 else len(t)]
-            open(fatti, 'a').write(k + '\n'); letti.add(k)
-            for p in range(0, len(t), 20000): yield t[p:p + 20000]
-        url = j.get('next')
+    cat = csv.DictReader(io.TextIOWrapper(gzip.GzipFile(fileobj=io.BytesIO(prendi('https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz', 180, True))), encoding='utf-8'))
+    libri = [x['Text#'] for x in cat if x.get('Type') == 'Text' and x.get('Language') == 'it']
+    random.shuffle(libri)
+    for k in libri:
+        if k in letti: continue
+        t = prendi(f'https://www.gutenberg.org/cache/epub/{k}/pg{k}.txt', 120)
+        i = t.find('*** START'); j_ = t.find('*** END'); t = t[t.find('\n', i) + 1 if i >= 0 else 0: j_ if j_ > 0 else len(t)]
+        open(fatti, 'a').write(k + '\n'); letti.add(k)
+        for p in range(0, len(t), 20000): yield t[p:p + 20000]
+        time.sleep(5)  # gentile con gutenberg.org: un libro ogni qualche secondo
 
 def alveare():
     """Le frasi vere che i telefoni non hanno capito (anonime, con consenso): poche, ma sono la lingua di chi gli parla."""
