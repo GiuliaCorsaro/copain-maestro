@@ -52,6 +52,14 @@ Rispondi solo con JSON: {{"voti": [[g, s, v], ...]}} nello stesso ordine."""
 ASSISTENTE = re.compile(r'\b(spero|ricorda|online|assolutamente|certamente|fantastico|meraviglios\w*|incredibil\w*|temo|dovresti|potresti|posso aiutarti|ti aiuto|aiutarti|se vuoi)\b'
                         r'|!.*!|^(beh|be\'|ecco|certo|ah|oh)\b|\b(perche|poiche|e|potra|sara|piu|cosi|gia|pero)\'|\btuo madre\b|\btua padre\b', re.I)  # anche accenti scritti con l'apostrofo
 
+def coerenti(mm):
+    """Tiene solo i messaggi che parlano della stessa cosa del primo (almeno una parola che conta in comune, o quasi uguali).
+    Se restano solo il primo o nessuno, il primo da solo."""
+    import mente as MT
+    if not mm: return []
+    p0 = MT.piano(mm[0]); c0 = set(p0) - MT.VUOTE - MT.GENERICHE
+    return [mm[0]] + [m for m in mm[1:] if (set(MT.piano(m)) - MT.VUOTE - MT.GENERICHE) & c0 or MT.Repertorio.simile(MT.piano(m), p0) >= .5]
+
 def pulita(r):
     r = frase_ok(r.strip().strip('"')); return r if r and not BRUTTE.search(r) and len(pezzi(r)) <= 16 and not re.search(r'\b(copain|intelligenza artificiale|chatbot|bot)\b', r, re.I) else None
 
@@ -63,7 +71,10 @@ def lavora(mie, esce, stato, fermo=lambda: False):
             n, v, a = r.choice(semi.NOMI), r.choice(semi.VERBI), r.choice(semi.AGG)
             mm, rr = scrivi(n, v, a, mie); mm = [m for m in mm if 2 <= len(m) <= 120 and not BRUTTE.search(m) and not re.search(r'\b(finally|the|and|you|I)\b', m)]; rr = [x for x in map(pulita, rr) if x and not ASSISTENTE.search(x)]
             if not mm or not rr: stato['insegnante_scartati'] = stato.get('insegnante_scartati', 0) + 1; continue
+            mm = coerenti(mm)
+            if not mm: stato['insegnante_scartati'] = stato.get('insegnante_scartati', 0) + 1; continue
             voti = giudica(mm, rr); buone = [x for x, g in zip(rr, voti) if all(int(y) == 2 for y in g)]
+            buone = [x for x in buone if int(correggi(mm[0], x, []).get('attinente', 0)) == 2]  # seconda prova, piu' severa: c'entra davvero?
             stato['insegnante_scritte'] = stato.get('insegnante_scritte', 0) + len(rr); stato['insegnante_tenute'] = stato.get('insegnante_tenute', 0) + len(buone)
             if buone: esce([(m, b) for m in mm for b in buone], f'{" | ".join(mm)} => {" / ".join(buone)}')
             attesa = 30
@@ -124,3 +135,39 @@ def conversa(pubblica, esce, stato, casa, log=print, fermo=lambda: False):
             storia = [(msg, risp)]; attesa = 30
         except Exception as e:
             stato['dialogo_errore'] = f'{time.strftime("%d/%m %H:%M")} {type(e).__name__}: {str(e)[:120]}'; time.sleep(attesa); attesa = min(attesa * 2, 900)
+
+# --- Le chiacchierate vere (solo di chi ha acceso "Impara dalle nostre chiacchierate"): l'insegnante le rilegge una per una.
+# Dove Copain ha risposto male, o la persona gli ha detto "non c'entra", scrive la risposta giusta e diventa una lezione.
+# Tutto resta sul PC (l'insegnante e' locale). Per prudenza non si imparano messaggi con numeri, indirizzi o nomi propri.
+LAMENTELA = re.compile(r"non c'?entra|non (e|è) attinente|non attinente|non hai capito|hai capito male|non intendevo|non era quello|rispondi a caso|non ti ho chiesto", re.I)
+PRIVATO = re.compile(r"\d|@|https?:|www\.|\b[A-ZÀ-Ý][a-zà-ÿ]{2,}\b")
+
+def privato(m):
+    corpo = m.strip()[1:] if m.strip() else m  # la maiuscola a inizio frase non conta
+    return bool(PRIVATO.search(corpo)) or len(m) > 160
+
+def rivedi(casa, esce, stato, log=print, fermo=lambda: False):
+    cd = os.path.join(casa, 'conversazioni'); ff = os.path.join(cd, 'lette.json'); attesa = 60
+    while not fermo():
+        try:
+            lette = json.load(open(ff, encoding='utf-8')) if os.path.exists(ff) else {}
+            for nome in sorted(x for x in os.listdir(cd) if x.endswith('.jsonl')) if os.path.isdir(cd) else []:
+                righe = [json.loads(l) for l in open(os.path.join(cd, nome), encoding='utf-8') if l.strip()]
+                for i in range(lette.get(nome, 0), len(righe)):
+                    x = righe[i]; msg, risp, storia = str(x.get('messaggio', '')), str(x.get('copain', '')), [tuple(y) for y in x.get('storia') or []]
+                    dopo = str(righe[i + 1].get('messaggio', '')) if i + 1 < len(righe) and righe[i + 1].get('t', 0) - x.get('t', 0) < 600 else ''
+                    if i + 1 >= len(righe) and time.time() - x.get('t', 0) < 900: break  # l'ultima: aspetta di vedere se arriva un "non c'entra"
+                    lette[nome] = i + 1
+                    if not msg or not risp or privato(msg) or LAMENTELA.search(msg): continue
+                    j = correggi(msg, risp, storia); v = [int(j.get(k, 0)) for k in ('attinente', 'senso', 'voce')]
+                    if LAMENTELA.search(dopo): v[0] = 0  # l'ha detto la persona: non c'entrava
+                    d = stato.setdefault('chiacchierate', {'rilette': 0, 'buone': 0, 'corrette': 0}); d['rilette'] += 1
+                    if v == [2, 2, 2]: d['buone'] += 1; continue  # le risposte buone erano gia' sue o del copione: niente da aggiungere
+                    meglio = [y for y in (pulita(str(z)) for z in (j.get('meglio') or [])[:3]) if y and not ASSISTENTE.search(y)]
+                    ok = [y for y, g in zip(meglio, giudica([msg], meglio)) if all(int(w) == 2 for w in g)] if meglio else []
+                    if ok: esce([(msg, y) for y in ok], f'{msg} => {" / ".join(ok)}'); d['corrette'] += 1
+                json.dump(lette, open(ff, 'w', encoding='utf-8'))
+            if stato.get('chiacchierate', {}).get('rilette') and stato['chiacchierate']['rilette'] % 20 == 0: log('insegnante: chiacchierate vere', stato['chiacchierate'])
+            attesa = 60; time.sleep(300)
+        except Exception as e:
+            stato['chiacchierate_errore'] = f'{time.strftime("%d/%m %H:%M")} {type(e).__name__}: {str(e)[:120]}'; time.sleep(attesa); attesa = min(attesa * 2, 900)

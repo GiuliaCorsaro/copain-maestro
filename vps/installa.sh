@@ -8,7 +8,8 @@
 #
 # Cosa fa: sistema aggiornato da solo, firewall (solo 22, 80, 443), blocco di chi sbaglia l'accesso (fail2ban),
 # un utente senza privilegi "copain", la mente che risponde SOLO in locale (127.0.0.1:8765) e nginx davanti,
-# con un limite di richieste per indirizzo e messaggi piccoli. Nessun messaggio viene salvato.
+# con un limite di richieste per indirizzo e messaggi piccoli. Nessun messaggio viene salvato, tranne le chiacchierate di chi
+# accende "Impara dalle nostre chiacchierate" nell'app: restano qui (cervello/conversazioni) al massimo 30 giorni, per l'insegnante sul PC.
 # Lo studio sul cloud (copain.service) parte quando c'e' un punto di studio mandato dal PC, e si ferma da solo quando il PC studia.
 set -e
 echo "== Copain: preparo la mente sul cloud =="
@@ -23,7 +24,7 @@ if [ ! -f /swapfile ]; then fallocate -l 4G /swapfile && chmod 600 /swapfile && 
 id copain >/dev/null 2>&1 || useradd -m -s /bin/bash copain
 cd /home/copain
 if [ -d copain-maestro ]; then sudo -u copain git -C copain-maestro fetch -q origin main && sudo -u copain git -C copain-maestro reset -q --hard origin/main; else sudo -u copain git clone -q https://github.com/GiuliaCorsaro/copain-maestro; fi
-sudo -u copain mkdir -p cervello/pubblica cervello/dal_pc
+sudo -u copain mkdir -p cervello/pubblica cervello/dal_pc cervello/conversazioni && chmod 700 cervello/conversazioni
 # PyTorch senza scheda grafica, per studiare sul cloud quando il PC e' spento
 python3 -c "import torch" 2>/dev/null || pip3 install -q --break-system-packages torch --index-url https://download.pytorch.org/whl/cpu || echo "ATTENZIONE: PyTorch non installato, lo studio sul cloud usera' numpy (piu' lento)" 
 chmod 700 /home/copain
@@ -45,7 +46,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
-ReadWritePaths=/home/copain/copain-maestro/lingua
+ReadWritePaths=/home/copain/copain-maestro/lingua /home/copain/cervello/conversazioni
 [Install]
 WantedBy=multi-user.target
 U

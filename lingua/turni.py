@@ -28,10 +28,18 @@ class PC:
             if a > b: shutil.copy(punto + '.npz', punto + '_prima_del_cloud.npz') if b >= 0 else None; os.replace(tmp, punto + '.npz'); s.log('preso dal cloud il punto', a, '(il mio era', b, ')')
             else: os.remove(tmp); s.log('il mio punto', b, 'e\' piu\' avanti di quello del cloud', a)
         else: s.log('cloud non raggiungibile: studio da solo')
+    def prendi_chiacchierate(s):
+        """Ogni 20 minuti: le chiacchierate di oggi e di ieri (solo di chi ha acceso "Impara" nell'app) dal server al PC, per l'insegnante."""
+        if not s.remoto or time.time() - getattr(s, 'ultime_chiac', 0) < SPEDISCI: return
+        s.ultime_chiac = time.time(); cd = os.path.join(s.casa, 'conversazioni'); os.makedirs(cd, exist_ok=True)
+        for g in (time.strftime('%Y-%m-%d'), time.strftime('%Y-%m-%d', time.localtime(time.time() - 86400))):
+            _scp(f'{s.remoto}:cervello/conversazioni/{g}.jsonl', os.path.join(cd, g + '.jsonl'))  # se il file non c'e' (nessuna chiacchierata), pazienza
     def dopo_il_punto(s, punto, pub):
         """Ogni 20 minuti, solo se c'e' una versione pubblicata nuova: la manda al cloud (parla.q per primo, parla.json per ultimo:
         il cloud la prende solo quando e' arrivata intera). Il punto di studio (90 MB) solo con MANDA_PUNTO=1, cioe' quando
         anche il cloud studiera' a turno."""
+        try: s.prendi_chiacchierate()
+        except Exception as e: s.log('chiacchierate non prese:', e)
         if not s.remoto or time.time() - s.ultimo < SPEDISCI: return
         q = os.path.join(pub, 'parla.q'); m = os.path.getmtime(q) if os.path.exists(q) else 0
         manda_punto = bool(os.environ.get('MANDA_PUNTO'))

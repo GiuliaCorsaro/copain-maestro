@@ -166,13 +166,15 @@ def main():
         import insegnante; fi = os.path.join(CASA, 'insegnante.txt')
         if os.path.exists(fi):
             for l in open(fi, encoding='utf-8'):
-                if '=>' in l: a_, b_ = l.split('=>', 1); dall_insegnante.extend((m.strip(), r.strip()) for m in a_.split('|') for r in b_.split('/') if m.strip() not in esame and insegnante.pulita(r) and not insegnante.ASSISTENTE.search(r))
+                if '=>' in l: a_, b_ = l.split('=>', 1); dall_insegnante.extend((m.strip(), r.strip()) for m in insegnante.coerenti([x.strip() for x in a_.split('|') if x.strip()]) for r in b_.split('/') if m.strip() not in esame and insegnante.pulita(r) and not insegnante.ASSISTENTE.search(r))  # i gruppi vecchi che mescolavano argomenti: resta solo il primo messaggio
         def consegna(coppie, riga):
             dall_insegnante.extend(x for x in coppie if x[0] not in esame)
             with open(fi, 'a', encoding='utf-8') as o: o.write(riga.replace('\n', ' ') + '\n')
         threading.Thread(target=insegnante.lavora, args=(mia, consegna, stato), daemon=True).start(); log('insegnante', insegnante.MODELLO)
         if os.path.exists(os.path.join(PUB, 'parla.q')):  # e parla con Copain: lui risponde con le sue frasi, l'insegnante corregge
             threading.Thread(target=insegnante.conversa, args=(PUB, consegna, stato, CASA, log), daemon=True).start(); log('insegnante: dialogo con Copain acceso')
+        if os.environ.get('REMOTO'):  # e rilegge le chiacchierate vere arrivate dal server (solo di chi ha acceso "Impara")
+            threading.Thread(target=insegnante.rivedi, args=(CASA, consegna, stato, log), daemon=True).start(); log('insegnante: rilettura delle chiacchierate accesa')
     ultimo_punto = time.time()
     t_fatti = [0, time.time()]
     def salva():
@@ -186,7 +188,7 @@ def main():
         # se no con la scheda grafica li rivede decine di volte l'ora e li impara a memoria (peggiora sulle cose mai viste)
         passi_ora = 3600 * t_fatti[0] / max(60., time.time() - t_fatti[1]); quota = lambda n: n * EPOCHE / max(passi_ora, 1.)
         a_caso = lambda x: int(x) + (random.random() < x - int(x))
-        nm = min(B // 3, a_caso(quota(len(mia)))); ni = min(len(dall_insegnante), B // 6, a_caso(quota(len(dall_insegnante))))
+        nm = min(B // 2, a_caso(2 * quota(len(mia)))); ni = min(len(dall_insegnante), B // 6, a_caso(quota(len(dall_insegnante))))  # le lezioni del maestro (le piu' pulite) il doppio
         es = [lettura(z, s, T) for s in nv] + [Tf.riga(z, a, b, T) for a, b in ST.scegli(mia, nm)]
         if ni: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), ni)]
         nd = min(len(dstudio), B // 12, a_caso(quota(len(dstudio))))

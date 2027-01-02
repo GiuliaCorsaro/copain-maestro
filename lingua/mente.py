@@ -230,6 +230,18 @@ def troppe(ip, al_minuto=20):
         if len(q) >= al_minuto: return True
         q.append(t); return False
 
+def impara(pubblica, storia, msg, risposta):
+    """Solo per chi ha acceso "Impara dalle nostre chiacchierate" nell'app: lo scambio resta sul server (niente indirizzo, niente
+    nomi del ricordo) finche' il PC non lo prende per l'insegnante; dopo 30 giorni si cancella comunque."""
+    try:
+        cd = os.path.join(os.path.dirname(pubblica.rstrip('/')), 'conversazioni'); os.makedirs(cd, exist_ok=True)
+        f = os.path.join(cd, time.strftime('%Y-%m-%d') + '.jsonl')
+        if os.path.exists(f) and os.path.getsize(f) > 5e6: return
+        with BLOCCO, open(f, 'a', encoding='utf-8') as o: o.write(json.dumps({'t': int(time.time()), 'storia': storia[-2:], 'messaggio': msg, 'copain': risposta}, ensure_ascii=False) + '\n')
+        for x in os.listdir(cd):
+            if x.endswith('.jsonl') and time.time() - os.path.getmtime(os.path.join(cd, x)) > 30 * 86400: os.remove(os.path.join(cd, x))
+    except Exception as e: print('impara:', type(e).__name__, e)
+
 def servi(mente, porta=8765):
     class G(BaseHTTPRequestHandler):
         def log_message(self, *a): pass  # niente diario delle richieste: i messaggi non si salvano da nessuna parte
@@ -254,6 +266,7 @@ def servi(mente, porta=8765):
                 ric = (str(d['ricordo'])[:600] or None) if d.get('ricordo') else None; tes = (str(d['testo'])[:1500] or None) if d.get('testo') else None
                 if not msg: return self._json(400, {})
                 t0 = time.time(); r, g = mente.rispondi(msg, storia, ric, tes, libero=d.get('libero') is True); CONTI['ok'] += 1; CONTI['t'] += time.time() - t0
+                if d.get('impara') is True and r: impara(mente.cartella, storia, msg, r)
                 self._json(200, {'risposta': r, 'gesto': g, 'era': mente.era})
             except Exception as e: traceback.print_exc(); self._json(500, {'errore': type(e).__name__})
     ThreadingHTTPServer(('127.0.0.1', porta), G).serve_forever()  # solo in locale: fuori si passa da nginx con HTTPS
