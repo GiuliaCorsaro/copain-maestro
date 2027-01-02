@@ -79,6 +79,21 @@ class Mente:
             if w == Tf.FINE or cache['n'] >= s.R.c['t']: break
             lg = s.passo(np.array([w]), cache)
         return t / (len(ids) + 1)
+    def sua(s, q, msg, copione, fatte, r=random, prove=6):
+        """Ogni tanto una frase sua al posto del copione: solo se e' sicuro, se c'entra col messaggio o dice la stessa cosa
+        della risposta del copione con parole sue, e se non l'ha appena detta."""
+        vuoto = [Tf.S, Tf.SEP]; pm = set(piano(msg)) - VUOTE - GENERICHE; pc = piano(copione); meglio = None
+        for x in (s.una(q, r=r) for _ in range(prove)):
+            if not x: continue
+            f, lp = x; fr, g = separa(f)
+            if not fr or 'gesto' in fr.lower() or fr in fatte or fr in RECENTI or fuori_ora(fr) or not (3 <= len(fr.split()) <= 16) or lp < -.6: continue
+            pf = piano(fr); c = (set(pf) - VUOTE - GENERICHE)
+            if not (c & pm or Repertorio.simile(pf, pc) >= .35): continue  # deve restare in tema
+            if difflib.SequenceMatcher(None, fr.lower(), copione.lower()).ratio() >= .75: continue  # una copia storpiata del copione non e' una frase sua
+            v = lp - .5 * s.prob(vuoto, s.z.codifica(f))
+            if v >= .5 and (meglio is None or v > meglio[0]): meglio = (v, fr)
+        if meglio: print('frase sua:', msg[:40], '->', meglio[1], flush=True)
+        return meglio[1] if meglio else None
     def rispondi(s, msg, storia=(), ricordo=None, testo=None, prove=8, r=random, soglia=None, libero=False):
         """libero=True: solo frasi sue, senza lezioni e senza filtri (serve per l'esame e per l'insegnante che lo corregge)."""
         """Piu' candidati; vince quello che c'entra di piu' con il messaggio: probabilita' con il messaggio meno meta' di quella
@@ -121,6 +136,8 @@ class Mente:
                     ids = s.z.codifica(f); lp = s.prob(q, ids); v = 3. * sim + lp - .5 * s.prob(vuoto, ids) - .4 * RECENTI.count(fr)
                     if best is None or v > best[0]: best = (v, fr, g)
             if best:
+                mia = s.sua(q, msg, best[1], fatte, r) if r.random() < INIZIATIVA else None
+                if mia: RECENTI.append(mia); return maiuscole(mia, msg, ricordo or ''), best[2]
                 RECENTI.append(best[1]); return maiuscole(best[1], msg, ricordo or ''), best[2]
         # 2) niente di simile nelle lezioni: scrive lui, ma tiene solo le frasi di cui e' sicuro
         # la rete da sola sbaglia ancora troppo spesso: scrive di suo solo per commentare un testo (o se il server lo chiede con GENERA=1)
@@ -151,7 +168,7 @@ class Mente:
         return maiuscole(f, msg, ricordo or ''), g
 
 RECENTI = collections.deque(maxlen=300)  # le frasi uscite di recente (a tutti): quelle gia' dette tante volte perdono punti
-SOGLIA = float(os.environ.get('SOGLIA', '-0.65')); MMI_MIN = float(os.environ.get('MMI_MIN', '0.45')); GENERA = os.environ.get('GENERA') == '1'
+SOGLIA = float(os.environ.get('SOGLIA', '-0.65')); MMI_MIN = float(os.environ.get('MMI_MIN', '0.45')); INIZIATIVA = float(os.environ.get('INIZIATIVA', '0.25')); GENERA = os.environ.get('GENERA') == '1'
 ASCOLTO = ['Racconta.', 'Dimmi di più.', 'Ah sì? Racconta meglio.', 'Mh. E poi?']
 ASCOLTO_PASSATO = ['Ah sì? Racconta.', 'E poi?', 'Racconta meglio.']
 ASCOLTO_PIACE = ['Ah sì? Cosa ti piace di più?', 'Bello. Perché ti piace?']
@@ -274,7 +291,10 @@ def troppe(ip, al_minuto=20):
 class Gusti:
     """I suoi gusti: sempre gli stessi, concreti, scritti dal maestro (lingua/gusti.json). Quello che non conosce va in coda:
     il maestro lo cerca sul web e gli da' un gusto vero. Nella coda solo la cosa chiesta (3-40 lettere), mai nomi o numeri."""
-    def __init__(s): s.quando = None; s.g = []; s.coda = collections.OrderedDict()
+    def __init__(s):
+        s.quando = None; s.g = []; s.fc = os.path.join(Tf.QUI, '.da_cercare.json')
+        try: s.coda = collections.OrderedDict(json.load(open(s.fc, encoding='utf-8')))
+        except Exception: s.coda = collections.OrderedDict()
     def ricarica(s):
         f = os.path.join(Tf.QUI, 'gusti.json')
         try:
@@ -297,6 +317,8 @@ class Gusti:
         if 3 <= len(x) <= 40 and not re.search(r"\d|@|\b(mi[oae]|mie[i]?|tu[oae]|tuoi|suo|sua|nostr\w*|vostr\w*)\b", x, re.I) and not re.search(r"\b[A-ZÀ-Ý][a-zà-ÿ]+\b", x[1:]):
             s.coda[x.lower()] = int(time.time()); s.coda.move_to_end(x.lower())
             while len(s.coda) > 40: s.coda.popitem(last=False)
+            try: json.dump(list(s.coda.items()), open(s.fc, 'w', encoding='utf-8'))
+            except Exception as e: print('coda gusti:', e)
     def da_cercare(s):
         s.ricarica(); return [x for x in s.coda if not s.trova(x)][-30:]
 GUSTI = Gusti()
