@@ -75,7 +75,18 @@ class Mente:
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo)
         c = [x for x in (s.una(q, r=r) for _ in range(prove)) if x]
         c = [(separa(f), lp) for f, lp in c]; c = [(fg, lp) for fg, lp in c if fg[0] and 'gesto' not in fg[0].lower()]
-        return max(c, key=lambda x: x[1])[0] if c else (None, None)
+        if not c: return None, None
+        f, g = max(c, key=lambda x: x[1])[0]
+        return maiuscole(f, ' '.join([msg, testo or ''] + [str(x) for x in storia]), ricordo or ''), g
+
+NOMI = ('Copain', 'Giulia', 'Corsaro')
+def maiuscole(f, contesto, ricordo=''):
+    """I pezzi di parola sono tutti minuscoli: i nomi tornano con la maiuscola. Sono i suoi, quelli con la maiuscola
+    nel ricordo (lo scrive il telefono) e quelli con la maiuscola in mezzo a una frase del messaggio."""
+    nomi = set(NOMI) | set(re.findall(r"\b([A-ZÀ-Ý][a-zà-ÿ]{2,})\b", ricordo)) | set(re.findall(r"(?<![.!?] )(?<!^)\b([A-ZÀ-Ý][a-zà-ÿ]{2,})\b", contesto))
+    for n in nomi:
+        f = re.sub(r'\b' + n.lower() + r'\b', n, f)
+    return f
 
 CONTI = collections.Counter(); CHI = collections.defaultdict(collections.deque); BLOCCO = threading.Lock()
 def troppe(ip, al_minuto=20):
