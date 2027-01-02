@@ -84,7 +84,21 @@ class Mente:
         """Piu' candidati; vince quello che c'entra di piu' con il messaggio: probabilita' con il messaggio meno meta' di quella
         senza (cosi' le frasi buone per tutto perdono). Se nessuno c'entra abbastanza, non risponde: il telefono usa le sue regole."""
         # per ora la rete tiene poco il filo: delle battute di prima tiene solo l'ultima, e solo se e' corta (una risposta storta non ne trascina altre)
-        storia = [(a, b) for a, b in list(storia)[-1:] if len(a) <= 120 and len(b) <= 90]
+        tutta = list(storia)
+        # "Ti ho chiesto cosa mi racconti" / "Non mi hai risposto": si torna alla domanda, e si risponde a quella (con una risposta diversa da prima)
+        META = r"(?i)\s*(?:ma\s+|tu\s+)*(?:non\s+mi\s+hai\s+risposto|non\s+hai\s+risposto|rispondimi|rispondi\s+alla\s+domanda|ti\s+ho\s+fatto\s+una\s+domanda)"
+        k = re.match(r"(?i)\s*(?:ma\s+)?ti\s+(?:ho|avevo)\s+chiesto\s+(?:se\s+|di\s+)?(.{3,})", msg)
+        if not libero and (k or (re.match(META, msg) and tutta)):
+            if k: dom, pre = k.group(1), 'Giusto. '
+            else:
+                dom = next((a for a, _ in reversed(tutta) if not re.match(META, a)), None); pre = 'Hai ragione. '
+                if dom is None: dom = ''
+                else:
+                    k2 = re.match(r"(?i)\s*(?:ma\s+)?ti\s+(?:ho|avevo)\s+chiesto\s+(?:se\s+|di\s+)?(.{3,})", dom); dom = k2.group(1) if k2 else dom
+            if dom:
+                f, g = s.rispondi(dom, [(dom, b) for _, b in tutta[-1:]], ricordo, testo, prove, r, soglia)
+                if f and not (tutta and f == tutta[-1][1]): return pre + f, g
+        storia = [(a, b) for a, b in tutta[-1:] if len(a) <= 120 and len(b) <= 90]
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo); vuoto = [Tf.S, Tf.SEP]
         # 1) prima il repertorio: le risposte scritte a mano per i messaggi simili, scelte dalla rete
         muso = bool(ricordo and re.search(r'litigato forte|insultato pesantemente', ricordo))

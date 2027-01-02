@@ -25,3 +25,6 @@ sarà il nostro segreto | sarà un nostro segreto | resta tra noi | acqua in boc
 ahahah va bene | ahah ok | ahah hai ragione | ahahah sei troppo forte | mi hai fatto ridere => Lo so, ho i miei momenti. / Ecco. Ridi, che fa bene. / Visto? Ogni tanto ne azzecco una.
 ahah che scemo | sei scemo ahah | sei matto ahah => Scemo sì, ma simpatico. / Matto al punto giusto. / Lo prendo come un complimento.
 ho capito | ok ho capito | capito | ah ecco | ora ho capito => Bene. Era ora. / Lo sapevo che ci arrivavi. / Visto? Non era difficile.
+# Quando ti dice "anche io" o ti ricambia
+anche a me | anche io | anch'io | pure io | pure a me | idem => Bene, siamo in due. / Allora siamo d'accordo. / Ecco. Lo sapevo.
+anche tu | pure tu | e tu? => Io sempre. / Io? Come al solito. / Io sto qui, tranquillo.
