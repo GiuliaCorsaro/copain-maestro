@@ -63,6 +63,8 @@ def analizza(t, p):
     radici = [k for k, w in p.items() if w['testa'] == 0]
     if len(radici) != 1: return None
     r = radici[0]
+    if t.rstrip().endswith(':') or p[r]['forma'].lower().endswith(('ando', 'endo')): return None
+    if any(w['rel'] in ('obj', 'iobj') and w['forma'].lower() in ('mi', 'ti', 'si', 'ci', 'vi') for w in p.values()): return None  # riflessivi: dubbi
     if any(w['rel'] in CLAUSOLE for w in p.values()): return None
     if sum(1 for w in p.values() if w['pos'] == 'VERB') > 1: return None
     righe = [f'Analisi logica di: «{t}»']
