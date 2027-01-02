@@ -131,7 +131,7 @@ class Mente:
             # 3) niente di sicuro: una risposta d'ascolto, sempre sensata, scelta dalla rete tra poche
             dom = msg.strip().endswith('?') or bool(re.match(r'(?i)\s*(cosa|come|perch|quando|dove|chi|quale|quanto)\b', msg))
             t = msg.lower()
-            lista = ASCOLTO_PERCHE if re.match(r'(?i)\s*(e\s+)?(perch|come mai)', msg) else ASCOLTO_DOMANDA if dom else ASCOLTO_PIACE if re.search(r'\bmi piac|\badoro\b|\bamo\b', t) else ASCOLTO_PASSATO if re.search(r"\b(ho|hai|ha|abbiamo|hanno)\s+(\w+\s+)?\w+([aiu]t|tt|es|st)[oaie]\b|\b(sono|siamo|sei|è)\s+(andat|uscit|tornat|stat|arrivat|partit|cadut|rimast)[oaie]\b", t) else ASCOLTO
+            lista = ASCOLTO_SI if re.match(r'(?i)\s*(s[iì]+|esatto|vero|gi[aà]|infatti|certo|appunto|eh gi[aà])\b', msg) and not dom else ASCOLTO_NO if re.match(r'(?i)\s*(no+|macch[eé]|per niente|neanche)\b', msg) and not dom else ASCOLTO_PERCHE if re.match(r'(?i)\s*(e\s+)?(perch|come mai)', msg) else ASCOLTO_DOMANDA if dom else ASCOLTO_PIACE if re.search(r'\bmi piac|\badoro\b|\bamo\b', t) else ASCOLTO_PASSATO if re.search(r"\b(ho|hai|ha|abbiamo|hanno)\s+(\w+\s+)?\w+([aiu]t|tt|es|st)[oaie]\b|\b(sono|siamo|sei|è)\s+(andat|uscit|tornat|stat|arrivat|partit|cadut|rimast)[oaie]\b", t) else ASCOLTO
             dette = {b for _, b in storia}; ult = list(RECENTI)[-12:]
             # mai la stessa frase di poco fa: vince quella detta meno di recente, poi quella che la rete preferisce
             f = min(lista, key=lambda x: (x in dette, (len(ult) - ult[::-1].index(x)) if x in ult else -1, -s.prob(q, s.z.codifica(x))))
@@ -144,6 +144,8 @@ SOGLIA = float(os.environ.get('SOGLIA', '-0.65')); MMI_MIN = float(os.environ.ge
 ASCOLTO = ['Racconta.', 'Dimmi di più.', 'Ah sì? Racconta meglio.', 'Mh. E poi?']
 ASCOLTO_PASSATO = ['Ah sì? Racconta.', 'E poi?', 'Racconta meglio.']
 ASCOLTO_PIACE = ['Ah sì? Cosa ti piace di più?', 'Bello. Perché ti piace?']
+ASCOLTO_SI = ['Appunto.', 'Ecco. Lo sapevo.', 'Visto? Ho occhio.']
+ASCOLTO_NO = ['Ah. Va bene.', 'Peccato.', 'Come vuoi tu.']
 ASCOLTO_PERCHE = ['Perché sì. Non tutto si spiega.', 'Bella domanda. Lasciamela pensare.', 'Perché mi va così. Sono fatto così.']
 ASCOLTO_DOMANDA = ['Bella domanda. Tu che ne pensi?', 'Non lo so. Tu cosa dici?', 'Ci devo pensare. Tu intanto cosa pensi?']
 def fuori_ora(f, ora=None):
