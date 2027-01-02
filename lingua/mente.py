@@ -231,7 +231,8 @@ class Repertorio:
         s.ricarica(); p = piano(msg)
         if not p: return []
         dom = msg.strip().endswith('?')  # a un'affermazione non si risponde come a una domanda
-        v = sorted(((max(s.simile(p, pm) - (.1 if m.strip().endswith('?') and not dom else 0.) for pm, m in ms) + (.1 if mu else 0.), rs) for ms, rs, mu in s.righe if mu == muso or (muso and not mu)), key=lambda x: -x[0])
+        pun = lambda t: '...' in t or '…' in t  # "ok..." non e' "ok": i puntini contano
+        v = sorted(((max(s.simile(p, pm) - (.1 if m.strip().endswith('?') and not dom else 0.) - (.5 if pun(m) != pun(msg) else 0.) for pm, m in ms) + (.1 if mu else 0.), rs) for ms, rs, mu in s.righe if mu == muso or (muso and not mu)), key=lambda x: -x[0])
         return [(x, rs) for x, rs in v[:quanti] if x >= max(soglia, v[0][0] - .03)] if v else []  # solo i piu' vicini al migliore
 REP = Repertorio()
 
