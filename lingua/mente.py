@@ -151,7 +151,10 @@ ASCOLTO_DOMANDA = ['Bella domanda. Tu che ne pensi?', 'Non lo so. Tu cosa dici?'
 def fuori_ora(f, ora=None):
     """«Buongiorno» alle quattro del pomeriggio no: l'ora e' quella italiana."""
     import datetime, zoneinfo
-    h = (ora if ora is not None else datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')).hour); t = f.lower()
+    if ora is None:
+        try: ora = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Rome')).hour
+        except Exception: ora = datetime.datetime.now().hour  # su Windows senza tzdata: l'ora del PC (che e' in Italia)
+    h = ora; t = f.lower()
     if 'buongiorno' in t and not 5 <= h < 13: return True
     if 'buonasera' in t and not (h >= 17 or h < 2): return True
     if 'buonanotte' in t and 7 <= h < 20: return True
