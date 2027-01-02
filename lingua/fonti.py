@@ -235,6 +235,11 @@ def analisi_logica(cartella):
     for i in range(0, len(o), 5): yield '\n\n'.join(o[i:i + 5])
     while True: time.sleep(3600); yield ''  # una volta sola, come la grammatica
 
+def periodi_semplici():
+    """Frasi e periodi semplici e coerenti (periodi.py), sempre nuovi; con calma, un paragrafo al secondo, cosi' non gira a vuoto."""
+    import periodi
+    while True: yield periodi.racconto(); time.sleep(1)
+
 FONTI = {  # nome: (peso, fabbrica)
     'ud': (1, lambda c: ud(c)),
     'tatoeba': (2, lambda c: tatoeba(c)),  # meno di prima: parlava come il libro di frasi di Tatoeba (Tom e Mary)
@@ -253,4 +258,5 @@ FONTI = {  # nome: (peso, fabbrica)
     'vocabolario': (2, lambda c: (t for _ in iter(int, 1) for t in vocabolario())),
     'grammatica': (1, lambda c: grammatica()),
     'analisi_logica': (1, lambda c: analisi_logica(c)),
+    'periodi': (2, lambda c: periodi_semplici()),  # frasi e periodi semplici e coerenti, sempre nuovi
 }
