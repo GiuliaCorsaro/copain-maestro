@@ -171,3 +171,48 @@ def rivedi(casa, esce, stato, log=print, fermo=lambda: False):
             attesa = 60; time.sleep(300)
         except Exception as e:
             stato['chiacchierate_errore'] = f'{time.strftime("%d/%m %H:%M")} {type(e).__name__}: {str(e)[:120]}'; time.sleep(attesa); attesa = min(attesa * 2, 900)
+
+# --- Riassumere: Copain legge un articolo vero (Wikinews, CC BY) e prova a riassumerlo da solo. L'insegnante giudica il suo
+# tentativo e scrive il riassunto giusto nella sua voce: diventa un dialogo di studio (testo -> "riassumimelo" -> riassunto -> commento).
+# Cosi' impara il mestiere, invece di ricevere riassunti pronti: l'insegnante e' solo un'impalcatura, da togliere quando lui se la cava.
+def riassumi_insegnante(testo, tentativo):
+    p = f"""{CARATTERE}
+
+Sei l'insegnante di Copain e gli stai insegnando a riassumere. Articolo:
+\"\"\"{testo[:2500]}\"\"\"
+Copain ha provato a riassumerlo cosi': "{tentativo or '(non ci e\' riuscito)'}"
+Voti da 0 a 2: fedele (dice solo cose vere dell'articolo), essenziale (c'e' il fatto principale), voce (suona come lui).
+Poi scrivi il riassunto GIUSTO come lo direbbe Copain: 2 frasi corte (in tutto 15-35 parole), con parole sue, solo fatti dell'articolo, niente frasi copiate.
+E un commento suo di una frase (6-14 parole), nel suo carattere, senza prendere posizioni politiche.
+Rispondi solo con JSON: {{"fedele": 0, "essenziale": 0, "voce": 0, "riassunto": "...", "commento": "..."}}"""
+    return chiedi(p, .3)
+
+def riassunti(pubblica, casa, stato, log=print, fermo=lambda: False):
+    import mente as MT, fonti
+    cd = os.path.join(casa, 'riassunti'); os.makedirs(cd, exist_ok=True); fd = os.path.join(cd, 'dialoghi1.txt'); M = None; attesa = 60
+    while not fermo():
+        try:
+            if M is None: M = MT.Mente(pubblica)
+            else: M.ricarica()
+            for t in fonti.wiki('it.wikinews.org', 5):
+                t = re.sub(r'\s+', ' ', t).strip()[:900]  # corto: articolo e riassunto devono stare insieme nei 512 pezzi
+                if len(t) < 300 or BRUTTE.search(t): continue
+                prova, _ = M.rispondi('riassumimelo in breve', [], testo=t, libero=True)
+                j = riassumi_insegnante(t, prova); v = [int(j.get(k, 0)) for k in ('fedele', 'essenziale', 'voce')]
+                d = stato.setdefault('riassunti', {'provati': 0, 'buoni_suoi': 0, 'lezioni': 0}); d['provati'] += 1; d['buoni_suoi'] += v == [2, 2, 2]
+                ri, co = str(j.get('riassunto', '')).strip(), pulita(str(j.get('commento', '')))
+                if not (15 <= len(ri.split()) <= 45) or ASSISTENTE.search(ri) or not co: continue
+                if difflib_simile(ri, t) > .5: continue  # copiato dall'articolo: non vale
+                with open(fd, 'a', encoding='utf-8') as o:
+                    o.write(f'testo: {t}\n> riassumimelo in breve\n< {ri}\n> e tu cosa ne pensi?\n< {co}\n\n')
+                d['lezioni'] += 1
+                if d['provati'] % 10 == 0: log('insegnante: riassunti', d)
+                if fermo(): break
+            attesa = 60
+        except Exception as e:
+            stato['riassunti_errore'] = f'{time.strftime("%d/%m %H:%M")} {type(e).__name__}: {str(e)[:120]}'; time.sleep(attesa); attesa = min(attesa * 2, 900)
+
+def difflib_simile(a, b):
+    """Quanta parte del riassunto e' presa pari pari dall'articolo (pezzi di 5 parole in comune)."""
+    pa, pb = a.lower().split(), b.lower().split(); g = lambda p: {' '.join(p[i:i + 5]) for i in range(len(p) - 4)}
+    x = g(pa); return len(x & g(pb)) / max(1, len(x))

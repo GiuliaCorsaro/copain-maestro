@@ -159,7 +159,8 @@ def main():
     if best == 1e9 and os.path.exists(os.path.join(PUB, 'parla.q')):  # prova cambiata: la versione pubblicata finora si tiene da parte, intatta
         import shutil; vecchia = os.path.join(CASA, 'pubblicata_prima_' + time.strftime('%Y%m%d_%H%M')); shutil.copytree(PUB, vecchia, dirs_exist_ok=True); log('versione pubblicata di prima salvata in', vecchia)
     if os.environ.get('PROVA'): fonti.FONTI = {'prova': (1, lambda cc: (open(os.environ['PROVA'], encoding='utf-8').read()[i:i + 5000] for i in range(0, 10 ** 7, 5000)))}; nuove.clear(); nuove['prova'] = collections.deque(maxlen=20000)
-    dtutti = D.leggi(QUI); dprova = [x for x in dtutti if D.in_prova(x)]; dstudio = [x for x in dtutti if not D.in_prova(x)]; log('dialoghi', len(dstudio), 'da studiare,', len(dprova), 'per la prova')
+    RIAS = os.path.join(CASA, 'riassunti'); os.makedirs(RIAS, exist_ok=True)  # i dialoghi di riassunto scritti con l'insegnante
+    dtutti = D.leggi(QUI) + D.leggi(RIAS); dprova = [x for x in dtutti if D.in_prova(x)]; dstudio = [x for x in dtutti if not D.in_prova(x)]; log('dialoghi', len(dstudio), 'da studiare,', len(dprova), 'per la prova')
     ST = studio.Studio({n: fonti.FONTI[n][0] for n in fonti.FONTI})
     for n in fonti.FONTI: threading.Thread(target=lettore, args=(n,), daemon=True).start()
     if os.environ.get('INSEGNANTE'):
@@ -175,6 +176,8 @@ def main():
             threading.Thread(target=insegnante.conversa, args=(PUB, consegna, stato, CASA, log), daemon=True).start(); log('insegnante: dialogo con Copain acceso')
         if os.environ.get('REMOTO'):  # e rilegge le chiacchierate vere arrivate dal server (solo di chi ha acceso "Impara")
             threading.Thread(target=insegnante.rivedi, args=(CASA, consegna, stato, log), daemon=True).start(); log('insegnante: rilettura delle chiacchierate accesa')
+        if os.path.exists(os.path.join(PUB, 'parla.q')):  # e gli insegna a riassumere: lui prova, l'insegnante corregge
+            threading.Thread(target=insegnante.riassunti, args=(PUB, CASA, stato, log), daemon=True).start(); log('insegnante: scuola di riassunto accesa')
     ultimo_punto = time.time()
     t_fatti = [0, time.time()]
     def salva():
@@ -218,7 +221,7 @@ def main():
         if time.time() - ultimo_pull > 3600:
             try:
                 d, nuova = voce(); mia[:] = [x for x in nuova if (x[0] or x[1]) not in esame]
-                dtutti = D.leggi(QUI); dprova[:] = [x for x in dtutti if D.in_prova(x)]; dstudio[:] = [x for x in dtutti if not D.in_prova(x)]
+                dtutti = D.leggi(QUI) + D.leggi(RIAS); dprova[:] = [x for x in dtutti if D.in_prova(x)]; dstudio[:] = [x for x in dtutti if not D.in_prova(x)]
             except Exception as e: log('voce', e)
             ultimo_pull = time.time()
 

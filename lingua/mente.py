@@ -121,7 +121,8 @@ class Mente:
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo); vuoto = [Tf.S, Tf.SEP]
         # 1) prima il repertorio: le risposte scritte a mano per i messaggi simili, scelte dalla rete
         if not libero and not testo:
-            fr = notizie(msg, r, tutta)
+            fr = notizie(msg, r, tutta, s)
+            if isinstance(fr, tuple): return fr
             if fr: return fr, None
             fr = gusto(msg, r)
             if fr: RECENTI.append(fr); return maiuscole(fr, msg, ricordo or ''), None
@@ -353,7 +354,7 @@ def gusto(msg, r=random):
 
 FEED = [('ANSA', 'https://www.ansa.it/sito/ansait_rss.xml'), ('ANSA Mondo', 'https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml'), ('Il Post', 'https://www.ilpost.it/feed/')]
 class Notizie:
-    """Le notizie del giorno, lette dai giornali (RSS) ogni mezz'ora. Di ogni notizia tiene solo il titolo e il giornale."""
+    """Le notizie del giorno, lette dai giornali (RSS) ogni mezz'ora: titolo, giornale e il breve testo del feed, che prova a riassumere da solo."""
     def __init__(s): s.n = []; s.t = 0; s.blocco = threading.Lock()
     def leggi(s):
         import urllib.request, xml.etree.ElementTree as ET, email.utils, html
@@ -364,9 +365,10 @@ class Notizie:
                 x = ET.fromstring(urllib.request.urlopen(q, timeout=10).read())
                 for it in x.iter('item'):
                     t = html.unescape((it.findtext('title') or '').strip()); d = it.findtext('pubDate') or ''
+                    de = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html.unescape(it.findtext('description') or ''))).strip()[:900]
                     try: quando = email.utils.parsedate_to_datetime(d).timestamp()
                     except Exception: quando = time.time()
-                    if 10 < len(t) < 160: nuove.append({'t': re.sub(r'\s+', ' ', t), 'f': fonte, 'd': quando})
+                    if 10 < len(t) < 160: nuove.append({'t': re.sub(r'\s+', ' ', t), 'f': fonte, 'd': quando, 'x': de})
             except Exception as e: print('notizie', fonte, type(e).__name__)
         if nuove:
             visti = set(); s.n = [x for x in sorted(nuove, key=lambda z: -z['d']) if not (x['t'].lower()[:40] in visti or visti.add(x['t'].lower()[:40]))]
@@ -377,14 +379,21 @@ class Notizie:
         return [x for x in s.n if time.time() - x['d'] < 86400] or s.n
 NOTIZIE = Notizie()
 CHIEDE_NOTIZIE = re.compile(r"(?i)\b(notizie|novit[aà] dal mondo|news|cosa succede nel mondo|che succede nel mondo|cosa dicono i giornali|cosa dice il telegiornale|cosa c'?[eè] di nuovo nel mondo|ultime dal mondo|cosa hai letto oggi|cos'hai letto oggi)\b")
-def notizie(msg, r=random, storia=()):
+def notizie(msg, r=random, storia=(), mente=None):
     # "la seconda" / "dimmi di piu' sulla prima", subito dopo le tre notizie
     if storia and re.search(r'Uno: .+ Due: .+ Tre: ', storia[-1][1]):
         k = re.search(r"(?i)\b(prim[ao]|second[ao]|terz[ao]|uno|due|tre|1|2|3)\b", msg)
         if k:
             i = {'p': 0, 'u': 0, '1': 0, 's': 1, 'd': 1, '2': 1, 't': 2, '3': 2}[k.group(1)[0].lower()]
             v = re.findall(r'(?:Uno|Due|Tre): (.+?) \(([^()]+)\)\.', storia[-1][1])
-            if i < len(v): return f'«{v[i][0]}». Di questa ho letto solo il titolo, su {v[i][1]}. Se la apri tu, poi me la racconti?'
+            if i < len(v):
+                x = next((n for n in NOTIZIE.n if n['t'].rstrip('.') == v[i][0]), None)
+                if x and x.get('x') and mente:  # la riassume lui, con la sua rete: se non gli viene bene lo dice
+                    prove = [mente.rispondi('riassumimelo in breve', [], testo=x['x'], libero=True, r=r)[0] for _ in range(2)]
+                    ct = set(piano(x['x'])) - VUOTE - GENERICHE; buone = [p for p in prove if p and len(p.split()) >= 6 and len((set(piano(p)) - VUOTE - GENERICHE) & ct) >= 2]
+                    if buone: return f'«{v[i][0]}». {buone[0]}', None
+                return f'«{v[i][0]}». L\'ho letta, ma non so ancora riassumerla bene: sto imparando. Su {v[i][1]} c\'è tutta.', None
+    if not CHIEDE_NOTIZIE.search(msg): return None
     if not CHIEDE_NOTIZIE.search(msg): return None
     n = NOTIZIE.oggi()
     if not n: return 'Oggi i giornali non mi rispondono. Riprova più tardi, o guarda tu e poi raccontami.'
