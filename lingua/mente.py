@@ -85,7 +85,22 @@ class Mente:
         # per ora la rete tiene poco il filo: delle battute di prima tiene solo l'ultima, e solo se e' corta (una risposta storta non ne trascina altre)
         storia = [(a, b) for a, b in list(storia)[-1:] if len(a) <= 120 and len(b) <= 90]
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo); vuoto = [Tf.S, Tf.SEP]
-        c = [x for x in (s.una(q, r=r) for _ in range(prove)) if x]
+        # 1) prima il repertorio: le risposte scritte a mano per i messaggi simili, scelte dalla rete
+        muso = bool(ricordo and re.search(r'litigato forte|insultato pesantemente', ricordo))
+        trovati = [] if testo else REP.cerca(msg, muso=muso)  # il ricordo non blocca le lezioni: serve solo per i nomi
+        if trovati:
+            fatte = {b for _, b in storia}; best = None
+            for sim, rs in trovati:
+                for f in rs:
+                    fr, g = separa(f)
+                    if not fr or fr in fatte or (fuori_ora(fr) and not fuori_ora(msg)): continue  # a chi dice buonanotte alle cinque si risponde notte
+                    ids = s.z.codifica(f); lp = s.prob(q, ids); v = 3. * sim + lp - .5 * s.prob(vuoto, ids) - .4 * RECENTI.count(fr)
+                    if best is None or v > best[0]: best = (v, fr, g)
+            if best:
+                RECENTI.append(best[1]); return maiuscole(best[1], msg, ricordo or ''), best[2]
+        # 2) niente di simile nelle lezioni: scrive lui, ma tiene solo le frasi di cui e' sicuro
+        # la rete da sola sbaglia ancora troppo spesso: scrive di suo solo per commentare un testo (o se il server lo chiede con GENERA=1)
+        c = [x for x in (s.una(q, r=r) for _ in range(prove)) if x] if (testo or GENERA) else []
         c = list({f: lp for f, lp in c}.items())
         p = []
         for f, lp in c:
@@ -93,13 +108,23 @@ class Mente:
             if not fr or 'gesto' in fr.lower() or fuori_ora(fr): continue
             if any(fr == b for _, b in storia): continue  # non ripete quello che ha appena detto
             ids = s.z.codifica(f); p.append((lp - .5 * s.prob(vuoto, ids) - .4 * RECENTI.count(fr), lp, fr, g))
-        p = [x for x in p if x[1] >= (SOGLIA if soglia is None else soglia)]  # le frasi storte hanno quasi sempre poca sicurezza: via
-        if not p: return None, None
+        p = [x for x in p if x[1] >= (SOGLIA if soglia is None else soglia) and x[0] >= MMI_MIN]  # solo frasi sicure e che c'entrano
+        if not p:
+            # 3) niente di sicuro: una risposta d'ascolto, sempre sensata, scelta dalla rete tra poche
+            dom = msg.strip().endswith('?') or bool(re.match(r'(?i)\s*(cosa|come|perch|quando|dove|chi|quale|quanto)\b', msg))
+            t = msg.lower()
+            lista = ASCOLTO_DOMANDA if dom else ASCOLTO_PIACE if re.search(r'\bmi piac|\badoro\b|\bamo\b', t) else ASCOLTO_PASSATO if re.search(r"\b(ho|hai|ha|abbiamo|hanno)\s+(\w+\s+)?\w+([aiu]t|tt|es|st)[oaie]\b|\b(sono|siamo|sei|è)\s+(andat|uscit|tornat|stat|arrivat|partit|cadut|rimast)[oaie]\b", t) else ASCOLTO
+            gen = [x for x in lista if x not in RECENTI and all(x != b for _, b in storia)] or lista
+            f = max(gen, key=lambda x: s.prob(q, s.z.codifica(x))); RECENTI.append(f); return f, None
         mmi, lp, f, g = max(p); RECENTI.append(f)
         return maiuscole(f, msg, ricordo or ''), g
 
 RECENTI = collections.deque(maxlen=300)  # le frasi uscite di recente (a tutti): quelle gia' dette tante volte perdono punti
-SOGLIA = float(os.environ.get('SOGLIA', '-0.9'))  # sotto questa sicurezza (log medio per pezzo) meglio le regole del telefono
+SOGLIA = float(os.environ.get('SOGLIA', '-0.65')); MMI_MIN = float(os.environ.get('MMI_MIN', '0.45')); GENERA = os.environ.get('GENERA') == '1'
+ASCOLTO = ['Racconta.', 'Dimmi di più.', 'Ah sì? Racconta meglio.', 'Mh. E poi?']
+ASCOLTO_PASSATO = ['Ah sì? Racconta.', 'E poi?', 'Racconta meglio.']
+ASCOLTO_PIACE = ['Ah sì? Cosa ti piace di più?', 'Bello. Perché ti piace?']
+ASCOLTO_DOMANDA = ['Bella domanda. Tu che ne pensi?', 'Non lo so. Tu cosa dici?', 'Ci devo pensare. Tu intanto cosa pensi?']
 def fuori_ora(f, ora=None):
     """«Buongiorno» alle quattro del pomeriggio no: l'ora e' quella italiana."""
     import datetime, zoneinfo
@@ -108,6 +133,71 @@ def fuori_ora(f, ora=None):
     if 'buonasera' in t and not (h >= 17 or h < 2): return True
     if 'buonanotte' in t and 7 <= h < 20: return True
     return False
+
+# --- le risposte scritte a mano: un repertorio sicuro ---------------------------------------------------------
+# La rete riconosce bene quale risposta sta bene dopo un messaggio (e' quello che misurano le prove), ma da sola scrive
+# ancora frasi storte. Quindi: si cercano nelle lezioni i messaggi piu' simili a quello arrivato, la rete sceglie tra le
+# loro risposte quella che c'entra di piu', e scrive di testa sua solo quando nelle lezioni non c'e' niente di simile.
+import unicodedata, difflib, glob
+GENERICHE = set('prima dopo tornata tornato tornati torno arrivata arrivato uscita uscito preso presa finalmente quasi pensi penso dici dire piace piacciono vuoi voglio sai secondo proprio davvero nuovo nuova stamattina stamani pomeriggio lunedi martedi mercoledi giovedi venerdi sabato domenica oggi ieri domani stasera fatto fatta andata andato stata stato finito finita voglia sempre molto tanto troppo fa fare faccio sto stai sta mai ancora tutto tutti niente qualcosa adesso appena'.split())
+VUOTE = set('copain l c d s m t n un\' hanno abbiamo siamo avete siete c\'e il lo la i gli le un uno una di a da in con su per tra fra e o ma che chi non mi ti si ci vi ne è e\' sono ho hai ha mio mia tuo tua io tu lui lei noi voi loro del della dei delle al alla allo ai agli alle nel nella nei nelle sul sulla poi anche già cosa come'.split())
+_VUOTE = VUOTE
+SINONIMI = {'romanzo': 'libro', 'romanzi': 'libri', 'capa': 'capo', 'boss': 'capo', 'autobus': 'treno', 'bus': 'treno', 'tram': 'treno', 'metro': 'treno',
+    'nevica': 'neve', 'nevicato': 'neve', 'piove': 'pioggia', 'piovuto': 'pioggia', 'madre': 'mamma', 'padre': 'papa', 'sfornato': 'fatto', 'preparato': 'fatto',
+    'preparo': 'cucino', 'inter': 'squadra', 'milan': 'squadra', 'juve': 'squadra', 'juventus': 'squadra',
+    'cominciato': 'iniziato', 'comincio': 'inizio', 'incrociato': 'visto', 'rivisto': 'incontrato', 'compagna': 'amica', 'compagno': 'amico',
+    'malissimo': 'male', 'benissimo': 'bene', 'stanotte': 'notte', 'contentissima': 'contenta', 'contentissimo': 'contento', 'felicissima': 'felice', 'lavoretto': 'lavoro', 'pranzo': 'cena'}
+def radice(w):
+    w = SINONIMI.get(w, w)
+    if len(w) < 4 or w.startswith('buon') or w in INTERE or w in _VUOTE: return w  # buongiorno e buonanotte non sono la stessa parola
+    w = re.sub(r'issim[oaie]$', 'o', w).replace('ch', 'c').replace('gh', 'g')
+    for fine in FINALI:  # dormito, dormire, dormo -> dorm
+        if w.endswith(fine) and len(w) - len(fine) >= 4: w = w[:-len(fine)]; break
+    r = w[:6].rstrip('aeiou')
+    return w if len(r) < 3 or r in _VUOTE else r  # noia non e' noi, vuoi non e' v
+FINALI = sorted('amento azione mente ando endo iamo are ere ire ato ata ati ate ito ita iti ite uto uta uti ute'.split(), key=len, reverse=True)
+INTERE = set('grazie scusa scusami ciao arrivederci salve vediamo sentiamo'.split())
+def piano(t):
+    t = unicodedata.normalize('NFKD', t.lower()); t = ''.join(c for c in t if not unicodedata.combining(c))
+    return [radice(w) for w in re.sub(r"[^a-z0-9 ]+", ' ', t.replace("'", ' ')).split()]
+NEGA = {'non', 'nient', 'mai', 'ness'}; VUOTE = {radice(w) for w in VUOTE} | VUOTE; GENERICHE = {radice(w) for w in GENERICHE} - VUOTE
+class Repertorio:
+    def __init__(s): s.quando = None; s.righe = []
+    def ricarica(s):
+        fs = sorted(glob.glob(os.path.join(Tf.QUI, 'coppie*.txt'))); q = tuple((f, os.path.getmtime(f)) for f in fs)
+        if q == s.quando: return
+        g = {}
+        n = 0  # letto qui e non da A.coppie(): per la risposta vanno bene anche le frasi corte ("Okay.", "Dove vai?")
+        for f in fs:
+            muso = False  # le sezioni "dopo una lite" / "ancora arrabbiato" valgono solo quando il telefono dice che c'e' stata una lite
+            for l in open(f, encoding='utf-8'):
+                if l.startswith('#'): muso = bool(re.search(r'(?i)dopo una lite|ancora arrabbiato', l)); continue
+                if '=>' not in l: continue
+                a, b = l.split('=>', 1); n += 1
+                ms = {m.strip() for m in a.split('|') if m.strip()}; rs = {r.strip() for r in b.split('/') if r.strip()[-1:] in '.!?' and len(r.strip()) >= 2}
+                if ms and rs: g[n] = (ms, rs, muso)
+        s.righe = [([(piano(m), m) for m in ms], sorted(rs), mu) for ms, rs, mu in g.values()]; s.quando = q
+    @staticmethod
+    def simile(a, b):
+        if a == b: return 1.2  # proprio lei
+        pa, pb = set(a), set(b)
+        if len(a) > 2 and not ((pa & pb) - VUOTE - GENERICHE): return 0.  # almeno una parola che conta in comune (dentista non e' mercato)
+        w = lambda x: sum(.3 if p in VUOTE or p in GENERICHE else 1. for p in x)
+        j = w(pa & pb) / max(w(pa | pb), 1e-9); r = difflib.SequenceMatcher(None, ' '.join(a), ' '.join(b)).ratio()
+        # la lezione e' corta: se TUTTE le sue parole che contano stanno nel messaggio, vale quanto il messaggio ne copre
+        ca, cb = pa - VUOTE - GENERICHE, pb - VUOTE - GENERICHE
+        cop = len(ca & cb) / max(len(ca), 1)
+        c = .9 * cop ** .35 if cb and cb <= ca and cop >= .6 else 0.
+        if bool(pa & NEGA) != bool(pb & NEGA): c = 0.; j *= .8; r *= .8  # "ho finito di lavorare" non e' "non voglio lavorare"
+        r = r * .9 if r >= .85 else 0.  # lettere quasi uguali: solo per gli errori di battitura
+        return max(j, c, r) + .1 * j  # a parita', vince la lezione piu' uguale parola per parola
+    def cerca(s, msg, quanti=3, soglia=.68, muso=False):
+        s.ricarica(); p = piano(msg)
+        if not p: return []
+        dom = msg.strip().endswith('?')  # a un'affermazione non si risponde come a una domanda
+        v = sorted(((max(s.simile(p, pm) - (.1 if m.strip().endswith('?') and not dom else 0.) for pm, m in ms) + (.1 if mu else 0.), rs) for ms, rs, mu in s.righe if mu == muso or (muso and not mu)), key=lambda x: -x[0])
+        return [(x, rs) for x, rs in v[:quanti] if x >= max(soglia, v[0][0] - .03)] if v else []  # solo i piu' vicini al migliore
+REP = Repertorio()
 
 NOMI = ('Copain', 'Giulia', 'Corsaro')
 def maiuscole(f, contesto, ricordo=''):

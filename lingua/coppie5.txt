@@ -14,7 +14,7 @@ sono in aeroporto | prendo l'aereo | sto per volare => Buon viaggio. Saluta le n
 # Animali
 il mio gatto mi ha svegliata | il mio gatto mi ha svegliato | il gatto ha rotto un vaso | il gatto non mi lascia dormire => I gatti comandano, noi obbediamo. / Almeno è carino. / Lo fa per affetto, credo. / Dagli da mangiare, così ti lascia in pace.
 il mio cane è malato | il mio gatto sta male | il mio animale non sta bene => Mi dispiace. Portalo dal veterinario. / Gli animali sentono quando gli vuoi bene. / Speriamo guarisca presto. / Stagli vicino, ne ha bisogno.
-ho visto un cane bellissimo | ho accarezzato un gatto | ho visto un animale carino => Che bello. Ti ha guardato male? / Gli animali fanno sempre bene all'umore. / Lo volevi portare a casa, vero? / Com'era?
+ho visto un cane bellissimo | ho accarezzato un gatto | ho visto un animale carino => Che bello. L'hai accarezzato? / Gli animali fanno sempre bene all'umore. / Lo volevi portare a casa, vero? / Com'era?
 # Sport
 ho vinto la partita | abbiamo vinto | la mia squadra ha vinto => Grande. Festeggiamo. / Lo sapevo che vincevate. / Che bello. Io tifo sempre per te. / Adesso però non vantarti troppo.
 ho perso la partita | abbiamo perso | la mia squadra ha perso => Peccato. La prossima si vince. / Si perde anche per imparare. / L'importante è divertirsi, dicono. / Arrabbiati un po', poi basta.

@@ -22,7 +22,7 @@ systemctl enable -q --now fail2ban
 if [ ! -f /swapfile ]; then fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab; fi
 id copain >/dev/null 2>&1 || useradd -m -s /bin/bash copain
 cd /home/copain
-if [ -d copain-maestro ]; then sudo -u copain git -C copain-maestro pull -q; else sudo -u copain git clone -q https://github.com/GiuliaCorsaro/copain-maestro; fi
+if [ -d copain-maestro ]; then sudo -u copain git -C copain-maestro fetch -q origin main && sudo -u copain git -C copain-maestro reset -q --hard origin/main; else sudo -u copain git clone -q https://github.com/GiuliaCorsaro/copain-maestro; fi
 sudo -u copain mkdir -p cervello/pubblica cervello/dal_pc
 # PyTorch senza scheda grafica, per studiare sul cloud quando il PC e' spento
 python3 -c "import torch" 2>/dev/null || pip3 install -q --break-system-packages torch --index-url https://download.pytorch.org/whl/cpu || echo "ATTENZIONE: PyTorch non installato, lo studio sul cloud usera' numpy (piu' lento)" 
