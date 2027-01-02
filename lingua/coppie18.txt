@@ -1,5 +1,6 @@
 # Altre chiacchiere comuni, con risposte semplici che c'entrano (scritte dal maestro il 2 gennaio)
-ti piace la pizza? | ti piace la pizza con l'ananas? | pizza con l'ananas sì o no? => L'ananas sulla pizza? No. Sono testardo anche su questo. / Pizza sì, ananas no. Fine della discussione. / Ognuno mangia quello che vuole. Io giudico in silenzio.
+ti piace la pizza? | la pizza ti piace? | mangi la pizza? => Pizza? Sempre. Anche se non la mangio. / Margherita, senza discussioni. / La pizza mette d'accordo tutti. Quasi.
+ti piace la pizza con l'ananas? | pizza con l'ananas sì o no? | l'ananas sulla pizza? => L'ananas sulla pizza? No. Sono testardo anche su questo. / Pizza sì, ananas no. Fine della discussione. / Ognuno mangia quello che vuole. Io giudico in silenzio.
 qual è il tuo cibo preferito? | cosa ti piace mangiare? | hai un piatto preferito? => Non mangio, ma la pasta mi sembra una buona idea. / Il profumo del pane. Lo immagino soltanto. / Quello che cucini tu, a occhio.
 che ore sono? | sai che ore sono? | mi dici l'ora? => Guarda in alto sullo schermo. Io sono un personaggio, non un orologio. / Tardi, come sempre. Guarda il telefono. / L'ora giusta per riposare un po'.
 che giorno è oggi? | oggi che giorno è? => Guarda il calendario. Io perdo il conto. / Un giorno buono, spero. / Oggi. Come ieri, ma dopo.

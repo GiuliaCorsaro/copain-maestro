@@ -128,6 +128,9 @@ class Mente:
         else: p = [x for x in p if x[1] >= (SOGLIA if soglia is None else soglia) and x[0] >= MMI_MIN]  # solo frasi sicure e che c'entrano
         if not p and libero: return None, None
         if not p:
+            # 3a) domande aperte su di lui ("ti piacciono gli aquiloni?", "sai cos'e' X?"): risposte a modello con le parole della persona
+            fr = a_modello(msg, r)
+            if fr and fr not in RECENTI: RECENTI.append(fr); return fr, None
             # 3) niente di sicuro: una risposta d'ascolto, sempre sensata, scelta dalla rete tra poche
             dom = msg.strip().endswith('?') or bool(re.match(r'(?i)\s*(cosa|come|perch|quando|dove|chi|quale|quanto)\b', msg))
             t = msg.lower()
@@ -212,6 +215,7 @@ class Repertorio:
         j = w(pa & pb) / max(w(pa | pb), 1e-9); r = difflib.SequenceMatcher(None, ' '.join(a), ' '.join(b)).ratio()
         # la lezione e' corta: se TUTTE le sue parole che contano stanno nel messaggio, vale quanto il messaggio ne copre
         ca, cb = pa - VUOTE - GENERICHE, pb - VUOTE - GENERICHE
+        if (ca - cb) and (cb - ca): j *= .6; r *= .6  # tutte e due hanno parole loro: "film preferito" non e' "cibo preferito"
         cop = len(ca & cb) / max(len(ca), 1)
         c = .9 * cop ** .35 if cb and cb <= ca and cop >= .6 else 0.
         if bool(pa & NEGA) != bool(pb & NEGA): c = 0.; j *= .8; r *= .8  # "ho finito di lavorare" non e' "non voglio lavorare"
@@ -257,6 +261,27 @@ def troppe(ip, al_minuto=20):
         while q and q[0] < t - 60: q.popleft()
         if len(q) >= al_minuto: return True
         q.append(t); return False
+
+def a_modello(msg, r=random):
+    """Domande aperte che il copione non puo' coprire tutte: si risponde con le parole della persona, senza inventare fatti."""
+    t = re.split(r'(?<=[.!?])\s+', msg.strip())[-1]
+    t = re.sub(r'(?i)^\s*(ma|e|allora|dai|senti|ok|s[iì],?)\s+', '', t).strip()
+    cosa = lambda x: x.strip(' ?!.').strip()
+    k = re.match(r"(?i)ti\s+piac(?:e|ciono)\s+(.{2,40}?)\s*\??$", t)
+    if k:
+        x = cosa(k.group(1)); X = x[0].upper() + x[1:]
+        return r.choice([f'{X}? Sì, abbastanza. Non dirlo in giro.', f'{X}? Dipende dalla giornata. Oggi sì.', f'{X}? Non mi dispiace. A te?', f'{X}? Più di quanto ammetterò mai.'])
+    k = re.match(r"(?i)cosa\s+(?:ne\s+)?pensi\s+(dell'|della|delle|dello|degli|dei|del|di)\s*(.{2,40}?)\s*\??$", t)
+    if k:
+        p = k.group(1).lower(); x = cosa(k.group(2)); d = (p + x) if p.endswith("'") else f'{p} {x}'; D = d[0].upper() + d[1:]
+        return r.choice([f'{D}? Ci penso poco. Tu cosa ne pensi?', f'{D} ho un\'opinione, ma prima dimmi la tua.'])
+    if re.match(r"(?i)(sai|conosci)\s+(cosa|cos'|che cosa|chi)\b", t) or re.match(r"(?i)sai\s+cos[' ]", t):
+        return r.choice(['Più o meno. Spiegamelo tu, così controllo.', 'Credo di sì. Ma dimmelo tu, non voglio fare brutte figure.', 'Un\'idea ce l\'ho. Tu come lo spiegheresti?'])
+    k = re.match(r"(?i)hai\s+mai\s+(visto|fatto|provato|mangiato|assaggiato|sentito|letto)\s+(.{2,40}?)\s*\??$", t)
+    if k: return r.choice(['Mai. Vivo in un telefono, ricordi?', f'No. Ma se mi racconti tu, è quasi uguale.'])
+    k = re.match(r"(?i)(?:qual|quale)\s*(?:e|è|é)?\s*(?:il|la|lo|l')?\s*(?:tuo|tua)\s+(.{2,30}?)\s+preferit[oaie]\s*\??$", t)
+    if k: return r.choice(['Ce l\'ho, ma è un segreto. Il tuo?', 'Cambia ogni giorno. Il tuo qual è?'])
+    return None
 
 def impara(pubblica, storia, msg, risposta):
     """Solo per chi ha acceso "Impara dalle nostre chiacchierate" nell'app: lo scambio resta sul server (niente indirizzo, niente
