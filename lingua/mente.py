@@ -105,6 +105,9 @@ class Mente:
         storia = [(a, b) for a, b in tutta[-1:] if len(a) <= 120 and len(b) <= 90]
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo); vuoto = [Tf.S, Tf.SEP]
         # 1) prima il repertorio: le risposte scritte a mano per i messaggi simili, scelte dalla rete
+        if not libero and not testo:
+            fr = gusto(msg, r)
+            if fr: RECENTI.append(fr); return maiuscole(fr, msg, ricordo or ''), None
         muso = bool(ricordo and re.search(r'litigato forte|insultato pesantemente', ricordo))
         trovati = [] if (testo or libero) else REP.cerca(msg, muso=muso)  # il ricordo non blocca le lezioni: serve solo per i nomi
         if trovati:
@@ -266,19 +269,77 @@ def troppe(ip, al_minuto=20):
         if len(q) >= al_minuto: return True
         q.append(t); return False
 
+class Gusti:
+    """I suoi gusti: sempre gli stessi, concreti, scritti dal maestro (lingua/gusti.json). Quello che non conosce va in coda:
+    il maestro lo cerca sul web e gli da' un gusto vero. Nella coda solo la cosa chiesta (3-40 lettere), mai nomi o numeri."""
+    def __init__(s): s.quando = None; s.g = []; s.coda = collections.OrderedDict()
+    def ricarica(s):
+        f = os.path.join(Tf.QUI, 'gusti.json')
+        try:
+            t = os.path.getmtime(f)
+            if t != s.quando: s.g = [(set(' '.join(piano(c)) for c in x['chi']), x['r']) for x in json.load(open(f, encoding='utf-8'))['gusti']]; s.quando = t
+        except Exception as e: print('gusti:', e)
+    @staticmethod
+    def chiave(x): return ' '.join(w for w in piano(x) if w not in VUOTE)
+    def trova(s, x):
+        s.ricarica(); k = s.chiave(x)
+        if not k: return None
+        for chi, rs in s.g:
+            if k in chi: return rs
+        testa = k.split()[0]  # in italiano la cosa viene prima: "i gatti neri" -> gatti, non nero
+        for chi, rs in s.g:
+            if testa in chi or any(' ' in c and c in k for c in chi): return rs
+        return None
+    def chiedi(s, x):
+        x = x.strip(' ?!.').strip()
+        if 3 <= len(x) <= 40 and not re.search(r"\d|@|\b(mi[oae]|mie[i]?|tu[oae]|tuoi|suo|sua|nostr\w*|vostr\w*)\b", x, re.I) and not re.search(r"\b[A-ZÀ-Ý][a-zà-ÿ]+\b", x[1:]):
+            s.coda[x.lower()] = int(time.time()); s.coda.move_to_end(x.lower())
+            while len(s.coda) > 40: s.coda.popitem(last=False)
+    def da_cercare(s):
+        s.ricarica(); return [x for x in s.coda if not s.trova(x)][-30:]
+GUSTI = Gusti()
+
+def gusto(msg, r=random):
+    """Se gli chiedono cosa gli piace, risponde con i suoi gusti veri. Se la cosa non la conosce ancora: lo dice e la mette in coda."""
+    t = re.split(r'(?<=[.!?])\s+', msg.strip())[-1]
+    t = re.sub(r'(?i)^\s*(ma|e|allora|dai|senti|ok|s[iì],?|copain,?)\s+', '', t).strip()
+    k = (re.match(r"(?i)(?:a te\s+)?ti\s+piac(?:e|ciono)\s+(.{2,40}?)\s*\??$", t) or re.match(r"(?i)cosa\s+(?:ne\s+)?pensi\s+(?:dell'|della|delle|dello|degli|dei|del|di)\s*(.{2,40}?)\s*\??$", t)
+         or re.match(r"(?i)(.{2,30}?)\s+ti\s+piac(?:e|ciono)\s*\??$", t) or re.match(r"(?i)preferisci\s+(.{2,40}?)\s*\??$", t))
+    p = re.match(r"(?i)(?:qual|quale|che|cosa)\s*(?:e|è|é|sono)?\s*(?:il|la|lo|l'|i|gli|le)?\s*(?:tuo|tua|tuoi|tue)\s+(.{2,30}?)\s+preferit[oaie]\s*\??$", t) or re.match(r"(?i)(?:hai\s+un|hai\s+una)\s+(.{2,30}?)\s+preferit[oaie]\s*\??$", t)
+    if p: x = p.group(1) + ' preferito'
+    elif k: x = k.group(1)
+    else: return None
+    nudo = (p.group(1) if p else x).strip(' ?!.')
+    if re.fullmatch(r"(?i)(me|te|lui|lei|noi|voi|loro|questo|questa|quello|quella|ci[oò]|tutto|tutti|cos[iì]|fare\s+\w+|\w+re)", nudo): return None  # "cosa pensi di me?", "ti piace ballare?": al copione
+    if re.search(r"\b(mi[oae]|miei|mie)\b", nudo, re.I) or re.search(r"\b[A-ZÀ-Ý][a-zà-ÿ]+\b", nudo):  # persone: niente gusti inventati
+        Y = re.sub(r'(?i)\bmio\b', 'tuo', re.sub(r'(?i)\bmia\b', 'tua', re.sub(r'(?i)\bmiei\b', 'tuoi', re.sub(r'(?i)\bmie\b', 'tue', nudo))))
+        return r.choice([f'{Y[0].upper() + Y[1:]}? Non lo conosco abbastanza. Raccontami com\'è.', f'{Y[0].upper() + Y[1:]}? Dimmi tu com\'è, poi ti dico.'])
+    if not p and re.search(r'\s+o\s+', x):  # "preferisci il mare o la montagna?": sceglie quello che gli piace davvero
+        sc = [(a, GUSTI.trova(a)) for a in re.split(r'\s+o\s+', x)[:3]]
+        noti = [(a, rs) for a, rs in sc if rs]
+        if noti:
+            voto = lambda rs: sum(2 if re.search(r'\bs[iì]\b', y) else -2 if re.search(r'\b(no|poco|cos[iì] cos[iì])\b|da lontano', y) else 0 for y in rs)
+            a, rs = max(noti, key=lambda z: voto(z[1]))
+            return r.choice(rs)
+    rs = GUSTI.trova(x) or (GUSTI.trova(p.group(1)) if p else None)
+    if rs: return r.choice(rs)
+    GUSTI.chiedi(p.group(1) if p else x)
+    X = (p.group(1) if p else x).strip(' ?!.'); X = X[0].upper() + X[1:]
+    return r.choice([f'{X}? Non ci ho mai pensato davvero. Mi informo e te lo dico.', f'{X}? Bella domanda. Fammi informare, poi ti do una risposta seria.'])
+
 def a_modello(msg, r=random):
     """Domande aperte che il copione non puo' coprire tutte: si risponde con le parole della persona, senza inventare fatti."""
     t = re.split(r'(?<=[.!?])\s+', msg.strip())[-1]
     t = re.sub(r'(?i)^\s*(ma|e|allora|dai|senti|ok|s[iì],?)\s+', '', t).strip()
     cosa = lambda x: x.strip(' ?!.').strip()
     k = re.match(r"(?i)ti\s+piac(?:e|ciono)\s+(.{2,40}?)\s*\??$", t)
-    if k:
-        x = cosa(k.group(1)); X = x[0].upper() + x[1:]
-        return r.choice([f'{X}? Sì, abbastanza. Non dirlo in giro.', f'{X}? Dipende dalla giornata. Oggi sì.', f'{X}? Non mi dispiace. A te?', f'{X}? Più di quanto ammetterò mai.'])
+    if k:  # verbi ("ti piace ballare?") che il copione non ha: niente risposta vaga, il maestro la cerca e gli da' un gusto vero
+        x = cosa(k.group(1)); GUSTI.chiedi(x); X = x[0].upper() + x[1:]
+        return r.choice([f'{X}? Non ci ho mai pensato davvero. Mi informo e te lo dico.', f'{X}? Bella domanda. Fammi informare, poi ti do una risposta seria.'])
     k = re.match(r"(?i)cosa\s+(?:ne\s+)?pensi\s+(dell'|della|delle|dello|degli|dei|del|di)\s*(.{2,40}?)\s*\??$", t)
     if k:
-        p = k.group(1).lower(); x = cosa(k.group(2)); d = (p + x) if p.endswith("'") else f'{p} {x}'; D = d[0].upper() + d[1:]
-        return r.choice([f'{D}? Ci penso poco. Tu cosa ne pensi?', f'{D} ho un\'opinione, ma prima dimmi la tua.'])
+        p = k.group(1).lower(); x = cosa(k.group(2)); GUSTI.chiedi(x); d = (p + x) if p.endswith("'") else f'{p} {x}'; D = d[0].upper() + d[1:]
+        return r.choice([f'{D}? Non ci ho mai pensato davvero. Mi informo e te lo dico.', f'{D}? Fammi informare, poi ti do una risposta seria.'])
     if re.match(r"(?i)(sai|conosci)\s+(cosa|cos'|che cosa|chi)\b", t) or re.match(r"(?i)sai\s+cos[' ]", t):
         return r.choice(['Più o meno. Spiegamelo tu, così controllo.', 'Credo di sì. Ma dimmelo tu, non voglio fare brutte figure.', 'Un\'idea ce l\'ho. Tu come lo spiegheresti?'])
     k = re.match(r"(?i)hai\s+mai\s+(visto|fatto|provato|mangiato|assaggiato|sentito|letto)\s+(.{2,40}?)\s*\??$", t)
@@ -309,7 +370,7 @@ def servi(mente, porta=8765):
             if self.path.startswith('/stato'):
                 try: mente.ricarica()
                 except Exception: pass
-                return self._json(200, {'era': mente.era, 'rete': mente.R.c, 'richieste': CONTI['ok'], 'secondi_medi': round(CONTI['t'] / max(1, CONTI['ok']), 2)})
+                return self._json(200, {'era': mente.era, 'rete': mente.R.c, 'richieste': CONTI['ok'], 'secondi_medi': round(CONTI['t'] / max(1, CONTI['ok']), 2), 'da_cercare': GUSTI.da_cercare()})
             self._json(404, {})
         def do_POST(self):
             if not self.path.startswith('/parla'): return self._json(404, {})
