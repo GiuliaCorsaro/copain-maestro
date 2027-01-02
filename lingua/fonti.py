@@ -131,11 +131,13 @@ def alveare():
     t = [x for x in (j.get('frasi') or []) if isinstance(x, str)] if isinstance(j, dict) else []
     if t: yield '\n'.join(x[:1].upper() + x[1:] + ('' if x[-1:] in '.?!' else '.') for x in t)
 
+NON_COMMERCIALI = re.compile(r'isdt|vit|partut|postwita|twittiro|kiparla', re.I)  # licenza CC BY-NC: non si leggono piu'
+
 def ud(cartella):
     """Le frasi pubbliche UD gia' scaricate (file .conllu in $UD): si leggono in ordine sparso, una volta."""
     d = os.environ.get('UD', os.path.expanduser('~/ud')); righe = []
     for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
-        if f.endswith('.conllu'): righe += [l[9:].strip() for l in open(os.path.join(d, f), encoding='utf-8') if l.startswith('# text = ')]
+        if f.endswith('.conllu') and not NON_COMMERCIALI.search(f): righe += [l[9:].strip() for l in open(os.path.join(d, f), encoding='utf-8') if l.startswith('# text = ')]
     random.shuffle(righe)
     for i in range(0, len(righe), 100): yield ' '.join(righe[i:i + 100])
     while True: time.sleep(3600); yield ''

@@ -114,7 +114,7 @@ def servi(mente, porta=8765):
                 if n > 8000: return self._json(413, {})
                 d = json.loads(self.rfile.read(n) or b'{}'); msg = str(d.get('messaggio', ''))[:400].strip()
                 storia = [(str(a)[:300], str(b)[:300]) for a, b in (d.get('storia') or [])[-4:] if a and b]
-                ric = (str(d['ricordo'])[:200] or None) if d.get('ricordo') else None; tes = (str(d['testo'])[:1500] or None) if d.get('testo') else None
+                ric = (str(d['ricordo'])[:600] or None) if d.get('ricordo') else None; tes = (str(d['testo'])[:1500] or None) if d.get('testo') else None
                 if not msg: return self._json(400, {})
                 t0 = time.time(); r, g = mente.rispondi(msg, storia, ric, tes); CONTI['ok'] += 1; CONTI['t'] += time.time() - t0
                 self._json(200, {'risposta': r, 'gesto': g, 'era': mente.era})

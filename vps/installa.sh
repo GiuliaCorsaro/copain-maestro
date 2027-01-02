@@ -1,33 +1,63 @@
 #!/bin/bash
-# Cervello in linea di Copain: installa e avvia tutto su un VPS Ubuntu 24.04 appena creato.
-# Uso (nella console del server, come root):
+# La mente di Copain sul cloud: installa e avvia tutto su un VPS Ubuntu (22.04 o 24.04) appena creato.
+# Uso, nella console del server come root:
 #   curl -fsSL https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/vps/installa.sh | bash
-# Si puo' rilanciare: aggiorna e riavvia senza perdere quello che ha gia' imparato.
+# Con il dominio (per HTTPS, serve prima il record A che punta al server):
+#   curl -fsSL https://raw.githubusercontent.com/GiuliaCorsaro/copain-maestro/main/vps/installa.sh | DOMINIO=mente.giuliacorsaro.com bash
+# Si puo' rilanciare: aggiorna e riavvia senza toccare la mente gia' copiata.
+#
+# Cosa fa: sistema aggiornato da solo, firewall (solo 22, 80, 443), blocco di chi sbaglia l'accesso (fail2ban),
+# un utente senza privilegi "copain", la mente che risponde SOLO in locale (127.0.0.1:8765) e nginx davanti,
+# con un limite di richieste per indirizzo e messaggi piccoli. Nessun messaggio viene salvato.
+# Lo studio sul cloud (copain.service) si installa ma resta spento: si accende quando si decide il passaggio del testimone col PC.
 set -e
-echo "== Copain: installo il cervello in linea =="
+echo "== Copain: preparo la mente sul cloud =="
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y -q
-apt-get install -y -q python3-numpy git nginx ufw curl unattended-upgrades
-# un po' di memoria di scorta, per sicurezza
-if [ ! -f /swapfile ]; then fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab; fi
+apt-get upgrade -y -q
+apt-get install -y -q python3 python3-numpy git nginx ufw curl unattended-upgrades fail2ban certbot python3-certbot-nginx
+dpkg-reconfigure -f noninteractive unattended-upgrades >/dev/null 2>&1 || true
+systemctl enable -q --now fail2ban
+# memoria di scorta
+if [ ! -f /swapfile ]; then fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab; fi
 id copain >/dev/null 2>&1 || useradd -m -s /bin/bash copain
 cd /home/copain
 if [ -d copain-maestro ]; then sudo -u copain git -C copain-maestro pull -q; else sudo -u copain git clone -q https://github.com/GiuliaCorsaro/copain-maestro; fi
-# frasi pubbliche per la grammatica (Universal Dependencies): servono solo per allenare, non si ripubblicano
-sudo -u copain mkdir -p ud cervello/pubblica
-for r in ISDT VIT ParTUT PoSTWITA; do f=$(echo $r | tr A-Z a-z); for s in train dev; do
-  [ -s ud/${r}_$s.conllu ] || sudo -u copain curl -fsSL -o ud/${r}_$s.conllu "https://raw.githubusercontent.com/UniversalDependencies/UD_Italian-$r/master/it_${f}-ud-$s.conllu" || true
-done; done
-chmod o+x /home/copain /home/copain/cervello; chmod -R o+rX /home/copain/cervello/pubblica
-cat > /etc/systemd/system/copain.service <<'U'
+sudo -u copain mkdir -p cervello/pubblica cervello/dal_pc
+chmod 700 /home/copain
+
+cat > /etc/systemd/system/copain-mente.service <<'U'
 [Unit]
-Description=Cervello in linea di Copain
+Description=La mente di Copain: risponde ai telefoni
 After=network-online.target
 Wants=network-online.target
+ConditionPathExists=/home/copain/cervello/pubblica/parla.q
 [Service]
 User=copain
 WorkingDirectory=/home/copain/copain-maestro/lingua
-Environment=UD=/home/copain/ud OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+Environment=OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+ExecStart=/usr/bin/python3 -u /home/copain/copain-maestro/lingua/mente.py /home/copain/cervello/pubblica 8765
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/copain/copain-maestro/lingua
+[Install]
+WantedBy=multi-user.target
+U
+
+# lo studio sul cloud: installato ma spento (vedi sopra)
+cat > /etc/systemd/system/copain.service <<'U'
+[Unit]
+Description=Studio di Copain sul cloud (a turno col PC)
+After=network-online.target
+ConditionPathExists=/home/copain/cervello/punto_gpu.npz
+[Service]
+User=copain
+WorkingDirectory=/home/copain/copain-maestro/lingua
+Environment=GPU=1 GPU_FORZA=1 LOTTO=24 TURNO=cloud OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 ExecStart=/usr/bin/python3 -u /home/copain/copain-maestro/lingua/in_linea.py /home/copain/cervello
 Restart=always
 RestartSec=30
@@ -35,24 +65,36 @@ Nice=10
 [Install]
 WantedBy=multi-user.target
 U
-# solo lettura, solo la cartella pubblica: pesi, pezzi e stato (niente di segreto)
-cat > /etc/nginx/sites-available/default <<'N'
+
+cat > /etc/nginx/conf.d/copain-limiti.conf <<'N'
+limit_req_zone $binary_remote_addr zone=copain:10m rate=20r/m;
+server_tokens off;
+N
+cat > /etc/nginx/sites-available/default <<N
 server {
   listen 80 default_server;
   listen [::]:80 default_server;
-  root /home/copain/cervello/pubblica;
-  autoindex off;
-  location / { limit_except GET HEAD { deny all; } add_header Access-Control-Allow-Origin *; add_header Cache-Control "no-cache"; try_files $uri =404; }
+  server_name ${DOMINIO:-_};
+  client_max_body_size 16k;
+  location = /parla { limit_except POST { deny all; } limit_req zone=copain burst=5 nodelay; proxy_pass http://127.0.0.1:8765; proxy_set_header X-Real-IP \$remote_addr; proxy_read_timeout 30s; }
+  location = /stato { limit_except GET HEAD { deny all; } limit_req zone=copain burst=5 nodelay; proxy_pass http://127.0.0.1:8765; }
+  location / { return 404; }
 }
 N
+nginx -t -q
 systemctl daemon-reload
-systemctl enable -q copain nginx
-systemctl restart copain nginx
-ufw allow OpenSSH >/dev/null; ufw allow 80/tcp >/dev/null; ufw --force enable >/dev/null
-sleep 5
+systemctl enable -q nginx copain-mente
+systemctl disable -q copain 2>/dev/null || true
+systemctl restart nginx
+[ -f /home/copain/cervello/pubblica/parla.q ] && systemctl restart copain-mente || true
+ufw allow OpenSSH >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ufw --force enable >/dev/null
+if [ -n "$DOMINIO" ]; then
+  certbot --nginx -d "$DOMINIO" --non-interactive --agree-tos --register-unsafely-without-email --redirect -q && echo "OK: HTTPS attivo su https://$DOMINIO" || echo "ATTENZIONE: HTTPS non riuscito. Il record A di $DOMINIO punta gia' a questo server?"
+fi
+sleep 3
 echo
-systemctl is-active --quiet copain && echo "OK: il cervello in linea sta girando." || { echo "ATTENZIONE: non e' partito. Ultime righe:"; journalctl -u copain -n 20 --no-pager; }
 IP=$(curl -fsS -4 https://api.ipify.org 2>/dev/null || hostname -I | cut -d' ' -f1)
 echo "Indirizzo del server: $IP"
-echo "Tra qualche minuto lo stato sara' qui: http://$IP/stato.json"
-echo "Per vedere cosa fa: journalctl -u copain -f"
+if systemctl is-active --quiet copain-mente; then echo "OK: la mente risponde. Prova: curl http://$IP/stato"
+elif [ -f /home/copain/cervello/pubblica/parla.q ]; then echo "ATTENZIONE: la mente non e' partita:"; journalctl -u copain-mente -n 20 --no-pager
+else echo "Manca ancora la mente: copiala dal PC con pc/trasloco.ps1, poi rilancia questo script."; fi
