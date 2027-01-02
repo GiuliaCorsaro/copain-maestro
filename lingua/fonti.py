@@ -132,7 +132,7 @@ def europarl(cartella):
 
 FONTI = {  # nome: (peso, fabbrica)
     'ud': (1, lambda c: ud(c)),
-    'tatoeba': (4, lambda c: tatoeba(c)),
+    'tatoeba': (2, lambda c: tatoeba(c)),  # meno di prima: parlava come il libro di frasi di Tatoeba (Tom e Mary)
     'wikiquote': (2, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikiquote.org'))),
     'wikisource': (1, lambda c: (t for _ in iter(int, 1) for t in wikisource())),
     'wikinews': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikinews.org'))),
