@@ -10,12 +10,12 @@ Uso: python3 in_linea.py CARTELLA_DI_LAVORO"""
 import os, sys, json, time, math, random, hashlib, threading, collections, subprocess, re, traceback
 import numpy as np
 QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
-import trasformatore as Tf, allena2 as A, fonti, studio, dialoghi as D
+import trasformatore as Tf, allena2 as A, fonti, studio, dialoghi as D, crescita
 from pezzi import Pezzi, parole
 from allena import frasi
 
 CASA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/cervello'); PUB = os.path.join(CASA, 'pubblica'); os.makedirs(PUB, exist_ok=True)
-LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); T = 192 if os.environ.get('GPU') else 64  # con la scheda grafica vede fino a 192 pezzi: piu' battute di conversazione
+LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); T = 512 if os.environ.get('GPU') else 64  # con la scheda grafica vede fino a 512 pezzi: conversazioni e brani interi
 ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi ti si ci ma come del della al alla nel sono ho ha'.split())
 BRUTTE = A.BRUTTE; ST = None; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'errori': {}, 'passi': 0}
 nuove = {k: collections.deque(maxlen=20000) for k in fonti.FONTI}; ripasso = []; visti = set(); serr = threading.Lock(); dall_insegnante = collections.deque(maxlen=200000)
@@ -121,16 +121,16 @@ def main():
     prove = [[Tf.riga(z, None, f, T) for f in P['voce']], [lettura(z, f, T) for f in P['pub']], [Tf.riga(z, mm, r, T) for mm, r in P['coppie']]]
     mia = [x for x in mia if (x[0] or x[1]) not in esame]
     for x in P['voce'] + P['pub'] + [r for _, r in P['coppie']]: visti.add(impronta(x))  # le frasi delle prove non si leggono mai
-    vuole_gpu = bool(os.environ.get('GPU')); c = dict(d=192, l=6, t=T, h=6) if vuole_gpu else dict(Tf.C)
+    vuole_gpu = bool(os.environ.get('GPU')); c = dict(d=384, l=12, t=T, h=12) if vuole_gpu else dict(Tf.C)
     def carica(c, punto):
         if not os.path.exists(punto + '.npz'): return None, 0
         q = np.load(punto + '.npz', allow_pickle=False); cq = json.loads(str(q['c'])) if 'c' in q.files else dict(Tf.C)
         p = {n[2:]: q[n] for n in q.files if n.startswith('p_')}
-        if {k: v for k, v in cq.items() if k != 't'} != {k: v for k, v in c.items() if k != 't'}: return None, 0
-        if cq['t'] < c['t']:  # memoria piu' lunga: tutto quello che ha imparato resta, si aggiungono solo i posti nuovi
-            nuovi = (np.random.default_rng(7).standard_normal((c['t'] - cq['t'], p['P'].shape[1])) * .02).astype(p['P'].dtype)
-            p['P'] = np.concatenate([p['P'], nuovi]); log('memoria allungata da', cq['t'], 'a', c['t'], 'pezzi: i pesi imparati restano')
-        elif cq['t'] > c['t']: p['P'] = p['P'][:c['t']]
+        if cq != c:
+            if not crescita.si_puo(cq, c): raise SystemExit(f'non so far crescere la rete da {cq} a {c}: mi fermo per non ripartire da zero')
+            import shutil; copia = punto + '_prima_di_crescere_' + time.strftime('%Y%m%d_%H%M') + '.npz'; shutil.copy(punto + '.npz', copia)
+            p, _ = crescita.cresci(p, cq, c)  # la rete cresce senza dimenticare: all'inizio risponde come prima (crescita.py)
+            log('rete cresciuta da', cq, 'a', c, f'({sum(a.size for a in p.values()) / 1e6:.1f} milioni di parametri); la rete di prima e\' in', copia)
         log('riprendo dal passo', int(q['t']), c); return p, int(q['t'])
     punto = os.path.join(CASA, 'punto_gpu' if vuole_gpu else 'punto'); p, t = carica(c, punto)
     if p is None: p = Tf.Rete(V, c, seme=int(time.time()) % 1000).p if vuole_gpu else Tf.apri(os.path.join(QUI, 'era5')).p
@@ -167,7 +167,7 @@ def main():
         if ni: es += [Tf.riga(z, a, b, T) for a, b in random.sample(list(dall_insegnante), ni)]
         if dstudio: es += [D.riga(z, x, T) for x in random.sample(dstudio, min(len(dstudio), max(1, B // 12)))]  # dialoghi interi: impara a tenere il filo
         if ripasso: es += [lettura(z, s, T) for s in random.sample(ripasso, min(len(ripasso), B // 6))]  # la lettura resta sotto la meta': il resto e' la sua voce
-        for X, Y, W in Tf.lotti(es, len(es)): M.passo(X, Y, W)
+        for X, Y, W in Tf.lotti(es, max(1, len(es) // 2)): M.passo(X, Y, W)  # due lotti per lunghezza: le righe lunghe non gonfiano tutte le altre
         t += 1; stato['passi'] = t
         if t % OGNI == 0:
             r = [M.valuta(pp) for pp in prove]; voto = math.log(r[0]) * .4 + math.log(r[2]) * .4 + math.log(r[1]) * .2
