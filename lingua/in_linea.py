@@ -119,6 +119,7 @@ def main():
     z = Pezzi(json.load(open(os.path.join(QUI, 'pezzi.json'), encoding='utf-8'))); V = len(z.pezzi)
     d, mia = voce(); ultimo_pull = time.time()
     fp = os.path.join(CASA, 'prove.json')  # le prove restano sempre le stesse, cosi' i voti si confrontano nel tempo
+    if os.environ.get('TURNO') == 'cloud' and os.path.exists(os.path.join(CASA, 'dal_pc', 'prove.json')): import shutil; shutil.copy(os.path.join(CASA, 'dal_pc', 'prove.json'), fp)  # sul cloud: le prove del PC
     if not os.path.exists(fp): json.dump({'voce': d['es_voce'], 'pub': d['es_pub'], 'coppie': d['es_coppie']}, open(fp, 'w', encoding='utf-8'), ensure_ascii=False)
     P = json.load(open(fp, encoding='utf-8'))
     if P.get('versione', 1) < 2:  # la prova d'italiano era presa per due terzi da ISDT (licenza non commerciale): ora e' PUD (CC BY-SA), mai letto

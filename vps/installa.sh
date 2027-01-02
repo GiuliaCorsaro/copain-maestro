@@ -9,13 +9,13 @@
 # Cosa fa: sistema aggiornato da solo, firewall (solo 22, 80, 443), blocco di chi sbaglia l'accesso (fail2ban),
 # un utente senza privilegi "copain", la mente che risponde SOLO in locale (127.0.0.1:8765) e nginx davanti,
 # con un limite di richieste per indirizzo e messaggi piccoli. Nessun messaggio viene salvato.
-# Lo studio sul cloud (copain.service) si installa ma resta spento: si accende quando si decide il passaggio del testimone col PC.
+# Lo studio sul cloud (copain.service) parte quando c'e' un punto di studio mandato dal PC, e si ferma da solo quando il PC studia.
 set -e
 echo "== Copain: preparo la mente sul cloud =="
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y -q
 apt-get upgrade -y -q
-apt-get install -y -q python3 python3-numpy git nginx ufw curl unattended-upgrades fail2ban certbot python3-certbot-nginx
+apt-get install -y -q python3 python3-numpy python3-pip git nginx ufw curl unattended-upgrades fail2ban certbot python3-certbot-nginx
 dpkg-reconfigure -f noninteractive unattended-upgrades >/dev/null 2>&1 || true
 systemctl enable -q --now fail2ban
 # memoria di scorta
@@ -24,6 +24,8 @@ id copain >/dev/null 2>&1 || useradd -m -s /bin/bash copain
 cd /home/copain
 if [ -d copain-maestro ]; then sudo -u copain git -C copain-maestro pull -q; else sudo -u copain git clone -q https://github.com/GiuliaCorsaro/copain-maestro; fi
 sudo -u copain mkdir -p cervello/pubblica cervello/dal_pc
+# PyTorch senza scheda grafica, per studiare sul cloud quando il PC e' spento
+python3 -c "import torch" 2>/dev/null || pip3 install -q --break-system-packages torch --index-url https://download.pytorch.org/whl/cpu || echo "ATTENZIONE: PyTorch non installato, lo studio sul cloud usera' numpy (piu' lento)" 
 chmod 700 /home/copain
 
 cat > /etc/systemd/system/copain-mente.service <<'U'
@@ -48,20 +50,23 @@ ReadWritePaths=/home/copain/copain-maestro/lingua
 WantedBy=multi-user.target
 U
 
-# lo studio sul cloud: installato ma spento (vedi sopra)
+# lo studio sul cloud: un processore solo e precedenza bassa, cosi' la mente risponde sempre prima; si ferma da solo quando studia il PC
 cat > /etc/systemd/system/copain.service <<'U'
 [Unit]
 Description=Studio di Copain sul cloud (a turno col PC)
 After=network-online.target
-ConditionPathExists=/home/copain/cervello/punto_gpu.npz
+ConditionPathExists=|/home/copain/cervello/punto_gpu.npz
+ConditionPathExists=|/home/copain/cervello/dal_pc/punto_gpu.npz
 [Service]
 User=copain
 WorkingDirectory=/home/copain/copain-maestro/lingua
-Environment=GPU=1 GPU_FORZA=1 LOTTO=24 TURNO=cloud OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+Environment=GPU=1 GPU_FORZA=1 LOTTO=24 TURNO=cloud OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 ExecStart=/usr/bin/python3 -u /home/copain/copain-maestro/lingua/in_linea.py /home/copain/cervello
 Restart=always
-RestartSec=30
-Nice=10
+RestartSec=60
+Nice=15
+CPUWeight=20
+MemoryMax=3G
 [Install]
 WantedBy=multi-user.target
 U
@@ -85,6 +90,17 @@ OnUnitActiveSec=5min
 WantedBy=timers.target
 U
 
+# quando arriva il primo punto di studio dal PC, lo studio sul cloud parte da solo
+cat > /etc/systemd/system/copain.path <<'U'
+[Unit]
+Description=Fa partire lo studio sul cloud quando c'e' un punto di studio
+[Path]
+PathExists=/home/copain/cervello/dal_pc/punto_gpu.npz
+Unit=copain.service
+[Install]
+WantedBy=multi-user.target
+U
+
 cat > /etc/nginx/conf.d/copain-limiti.conf <<'N'
 limit_req_zone $binary_remote_addr zone=copain:10m rate=20r/m;
 N
@@ -106,9 +122,11 @@ nginx -t -q
 systemctl daemon-reload
 systemctl enable -q nginx copain-mente
 systemctl enable -q --now copain-aggiorna.timer
-systemctl disable -q copain 2>/dev/null || true
+systemctl enable -q copain
+systemctl enable -q --now copain.path
 systemctl restart nginx
 [ -f /home/copain/cervello/pubblica/parla.q ] && systemctl restart copain-mente || true
+systemctl restart copain 2>/dev/null || true
 ufw allow OpenSSH >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ufw --force enable >/dev/null
 if [ -n "$DOMINIO" ]; then
   certbot --nginx -d "$DOMINIO" --non-interactive --agree-tos --register-unsafely-without-email --redirect -q && echo "OK: HTTPS attivo su https://$DOMINIO" || echo "ATTENZIONE: HTTPS non riuscito. Il record A di $DOMINIO punta gia' a questo server?"

@@ -103,7 +103,10 @@ def servi(mente, porta=8765):
             b = json.dumps(o, ensure_ascii=False).encode(); self.send_response(codice); self.send_header('Content-Type', 'application/json; charset=utf-8')
             self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
         def do_GET(self):
-            if self.path.startswith('/stato'): return self._json(200, {'era': mente.era, 'rete': mente.R.c, 'richieste': CONTI['ok'], 'secondi_medi': round(CONTI['t'] / max(1, CONTI['ok']), 2)})
+            if self.path.startswith('/stato'):
+                try: mente.ricarica()
+                except Exception: pass
+                return self._json(200, {'era': mente.era, 'rete': mente.R.c, 'richieste': CONTI['ok'], 'secondi_medi': round(CONTI['t'] / max(1, CONTI['ok']), 2)})
             self._json(404, {})
         def do_POST(self):
             if not self.path.startswith('/parla'): return self._json(404, {})

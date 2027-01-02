@@ -64,6 +64,8 @@ set OLLAMA_FILI=4
 rem il cloud: se c'e' remoto.txt (lo scrive chiave.ps1) il PC gli manda da solo la versione migliore
 if exist "%~dp0remoto.txt" set /p REMOTO=<"%~dp0remoto.txt"
 if exist "%~dp0chiave_cloud" set CHIAVE=%~dp0chiave_cloud
+rem studio a turno: il PC manda anche il suo punto di studio, cosi' quando e' spento il cloud continua da li'
+if exist "%~dp0remoto.txt" set MANDA_PUNTO=1
 netstat -ano | findstr /c:"127.0.0.1:11434" >nul || if not "%INSEGNANTE%"=="" start "" /b "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" serve
 cd /d "$dest\lingua"
 "$py" -u in_linea.py "$casa" >> "$casa\diario.txt" 2>&1

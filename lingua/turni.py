@@ -37,7 +37,10 @@ class PC:
         manda_punto = bool(os.environ.get('MANDA_PUNTO'))
         if m <= s.mandata and not manda_punto: return
         s.ultimo = time.time(); ok = True
-        if manda_punto: ok = _scp(punto + '.npz', f'{s.remoto}:cervello/dal_pc/punto_gpu.npz')
+        if manda_punto:
+            pr = os.path.join(s.casa, 'prove.json')  # le stesse prove del PC, cosi' i voti del cloud si confrontano con i suoi
+            ok = _scp(pr, f'{s.remoto}:cervello/dal_pc/prove.json') if os.path.exists(pr) else True
+            ok = ok and _scp(punto + '.npz', f'{s.remoto}:cervello/dal_pc/punto_gpu.npz')
         if m > s.mandata:
             for f in ('parla.q', 'pezzi.json', 'parla.json'):
                 if ok and os.path.exists(os.path.join(pub, f)): ok = _scp(os.path.join(pub, f), f'{s.remoto}:cervello/dal_pc/{f}')
