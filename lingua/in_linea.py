@@ -17,7 +17,10 @@ from allena import frasi
 CASA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/cervello'); PUB = os.path.join(CASA, 'pubblica'); os.makedirs(PUB, exist_ok=True)
 LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); T = 512 if os.environ.get('GPU') else 64  # con la scheda grafica vede fino a 512 pezzi: conversazioni e brani interi
 ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi ti si ci ma come del della al alla nel sono ho ha'.split())
-BRUTTE = A.BRUTTE; ST = None; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'errori': {}, 'passi': 0}
+BRUTTE = A.BRUTTE  # vale per la SUA voce (lezioni, insegnante): niente parolacce in bocca a lui
+# per la LETTURA quasi niente filtri, come ha chiesto Giulia: politica, cronaca, storia, religione, sesso come argomento restano.
+# Restano fuori solo gli insulti razzisti e omofobi, la pornografia e il suicidio (niente metodi in testa a un companion).
+LETTURA_VIA = re.compile(r"\b(negr[oaie]|froci\w*|porn\w*|suicid\w*)\b", re.I); ST = None; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'errori': {}, 'passi': 0}
 nuove = {k: collections.deque(maxlen=20000) for k in fonti.FONTI}; ripasso = []; visti = set(); serr = threading.Lock(); dall_insegnante = collections.deque(maxlen=200000)
 
 LETTO = 'testo letto'  # le frasi lette arrivano come risposta a questo segno: cosi' <s><sep> resta solo la voce di Copain
@@ -29,7 +32,7 @@ def impronta(s): return hashlib.blake2b(s.lower().encode(), digest_size=8).diges
 def pulisci(testo):
     for s in frasi(re.sub(r'\s+', ' ', testo)):
         w = parole(s); h = impronta(s)
-        if h in visti or BRUTTE.search(s) or len(w) > 30 or sum(x in ITALIANO for x in w) < max(1, len(w) // 8): continue
+        if h in visti or LETTURA_VIA.search(s) or len(w) > 30 or sum(x in ITALIANO for x in w) < max(1, len(w) // 8): continue
         visti.add(h); yield s
 
 def lettore(nome):
