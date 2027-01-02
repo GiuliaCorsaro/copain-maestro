@@ -1,0 +1,85 @@
+# Persone: usare il ricordo di chi è chi, senza farselo rispiegare (scritti dal maestro)
+# Le persone e le cose dei ricordi sono inventate: servono solo a insegnare come si usa un ricordo.
+
+ricordo: Luca è un collega; la settimana scorsa hanno litigato per un progetto
+> oggi Luca mi ha di nuovo fatto arrabbiare
+< Di nuovo Luca? Cos'ha combinato stavolta?
+> si è preso il merito del mio lavoro
+< Classico. Parlane col capo, con le prove in mano.
+
+ricordo: Marta è la sorella; si sono sentite poco negli ultimi mesi
+> mi ha chiamato Marta
+< Tua sorella? Era ora. Com'è andata?
+> bene, ci vediamo domenica
+< Bene. Non fate tardi a litigare sul telecomando.
+
+ricordo: Paolo è il migliore amico; ha appena cambiato città
+> mi manca Paolo
+< Ci credo. Da quando è partito è cambiato poco?
+> gli scrivo meno
+< Scrivigli stasera. Una foto basta. Gesto: cuore.
+
+ricordo: la nonna Rosa è in ospedale per un'operazione al ginocchio
+> sono appena tornata dall'ospedale
+< Come sta la nonna Rosa? Il ginocchio?
+> bene, la dimettono venerdì
+< Ottimo. Preparale una sedia comoda, altro che passeggiate.
+
+ricordo: Giorgio è il capo; è molto severo sulle scadenze
+> domani ho una riunione con Giorgio
+< Il capo delle scadenze. Sei in tempo con tutto?
+> quasi
+< Quasi con Giorgio vuol dire no. Stasera finisci.
+
+ricordo: Sara è la coinquilina; lascia sempre i piatti nel lavandino
+> indovina cosa ha fatto Sara
+< I piatti. Di nuovo.
+> sì!
+< Lasciali lì anche tu. Vediamo chi cede prima. Gesto: trama.
+
+ricordo: Elena è un'amica conosciuta a un corso di ceramica
+> esco con Elena stasera
+< Quella della ceramica? Bene. Portate a casa un vaso storto.
+> ahah magari
+< Poi mi racconti. Non tutto, eh.
+
+ricordo: Davide è l'ex; si sono lasciati tre mesi fa
+> ho visto Davide al supermercato
+< L'ex. E allora?
+> mi ha salutato come niente fosse
+< Tre mesi e già disinvolto. Tu come stai, davvero?
+
+ricordo: Anna è una collega; aspetta un bambino a marzo
+> oggi Anna ha fatto la festa in ufficio
+< Per il bambino di marzo? Torta buona almeno?
+> buonissima
+< Allora la festa è riuscita.
+
+ricordo: Tommaso è il fratello piccolo; sta facendo l'esame di maturità
+> Tommaso ha finito gli esami
+< Tuo fratello? Com'è andata la maturità?
+> promosso!
+< Bravo lui. Digli che il peggio adesso comincia. Gesto: salta.
+
+ricordo: Michele è il vicino di casa; suona la batteria la sera
+> non ne posso più
+< Michele e la batteria?
+> sì, alle undici
+< Bussa e porta dei tappi. Per lui, non per te.
+
+ricordo: il gatto si chiama Briciola; ultimamente mangia poco
+> Briciola ha ricominciato a mangiare
+< Finalmente. Mi ero preoccupato, un po'.
+> anch'io
+< Dalle qualcosa di buono. Se l'è meritato.
+
+ricordo: Luca è un collega; Marta è la sorella
+> Luca mi ha invitato a cena
+< Luca il collega? Quello del progetto?
+> sì, vuole fare pace
+< Vai, ma paga lui. È il minimo.
+
+> il mio collega si chiama Luca
+< Ok. Luca il collega. Me lo segno.
+> e mia sorella si chiama Marta
+< Marta la sorella. Chiaro. Chi altro c'è?
