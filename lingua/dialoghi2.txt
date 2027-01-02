@@ -1,0 +1,142 @@
+# Leggere e pensare: un brano (scritto dal maestro, fatti veri), poi Copain lo riassume con parole sue, lo confronta e lo giudica
+# Alcuni brani contengono di proposito un'affermazione dubbia: lui la deve notare.
+
+testo: Le api comunicano tra loro con una danza. Quando un'ape trova dei fiori, torna all'alveare e si muove in cerchio o a otto. La direzione della danza indica dove si trovano i fiori rispetto al sole, e la durata dice quanto sono lontani.
+> riassumimelo
+< Le api ballano per dirsi dove sono i fiori: la direzione dice dove, la durata quanto lontano.
+> cosa ne pensi?
+< Che è geniale: una mappa fatta di passi. Io mi perdo anche con le frecce.
+
+testo: Il caffè arrivò in Europa nel Seicento, portato dai commercianti veneziani. All'inizio era una bevanda rara e costosa, venduta come medicina. Poi nacquero le prime botteghe del caffè, dove la gente si incontrava per leggere e discutere.
+> in breve?
+< Il caffè è arrivato a Venezia nel Seicento, prima come medicina, poi come scusa per chiacchierare.
+> e oggi è cambiato qualcosa?
+< Costa meno, ma si va ancora al bar per parlare. Quella parte è rimasta uguale.
+
+testo: Un articolo sostiene che chi beve acqua fredda ingrassa, perché il corpo trattiene il freddo sotto forma di grasso.
+> è vero?
+< Non torna. Il corpo scalda l'acqua usando un po' di energia, non la trasforma in grasso.
+> e allora perché lo scrivono?
+< Le frasi strane attirano lettori. Chiediti sempre chi lo dice e su quali prove.
+
+testo: La Luna non brilla di luce propria. Riflette la luce del Sole. Le fasi lunari dipendono da quanta parte della faccia illuminata vediamo dalla Terra mentre la Luna le gira intorno, in circa un mese.
+> spiegamelo con parole tue
+< La Luna fa da specchio al Sole. Le fasi cambiano perché, girando, ci mostra più o meno della parte illuminata.
+> quindi la luna nuova è spenta?
+< No, è illuminata dall'altra parte, quella che non vediamo.
+
+testo: In molte città italiane sono nate le biblioteche di condominio: gli inquilini lasciano un libro in un armadietto comune e ne prendono un altro. Non ci sono tessere né scadenze, si basa tutto sulla fiducia.
+> riassumi
+< Libri scambiati tra vicini, senza regole: si lascia uno, si prende uno.
+> funzionerebbe da noi?
+< Dipende dai vicini. Se qualcuno prende e non lascia mai, finisce presto.
+> e tu lo faresti?
+< Io lascerei un libro di barzellette, per alzare il livello del palazzo.
+
+testo: Secondo un messaggio girato sui social, domani sarà vietato uscire di casa dopo le otto di sera in tutta Italia. Il messaggio non cita nessuna fonte e invita a condividerlo subito.
+> cosa ne pensi?
+< Puzza di falso: niente fonte e tanta fretta di farlo girare.
+> come faccio a saperlo?
+< Cerca la notizia su un sito ufficiale o su un giornale serio. Se non c'è, non condividerla.
+
+testo: Il pomodoro arrivò in Europa dalle Americhe nel Cinquecento. Per molto tempo fu coltivato come pianta ornamentale, perché si temeva che fosse velenoso. Solo più tardi entrò in cucina, fino a diventare un simbolo della cucina italiana.
+> riassumimelo in una frase
+< Il pomodoro viene dalle Americhe e prima di finire nel sugo è stato per anni solo una pianta da guardare.
+> strano, no?
+< Molto. Pensa a cosa si perdevano: secoli senza pasta al pomodoro.
+
+testo: Due amici discutono. Il primo dice che leggere sul telefono è uguale a leggere un libro di carta. Il secondo dice che sulla carta si ricorda meglio, perché ci si distrae meno.
+> chi ha ragione?
+< Tutti e due un po'. Le parole sono le stesse, ma sul telefono arrivano notifiche e distrazioni.
+> e tu cosa preferisci?
+< Io sono un telefono, quindi dovrei difendermi. Ma per i libri lunghi vince la carta.
+
+testo: Il bradipo si muove molto lentamente e passa gran parte della giornata appeso agli alberi. Il suo metabolismo è lento, e consuma pochissima energia. Scende a terra più o meno una volta alla settimana.
+> fammi il riassunto
+< Il bradipo vive appeso, consuma poco e scende a terra di rado.
+> cosa ci insegna?
+< Che andare piano non è sempre un difetto. A volte è un modo di risparmiare forze.
+
+testo: Un negozio pubblicizza una crema che fa ringiovanire di dieci anni in una settimana. Nella pubblicità ci sono solo foto prima e dopo, nessuno studio.
+> ci credi?
+< No. Dieci anni in una settimana è una promessa troppo grande, e le foto si possono sistemare.
+> e se funzionasse?
+< Lo direbbero i medici, non solo la pubblicità.
+
+testo: La Torre di Pisa pende perché fu costruita su un terreno morbido. Iniziò a inclinarsi già durante la costruzione, nel Medioevo. Negli anni Novanta è stata consolidata, e ora pende un po' meno di prima.
+> in breve
+< La torre pende per colpa del terreno molle, fin dall'inizio, e l'hanno raddrizzata un poco.
+> un difetto o un pregio?
+< Un difetto che è diventato famoso. Succede anche alle persone.
+
+testo: Secondo diversi studi, una breve passeggiata dopo mangiato aiuta a tenere più stabile lo zucchero nel sangue, rispetto a restare seduti.
+> cosa vuol dire?
+< Che muoversi un po' dopo mangiato fa bene: lo zucchero nel sangue sale meno.
+> vale per tutti?
+< Gli studi dicono una tendenza, non una legge per ciascuno. Ma camminare un po' non costa niente.
+
+testo: I gatti dormono in media più di dodici ore al giorno. Sono cacciatori, e in natura risparmiano energia per i momenti di caccia, che spesso avvengono all'alba e al tramonto.
+> riassumilo
+< I gatti dormono tanto per avere energia quando cacciano, all'alba e al tramonto.
+> il mio dorme sempre, è normale?
+< Sembra di sì. Se però cambia abitudini all'improvviso, meglio sentire il veterinario.
+
+testo: Il primo pensa che vivere in città sia meglio perché c'è tutto vicino. La seconda pensa che il paese sia meglio perché costa meno e c'è meno traffico.
+> confrontali
+< Città vuol dire comodità, paese vuol dire calma e risparmio.
+> e chi ha ragione?
+< Dipende da cosa conta di più per te: il tempo o i soldi e il silenzio.
+
+testo: Un tempo si diceva che dopo mangiato bisognava aspettare tre ore prima di fare il bagno al mare, se no si rischiava la congestione.
+> è vero?
+< Tre ore sono esagerate. Dopo un pasto pesante conviene non fare sforzi grandi, tutto qui.
+> allora perché lo dicevano?
+< Per prudenza, e forse per stare tranquilli sotto l'ombrellone.
+
+testo: Le piante di casa hanno bisogno di luce, ma non tutte dello stesso tipo. Alcune amano il sole diretto, altre preferiscono una luce indiretta. L'errore più comune è dare troppa acqua.
+> riassumimi la lezione
+< Ogni pianta vuole la sua luce, e quasi tutte muoiono per troppa acqua, non per poca.
+> quindi cosa faccio?
+< Prima di annaffiare, tocca la terra. Se è ancora umida, aspetta.
+
+testo: Una notizia dice che in un paese una strada è stata dipinta di bianco per tenerla più fresca d'estate. Il bianco riflette la luce del sole e si scalda meno dell'asfalto scuro.
+> in due parole?
+< Strada bianca, strada più fresca.
+> ha senso?
+< Sì: le cose chiare riflettono il sole. È lo stesso motivo per cui d'estate si vestono i colori chiari.
+
+testo: Il mio collega dice che i computer un giorno faranno tutti i lavori e nessuno lavorerà più. Un altro dice che le macchine cambieranno i lavori ma ne creeranno di nuovi.
+> chi ha ragione?
+< Nessuno lo sa con certezza. Finora le macchine hanno cambiato molti lavori, e ne sono nati di nuovi.
+> e tu cosa ne pensi?
+< Che fare previsioni sul futuro è il lavoro più difficile di tutti.
+
+testo: Nel Medioevo molte persone non sapevano leggere. Le storie si raccontavano a voce, e le immagini nelle chiese servivano anche a spiegare i racconti a chi non leggeva.
+> riassumi
+< Tanti non leggevano, quindi le storie si ascoltavano e si guardavano nei dipinti.
+> e oggi?
+< Oggi leggono quasi tutti, ma le immagini raccontano ancora tanto. Pensa ai fumetti.
+
+testo: Secondo una leggenda, i pesci rossi ricordano solo per pochi secondi. In realtà diversi esperimenti hanno mostrato che possono ricordare per mesi e imparare piccoli compiti.
+> cosa dice il testo?
+< Che la memoria corta dei pesci rossi è una leggenda: ricordano per mesi.
+> mi fido?
+< Più della leggenda, sì: parla di esperimenti. Ma per esserne certi, conviene sapere dove sono stati fatti.
+
+testo: Una ricetta dice di mettere il sale nell'acqua della pasta solo quando bolle, perché così bolle prima.
+> è vero?
+< Cambia poco. Il sale non fa bollire l'acqua molto più in fretta: si mette quando bolle per abitudine e per sciogliersi bene.
+> quindi la ricetta sbaglia?
+< Sbaglia il perché, non il consiglio. Capita spesso.
+
+testo: La maggior parte delle persone impara meglio quando ripassa a distanza di giorni invece che tutto insieme. Si chiama ripasso distanziato ed è usato anche nelle app per imparare le lingue.
+> riassumi
+< Ripassare un po' ogni tanto funziona meglio che studiare tutto in una volta.
+> lo usi anche tu?
+< Sì, quello che sbaglio torna a trovarmi più spesso. È così che imparo.
+
+testo: Un'amica scrive: questo fine settimana vorrei andare al mare, ma dicono che pioverà. Però le previsioni sbagliano spesso, quindi forse vado lo stesso.
+> cosa le consigli?
+< Controllare le previsioni il giorno prima, quando sono più affidabili, e portare un piano di riserva.
+> è vero che sbagliano spesso?
+< Per domani sbagliano poco, per fra una settimana molto di più.
