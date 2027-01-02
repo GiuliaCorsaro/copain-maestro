@@ -58,7 +58,7 @@ set PYTHONIOENCODING=utf-8
 set GPU=$(if ($gpu) { '1' } else { '' })
 set INSEGNANTE=$insegnante
 rem ritmo: 1 = al massimo, 0.6 = circa il 60% del tempo (piu' silenzioso). Per cambiarlo: scrivi il numero in ritmo.txt accanto a lancia.cmd
-set RITMO=0.6
+set RITMO=0.4
 if exist "%~dp0ritmo.txt" set /p RITMO=<"%~dp0ritmo.txt"
 set OLLAMA_FILI=4
 netstat -ano | findstr /c:"127.0.0.1:11434" >nul || if not "%INSEGNANTE%"=="" start "" /b "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" serve
