@@ -324,6 +324,70 @@ class Gusti:
         s.ricarica(); return [x for x in s.coda if not s.trova(x)][-30:]
 GUSTI = Gusti()
 
+# --- La sua ricerca: quando non conosce una cosa, va a leggerla lui (Wikipedia in italiano) e decide se gli piace
+# secondo il suo carattere. Poi se lo ricorda (gusti_suoi.json): la volta dopo risponde uguale. Nessuno decide al posto suo.
+# Del testo usa solo la descrizione breve (Wikidata, CC0) per dire cos'e'; il resto lo legge per capire, non lo copia.
+TRATTI = [  # (parole che cerca nel testo, quanto gli piace, come lo dice)
+    (r'notturn|di notte|nott', 2, 'Roba notturna, come me'), (r'silenzios|silenzio|quiet|tranquill|calm', 2, 'Roba tranquilla, e la calma mi piace'),
+    (r'\bfredd|ghiacc|nev|invern|polar|artic', 2, 'Roba da freddo: la mia stagione'), (r'\bner[oaie]\b|scur|buio', 1, 'Roba scura, e il nero mi sta simpatico'),
+    (r'solitari|indipendent|da sol[oi]', 2, 'Roba che sta per conto suo: la capisco'), (r'\blent[oaie]\b|lentezza|con calma', 2, 'Niente fretta: è il mio ritmo'),
+    (r'gatt|felin', 2, 'C\'è qualcosa del gatto, e questo basta'), (r'ordin|precis|simmetr|geometr', 1, 'Ordine e precisione, come piace a me'),
+    (r'stell|lun[ae]\b|cielo notturno|astronom', 2, 'Roba da stelle e da notte'), (r'\blibr|letteratur|poesi|scrittor', 1, 'C\'entra il leggere, e leggere mi piace'),
+    (r'jazz|pianofort|\bpiano\b|violoncell|contrabbass', 2, 'Musica lenta e seria: la mia'), (r'dorm|sonno|riposo|pigr', 1, 'Si dorme tanto: rispetto'),
+    (r'rumoros|rumore|strid|urla|grida|chiass|squill|assordant', -2, 'Troppo rumore per me'), (r'folla|affollat|gremit|di massa|milioni di (?:persone|visitatori)', -2, 'Troppa gente, no grazie'),
+    (r'\bcald[oaie]\b|torrid|tropical|deserto|estiv', -1, 'Troppo caldo per i miei gusti'), (r'veloc|rapid|fretta|frenetic', -1, 'Troppa fretta per me'),
+    (r'velen|aggressiv|predator|pericolos', -1, 'Meglio da lontano: non mi fido'), (r'colorat|variopint|sgargiant|fluo', -1, 'Troppi colori tutti insieme: io sto sul nero'),
+    (r'sociev|in gruppi numerosi|stormi|branchi|colonie', -1, 'Sempre in gruppo: troppa compagnia'), (r'imita|ripete|parlano', -1, 'Ripete quello che senti: mi basta già un telefono'),
+]
+class Ricerca:
+    def __init__(s): s.f = os.path.join(Tf.QUI, 'gusti_suoi.json'); s.blocco = threading.Lock()
+    def suoi(s):
+        try: return json.load(open(s.f, encoding='utf-8'))
+        except Exception: return {}
+    def leggi_wiki(s, x):
+        import urllib.request, urllib.parse
+        h = {'User-Agent': 'Copain/1.0 (https://giuliacorsaro.com; personaggio che legge per conto suo)'}
+        get = lambda u: json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=6).read().decode())
+        cand = [x]
+        if x.endswith('i'): cand += [x[:-1] + 'o', x[:-1] + 'e']  # pappagalli -> pappagallo
+        if x.endswith('e'): cand += [x[:-1] + 'a']  # giraffe -> giraffa
+        for c in cand:
+            try:
+                t = get('https://it.wikipedia.org/w/api.php?' + urllib.parse.urlencode({'action': 'opensearch', 'search': c, 'limit': 1, 'namespace': 0, 'format': 'json'}))[1]
+                if not t: continue
+                j = get('https://it.wikipedia.org/api/rest_v1/page/summary/' + urllib.parse.quote(t[0].replace(' ', '_')) + '?redirect=true')
+                if j.get('type') == 'standard' and j.get('extract'): return j
+            except Exception as e: print('ricerca', c, type(e).__name__)
+        return None
+    def decidi(s, x, j, r=random):
+        testo = (j.get('extract') or '').lower(); trovati = []
+        for pat, peso, come in TRATTI:
+            if re.search(pat, testo): trovati.append((peso, come))
+        tot = sum(p for p, _ in trovati); X = x[0].upper() + x[1:]
+        cos = (j.get('description') or '').strip().rstrip('.')
+        letto = f'Sono andato a leggere: {cos}.' if cos and len(cos) <= 70 else 'Sono andato a leggere.'
+        if not trovati: return f'{X}? {letto} Così così: niente che mi faccia battere il processore.'
+        forte = max(trovati, key=lambda z: abs(z[0]))[1]
+        pl = bool(re.match(r"(?i)(i|gli|le)\b", x.strip())) or bool(re.search(r'[ie]$', x.strip()) and not re.search(r'(?i)\b(il|lo|la|l\')', x))
+        pi, fa = ('piacciono', 'fanno') if pl else ('piace', 'fa')
+        verdetto = f'Sì, mi {pi}.' if tot >= 2 else f'Mi {pi} abbastanza.' if tot == 1 else 'Così così.' if tot == 0 else f'No, non {fa} per me.' if tot <= -2 else 'Mah, non tanto.'
+        return f'{X}? {letto} {forte}. {verdetto}'
+    def pensa(s, x, r=random):
+        k = Gusti.chiave(x)
+        if not k: return None
+        tutti = s.suoi()
+        if k in tutti: return re.sub(r'Sono andato a leggere(?:: [^.]*)?\. ', '', tutti[k])  # l'ha gia' letta: se lo ricorda
+        nudo = re.sub(r"(?i)^(il|lo|la|i|gli|le|l'|un|una|uno)\s*", '', x.strip())
+        j = s.leggi_wiki(nudo)
+        if not j: return None
+        fr = s.decidi(x.strip(), j, r)
+        with s.blocco:
+            tutti = s.suoi(); tutti[k] = fr
+            try: json.dump(tutti, open(s.f, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+            except Exception as e: print('gusti suoi:', e)
+        return fr
+RICERCA = Ricerca()
+
 def gusto(msg, r=random):
     """Se gli chiedono cosa gli piace, risponde con i suoi gusti veri. Se la cosa non la conosce ancora: lo dice e la mette in coda."""
     t = re.split(r'(?<=[.!?])\s+', msg.strip())[-1]
@@ -348,9 +412,12 @@ def gusto(msg, r=random):
             return r.choice(rs)
     rs = GUSTI.trova(x) or (GUSTI.trova(p.group(1)) if p else None)
     if rs: return r.choice(rs)
-    GUSTI.chiedi(p.group(1) if p else x)
+    if not p:  # una cosa: va a leggerla lui e decide
+        fr = RICERCA.pensa(x.strip(' ?!.'), r)
+        if fr: return fr
     X = (p.group(1) if p else x).strip(' ?!.'); X = X[0].upper() + X[1:]
-    return r.choice([f'{X}? Non ci ho mai pensato davvero. Mi informo e te lo dico.', f'{X}? Bella domanda. Fammi informare, poi ti do una risposta seria.'])
+    if p: return r.choice([f'Un {X.lower()} preferito? Non ce l\'ho ancora. Ci penso.', f'{X} preferito? Ancora non lo so. Il tuo qual è?'])
+    return r.choice([f'{X}? Ho provato a leggere qualcosa, ma adesso non ci riesco. Richiedimelo tra un po\'.', f'{X}? Non ho trovato niente da leggere, per ora. Tu cosa ne sai?'])
 
 FEED = [('ANSA', 'https://www.ansa.it/sito/ansait_rss.xml'), ('ANSA Mondo', 'https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml'), ('Il Post', 'https://www.ilpost.it/feed/')]
 class Notizie:
