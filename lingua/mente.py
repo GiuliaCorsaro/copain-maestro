@@ -348,15 +348,17 @@ class Ricerca:
         import urllib.request, urllib.parse
         h = {'User-Agent': 'Copain/1.0 (https://giuliacorsaro.com; personaggio che legge per conto suo)'}
         get = lambda u: json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=6).read().decode())
-        cand = [x]
-        if x.endswith('i'): cand += [x[:-1] + 'o', x[:-1] + 'e']  # pappagalli -> pappagallo
+        cand = []
+        if x.endswith('i'): cand += [x[:-1] + 'o', x[:-1] + 'e']  # pappagalli -> pappagallo (prima il singolare: e' la voce giusta)
         if x.endswith('e'): cand += [x[:-1] + 'a']  # giraffe -> giraffa
+        cand += [x]
+        ALTRO = re.compile(r'(?i)\b(pratica|film|album|singolo|brano|canzone|romanzo|serie|comune|frazione|squadra|cognome|nome proprio|personaggio|videogioco|fumetto|rivista|azienda|gruppo musicale|episodio|pagina di disambiguazione)\b')
         for c in cand:
             try:
                 t = get('https://it.wikipedia.org/w/api.php?' + urllib.parse.urlencode({'action': 'opensearch', 'search': c, 'limit': 1, 'namespace': 0, 'format': 'json'}))[1]
                 if not t: continue
                 j = get('https://it.wikipedia.org/api/rest_v1/page/summary/' + urllib.parse.quote(t[0].replace(' ', '_')) + '?redirect=true')
-                if j.get('type') == 'standard' and j.get('extract'): return j
+                if j.get('type') == 'standard' and j.get('extract') and not ALTRO.search(j.get('description') or ''): return j  # "gufi" non e' la caccia col gufo
             except Exception as e: print('ricerca', c, type(e).__name__)
         return None
     def decidi(s, x, j, r=random):
@@ -373,8 +375,8 @@ class Ricerca:
         verdetto = f'Sì, mi {pi}.' if tot >= 2 else f'Mi {pi} abbastanza.' if tot == 1 else 'Così così.' if tot == 0 else f'No, non {fa} per me.' if tot <= -2 else 'Mah, non tanto.'
         return f'{X}? {letto} {forte}. {verdetto}'
     def pensa(s, x, r=random):
-        k = Gusti.chiave(x)
-        if not k: return None
+        k = 'v2 ' + Gusti.chiave(x)  # v2: le letture fatte prima della correzione dei significati si rifanno
+        if k == 'v2 ': return None
         tutti = s.suoi()
         if k in tutti: return re.sub(r'Sono andato a leggere(?:: [^.]*)?\. ', '', tutti[k])  # l'ha gia' letta: se lo ricorda
         nudo = re.sub(r"(?i)^(il|lo|la|i|gli|le|l'|un|una|uno)\s*", '', x.strip())
