@@ -94,8 +94,8 @@ class Motore:
             a -= lr * (s.m[n] / (1 - .9 ** s.t)) / (np.sqrt(s.v[n] / (1 - .99 ** s.t)) + 1e-8)
     def valuta(s, righe): return s.al.valuta(list(Tf.lotti(righe, 64))) if s.gpu else Tf.valuta(s.R, righe)
     def pesi(s): return s.al.R.numpy() if s.gpu else s.R.p
-    def rete(s):
-        R = Tf.Rete(len(s.pesi()['E']), s.c); R.p = {n: a.copy() for n, a in s.pesi().items()}; return R
+    def rete(s):  # quella che si pubblica: con la scheda grafica e' la media dei pesi, la stessa che si e' misurata
+        p = s.al.numpy_media() if s.gpu else s.pesi(); R = Tf.Rete(len(p['E']), s.c); R.p = {n: a.copy() for n, a in p.items()}; return R
 
 def prova_gpu(p, c, es):
     """La rete PyTorch deve dare la stessa perdita di trasformatore.py sugli stessi pesi, senza dropout."""

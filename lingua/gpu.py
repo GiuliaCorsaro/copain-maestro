@@ -33,13 +33,28 @@ class Allenatore:
         s.dev = 'cuda' if torch.cuda.is_available() else 'cpu'; s.R = Rete(p, c, drop).to(s.dev); s.lr = lr
         mat = [v for n, v in s.R.p.items() if v.dim() == 2]; vec = [v for n, v in s.R.p.items() if v.dim() != 2]
         s.opt = torch.optim.AdamW([{'params': mat, 'weight_decay': .1}, {'params': vec, 'weight_decay': 0.}], lr=lr, betas=(.9, .99), eps=1e-8); s.t = 0
+        # la media dei pesi (EMA): si misura e si pubblica questa, che non oscilla a ogni passo; si studia con quelli veri
+        s.media = {n: v.detach().clone() for n, v in s.R.p.items()}
     def passo(s, X, Y, W):
         s.R.train(); s.t += 1
         for g in s.opt.param_groups: g['lr'] = s.lr * min(1, s.t / 200)
         X, Y, W = (torch.as_tensor(a).to(s.dev) for a in (X.astype(np.int64), Y.astype(np.int64), W))
-        l = perdita(s.R, X, Y, W); s.opt.zero_grad(set_to_none=True); l.backward(); torch.nn.utils.clip_grad_norm_(s.R.parameters(), 1.); s.opt.step(); return float(l)
+        l = perdita(s.R, X, Y, W); s.opt.zero_grad(set_to_none=True); l.backward(); torch.nn.utils.clip_grad_norm_(s.R.parameters(), 1.); s.opt.step()
+        with torch.no_grad():
+            d = min(.999, (1 + s.t) / (10 + s.t))
+            for n, v in s.R.p.items(): s.media[n].mul_(d).add_(v.detach(), alpha=1 - d)
+        return float(l)
+    @torch.no_grad()
+    def scambia(s):  # mette la media al posto dei pesi veri, o li rimette: due chiamate di fila tornano come prima
+        for n, v in s.R.p.items(): tmp = v.detach().clone(); v.copy_(s.media[n]); s.media[n].copy_(tmp)
+    def numpy_media(s): return {n: s.media[n].float().cpu().numpy() for n in s.R.nomi}
     @torch.no_grad()
     def valuta(s, lotti):
+        s.scambia()
+        try: return s._valuta(lotti)
+        finally: s.scambia()
+    @torch.no_grad()
+    def _valuta(s, lotti):
         s.R.eval(); t = k = 0.
         for X, Y, W in lotti:
             X, Y, Wt = (torch.as_tensor(a).to(s.dev) for a in (X.astype(np.int64), Y.astype(np.int64), W)); n = float(W.sum())
