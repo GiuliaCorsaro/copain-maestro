@@ -19,8 +19,12 @@ GESTO = re.compile(r'\s*gesto:\s*(\w+)\.?\s*$', re.I)
 def separa(f):
     """'Lo sapevo. Gesto: salta.' -> ('Lo sapevo.', 'Happy_jump_f'). Un gesto sconosciuto si scarta, la frase resta."""
     m = GESTO.search(f)
-    if not m: return f, None
-    return f[:m.start()].strip(), GESTI.get(m.group(1).lower())
+    if not m: return emoji(f), None
+    return emoji(f[:m.start()].strip()), GESTI.get(m.group(1).lower())
+
+def emoji(f):
+    """I pezzi di parola non hanno emoji: la rete impara 'Pollice su.' e qui diventa il pollice."""
+    return '\U0001F44D' if f.strip().lower().rstrip('.!') == 'pollice su' else f
 
 class Mente:
     def __init__(s, cartella):
