@@ -6,7 +6,7 @@ import json, time, gzip, bz2, io, re, os, random, tarfile, urllib.request, urlli
 AGENTE = 'CopainLettore/1.0 (https://giuliacorsaro.com; companion che impara l\'italiano; una richiesta al secondo)'
 PAUSA = float(os.environ.get('PAUSA', 1.0))
 
-import threading, ssl
+import threading, ssl, html
 WIKI = threading.Lock(); _ultima = [0.]
 try:
     import certifi; CTX = ssl.create_default_context(cafile=certifi.where())
@@ -63,6 +63,49 @@ def gutenberg(cartella):
         for p in range(0, len(t), 20000): yield t[p:p + 20000]
         time.sleep(5)  # gentile con gutenberg.org: un libro ogni qualche secondo
 
+def hf_righe(nome, cartella, prendi_testi, passo=100):
+    """Una raccolta di Hugging Face letta una volta sola, cento righe alla volta (solo JSON, niente librerie in piu'). Riparte da dove era arrivata."""
+    fatto = os.path.join(cartella, nome.replace('/', '_') + '_fino.txt'); da = int(open(fatto).read() or 0) if os.path.exists(fatto) else 0
+    while True:
+        j = json.loads(prendi(f'https://datasets-server.huggingface.co/rows?dataset={urllib.parse.quote(nome)}&config=default&split=train&offset={da}&length={passo}', 60))
+        righe = j.get('rows') or []
+        if not righe: return
+        for r in righe:
+            t = prendi_testi(r.get('row') or {})
+            if t: yield t
+        da += len(righe); open(fatto, 'w').write(str(da)); time.sleep(1)
+
+def capybara(cartella):
+    """Dialoghi ragionati in italiano (efederici/capybara-claude-15k-ita, licenza MIT): si leggono come testo, senza codice ne' tabelle."""
+    def testi(r):
+        t = '\n'.join(m.get('content', '') for m in r.get('conversations') or [] if isinstance(m, dict))
+        t = re.sub(r'```.*?```', ' ', t, flags=re.S); t = re.sub(r'^\s*([|#>*-]|\d+\.).*$', ' ', t, flags=re.M)
+        return re.sub(r'[*_`#]+', '', t)
+    return hf_righe('efederici/capybara-claude-15k-ita', cartella, testi)
+
+PARLATO = re.compile(r'«([^«»]{3,300})»|^\s*[—–-]\s*([^\n]{3,300})$|^\s*[A-ZÀÈÌÒÙ][A-ZÀÈÌÒÙ \']{2,30}[.:]\s+([^\n]{3,300})$', re.M)
+
+def wikisource(n=10):
+    """Pagine a caso di Wikisource. Qui il riassunto in testo (extracts) non esiste, quindi si prende la pagina vera e si tolgono i tag."""
+    q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'list': 'random', 'rnnamespace': 0, 'rnlimit': n})
+    for p in json.loads(prendi(f'https://it.wikisource.org/w/api.php?{q}')).get('query', {}).get('random', []):
+        q = urllib.parse.urlencode({'action': 'parse', 'format': 'json', 'formatversion': 2, 'prop': 'text', 'page': p['title']})
+        h = (json.loads(prendi(f'https://it.wikisource.org/w/api.php?{q}')).get('parse') or {}).get('text') or ''
+        h = re.sub(r'(?s)<(style|script|table|sup|div class="(?:ws-noexport|noprint)[^"]*")[^>]*>.*?</\1?[a-z]*>', ' ', h)
+        h = re.sub(r'<br\s*/?>|</p>|</div>|</dd>|</li>', '\n', h); h = re.sub(r'<[^>]+>', '', h)
+        t = html.unescape(h)
+        if len(t) > 200: yield t
+
+def dialoghi_libri():
+    """Le battute dei personaggi nei libri e nelle commedie di pubblico dominio su Wikisource: tra «», dopo il trattino,
+    o dopo il NOME del personaggio. Solo le battute, una dopo l'altra: sono lettura, non la voce di Copain."""
+    while True:
+        for t in wikisource():
+            b = [next(x for x in m.groups() if x).strip() for m in PARLATO.finditer(t)]
+            b = [x for x in b if len(x.split()) >= 2]
+            b = [x.rstrip(',;: —–-') for x in b]
+            if len(b) >= 6: yield '\n'.join(x if x[-1:] in '.?!' else x + '.' for x in b if x)
+
 def alveare():
     """Le frasi vere che i telefoni non hanno capito (anonime, con consenso): poche, ma sono la lingua di chi gli parla."""
     j = json.loads(prendi('https://giuliacorsaro.com/compagni/api.php?a=frasi_vere'))
@@ -91,7 +134,7 @@ FONTI = {  # nome: (peso, fabbrica)
     'ud': (1, lambda c: ud(c)),
     'tatoeba': (4, lambda c: tatoeba(c)),
     'wikiquote': (2, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikiquote.org'))),
-    'wikisource': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikisource.org'))),
+    'wikisource': (1, lambda c: (t for _ in iter(int, 1) for t in wikisource())),
     'wikinews': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikinews.org'))),
     'wikibooks': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikibooks.org'))),
     'wikivoyage': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikivoyage.org'))),
@@ -99,4 +142,6 @@ FONTI = {  # nome: (peso, fabbrica)
     'gutenberg': (2, lambda c: gutenberg(c)),
     'alveare': (1, lambda c: (t for _ in iter(int, 1) for t in alveare() for _ in [time.sleep(3600)])),
     'wikipedia': (1, lambda c: (t for _ in iter(int, 1) for t in wiki('it.wikipedia.org'))),
+    'capybara': (1, lambda c: capybara(c)),
+    'dialoghi_libri': (1, lambda c: dialoghi_libri()),
 }
