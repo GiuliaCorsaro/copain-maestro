@@ -65,7 +65,7 @@ class Mente:
             lg = s.passo(np.array([w]), cache)
         else: return None
         f = s.z.scrivi(out).strip()
-        if len(f.split()) < 2 or f[-1:] not in '.?!' or A.BRUTTE.search(f): return None
+        if len(f.split()) < 2 or f[-1:] not in '.?!' or A.VOCE_VIA.search(f): return None
         return f, lp / (len(out) + 1)
     def rispondi(s, msg, storia=(), ricordo=None, testo=None, prove=4, r=random):
         s.ricarica(); q = s.inizio(msg, storia, ricordo, testo)

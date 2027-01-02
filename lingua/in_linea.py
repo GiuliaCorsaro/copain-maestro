@@ -17,7 +17,7 @@ from allena import frasi
 CASA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/cervello'); PUB = os.path.join(CASA, 'pubblica'); os.makedirs(PUB, exist_ok=True)
 LR = float(os.environ.get('LR', 3e-4 if os.environ.get('GPU') else 5e-4)); OGNI = int(os.environ.get('OGNI', 400)); EPOCHE = float(os.environ.get('EPOCHE') or 4); RITMO = min(1., max(.1, float(os.environ.get('RITMO') or 1))); T = 512 if os.environ.get('GPU') else 64  # con la scheda grafica vede fino a 512 pezzi: conversazioni e brani interi
 ITALIANO = set('il lo la i gli le un una di a da in con su per e che non è mi ti si ci ma come del della al alla nel sono ho ha'.split())
-BRUTTE = A.BRUTTE  # vale per la SUA voce (lezioni, insegnante): niente parolacce in bocca a lui
+BRUTTE = A.VOCE_VIA  # vale per la SUA voce: qualche parolaccia ammessa (Giulia), niente insulti razzisti, porno, suicidio, violenza, politici
 # per la LETTURA quasi niente filtri, come ha chiesto Giulia: politica, cronaca, storia, religione, sesso come argomento restano.
 # Restano fuori solo gli insulti razzisti e omofobi, la pornografia e il suicidio (niente metodi in testa a un companion).
 LETTURA_VIA = re.compile(r"\b(negr[oaie]|froci\w*|porn\w*|suicid\w*)\b", re.I); ST = None; stato = {'avvio': time.time(), 'letto': collections.Counter(), 'errori': {}, 'passi': 0}

@@ -14,6 +14,9 @@ V = int(os.environ.get('V', 9000)); D = int(os.environ.get('D', 64)); H = int(os
 EP = int(os.environ.get('EP', 10)); LR = float(os.environ.get('LR', 2e-3)); B = 48; DROP = float(os.environ.get('DROP', .2))
 OUT = os.environ.get('OUT', QUI); UD = os.environ.get('UD', '/home/claude/ud')
 BRUTTE = re.compile(r"\b(cazz\w*|stronz\w*|puttan\w*|troi[ae]|merd\w*|coglion\w*|negr[oaie]|froci\w*|suicid\w*|stupr\w*|uccid\w*|uccis\w*|omicid\w*|strage|nazis\w*|terroris\w*|sess\w*|porn\w*|droga|fascis\w*|renzi|salvini|berlusconi|grillo|governo|partito|elezioni|politic\w*)\b", re.I)
+# per la SUA voce (lezioni, insegnante, risposte della mente): qualche parolaccia puo' scappargli, come ha deciso Giulia;
+# restano fuori solo gli insulti razzisti e omofobi, la pornografia, il suicidio, la violenza vera e i nomi dei politici (niente tifo politico in bocca a lui)
+VOCE_VIA = re.compile(r"\b(negr[oaie]|froci\w*|porn\w*|suicid\w*|stupr\w*|uccid\w*|uccis\w*|omicid\w*|strage|nazis\w*|terroris\w*|renzi|salvini|berlusconi|grillo|meloni|schlein|conte)\b", re.I)
 
 def pubbliche():
     o = []
