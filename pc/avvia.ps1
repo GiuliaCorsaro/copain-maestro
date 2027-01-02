@@ -57,7 +57,7 @@ set OPENBLAS_NUM_THREADS=$fili
 set PYTHONIOENCODING=utf-8
 set GPU=$(if ($gpu) { '1' } else { '' })
 set INSEGNANTE=$insegnante
-if not "%INSEGNANTE%"=="" start "" /b "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" serve
+netstat -ano | findstr /c:"127.0.0.1:11434" >nul || if not "%INSEGNANTE%"=="" start "" /b "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" serve
 cd /d "$dest\lingua"
 "$py" -u in_linea.py "$casa" >> "$casa\diario.txt" 2>&1
 "@ | Set-Content -Encoding ASCII $lancia
