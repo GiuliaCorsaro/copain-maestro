@@ -305,7 +305,7 @@ def gusto(msg, r=random):
     t = re.sub(r'(?i)^\s*(ma|e|allora|dai|senti|ok|s[iì],?|copain,?)\s+', '', t).strip()
     k = (re.match(r"(?i)(?:a te\s+)?ti\s+piac(?:e|ciono)\s+(.{2,40}?)\s*\??$", t) or re.match(r"(?i)cosa\s+(?:ne\s+)?pensi\s+(?:dell'|della|delle|dello|degli|dei|del|di)\s*(.{2,40}?)\s*\??$", t)
          or re.match(r"(?i)(.{2,30}?)\s+ti\s+piac(?:e|ciono)\s*\??$", t) or re.match(r"(?i)preferisci\s+(.{2,40}?)\s*\??$", t))
-    p = re.match(r"(?i)(?:qual|quale|che|cosa)\s*(?:e|è|é|sono)?\s*(?:il|la|lo|l'|i|gli|le)?\s*(?:tuo|tua|tuoi|tue)\s+(.{2,30}?)\s+preferit[oaie]\s*\??$", t) or re.match(r"(?i)(?:hai\s+un|hai\s+una)\s+(.{2,30}?)\s+preferit[oaie]\s*\??$", t)
+    p = re.match(r"(?i)(?:qual|quale|che|cosa)\s*(?:e|è|é|sono)?\s*(?:il|la|lo|l'|i|gli|le)?\s*(?:tuo|tua|tuoi|tue)\s+(.{2,30}?)\s+preferit[oaie]\s*\??$", t) or re.match(r"(?i)(?:hai\s+un|hai\s+una)\s+(.{2,30}?)\s+preferit[oaie]\s*\??$", t) or re.match(r"(?i)(?:e\s+|ed\s+)?(?:il|la|lo|l'|i|gli|le)?\s*(?:tuo|tua|tuoi|tue)\s+(.{2,30}?)\s+preferit[oaie]\s*\??$", t)
     if p: x = p.group(1) + ' preferito'
     elif k: x = k.group(1)
     else: return None
