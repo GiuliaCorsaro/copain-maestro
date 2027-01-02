@@ -117,8 +117,10 @@ class Mente:
             dom = msg.strip().endswith('?') or bool(re.match(r'(?i)\s*(cosa|come|perch|quando|dove|chi|quale|quanto)\b', msg))
             t = msg.lower()
             lista = ASCOLTO_DOMANDA if dom else ASCOLTO_PIACE if re.search(r'\bmi piac|\badoro\b|\bamo\b', t) else ASCOLTO_PASSATO if re.search(r"\b(ho|hai|ha|abbiamo|hanno)\s+(\w+\s+)?\w+([aiu]t|tt|es|st)[oaie]\b|\b(sono|siamo|sei|è)\s+(andat|uscit|tornat|stat|arrivat|partit|cadut|rimast)[oaie]\b", t) else ASCOLTO
-            gen = [x for x in lista if x not in RECENTI and all(x != b for _, b in storia)] or lista
-            f = max(gen, key=lambda x: s.prob(q, s.z.codifica(x))); RECENTI.append(f); return f, None
+            dette = {b for _, b in storia}; ult = list(RECENTI)[-12:]
+            # mai la stessa frase di poco fa: vince quella detta meno di recente, poi quella che la rete preferisce
+            f = min(lista, key=lambda x: (x in dette, (len(ult) - ult[::-1].index(x)) if x in ult else -1, -s.prob(q, s.z.codifica(x))))
+            RECENTI.append(f); return f, None
         mmi, lp, f, g = max(p); RECENTI.append(f)
         return maiuscole(f, msg, ricordo or ''), g
 
@@ -143,7 +145,7 @@ def fuori_ora(f, ora=None):
 # loro risposte quella che c'entra di piu', e scrive di testa sua solo quando nelle lezioni non c'e' niente di simile.
 import unicodedata, difflib, glob
 GENERICHE = set('prima dopo tornata tornato tornati torno arrivata arrivato uscita uscito preso presa finalmente quasi pensi penso dici dire piace piacciono vuoi voglio sai secondo proprio davvero nuovo nuova stamattina stamani pomeriggio lunedi martedi mercoledi giovedi venerdi sabato domenica oggi ieri domani stasera fatto fatta andata andato stata stato finito finita voglia sempre molto tanto troppo fa fare faccio sto stai sta mai ancora tutto tutti niente qualcosa adesso appena'.split())
-VUOTE = set('copain l c d s m t n un\' hanno abbiamo siamo avete siete c\'e il lo la i gli le un uno una di a da in con su per tra fra e o ma che chi non mi ti si ci vi ne è e\' sono ho hai ha mio mia tuo tua io tu lui lei noi voi loro del della dei delle al alla allo ai agli alle nel nella nei nelle sul sulla poi anche già cosa come'.split())
+VUOTE = set('copain dal dallo dalla dai dagli dalle col coi sugli sui sulle negli ecco eh ah oh beh l c d s m t n un\' hanno abbiamo siamo avete siete c\'e il lo la i gli le un uno una di a da in con su per tra fra e o ma che chi non mi ti si ci vi ne è e\' sono ho hai ha mio mia tuo tua io tu lui lei noi voi loro del della dei delle al alla allo ai agli alle nel nella nei nelle sul sulla poi anche già cosa come'.split())
 _VUOTE = VUOTE
 SINONIMI = {'romanzo': 'libro', 'romanzi': 'libri', 'capa': 'capo', 'boss': 'capo', 'autobus': 'treno', 'bus': 'treno', 'tram': 'treno', 'metro': 'treno',
     'nevica': 'neve', 'nevicato': 'neve', 'piove': 'pioggia', 'piovuto': 'pioggia', 'madre': 'mamma', 'padre': 'papa', 'sfornato': 'fatto', 'preparato': 'fatto',
@@ -195,6 +197,13 @@ class Repertorio:
         r = r * .9 if r >= .85 else 0.  # lettere quasi uguali: solo per gli errori di battitura
         return max(j, c, r) + .1 * j  # a parita', vince la lezione piu' uguale parola per parola
     def cerca(s, msg, quanti=3, soglia=.68, muso=False):
+        # "Certo! Tu cosa farai?": conta di piu' l'ultima frase (di solito e' la domanda). Si prova il messaggio intero e l'ultima frase.
+        pezzi_ = [x for x in re.split(r'(?<=[.!?])\s+', msg.strip()) if piano(x)]
+        if len(pezzi_) > 1:
+            tutti = s._cerca(msg, quanti, soglia, muso); ultima = s._cerca(pezzi_[-1], quanti, soglia, muso)
+            return ultima if ultima and (not tutti or ultima[0][0] >= tutti[0][0] - .05) else tutti
+        return s._cerca(msg, quanti, soglia, muso)
+    def _cerca(s, msg, quanti=3, soglia=.68, muso=False):
         s.ricarica(); p = piano(msg)
         if not p: return []
         dom = msg.strip().endswith('?')  # a un'affermazione non si risponde come a una domanda

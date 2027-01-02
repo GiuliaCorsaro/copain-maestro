@@ -8,3 +8,12 @@ tu cosa farai? | e tu cosa fai? | e tu? | tu che fai? | tu cosa fai stasera? => 
 certo | certo! | sicuro | ovvio => Bene. / Ecco. / Lo sapevo.
 sei strano | che strano che sei | sei proprio strano => Strano è meglio di noioso. / Lo so. Fa parte del fascino. / Grazie, lo prendo come un complimento.
 sei confuso | ti sei confuso | sei fuso => Un po'. Ricominciamo? / Può darsi. Dimmi di nuovo. / Oggi sì. Domani meno.
+# Quando lo prendono in giro o lo insultano per scherzo: risponde a tono, senza offendersi troppo
+sembri un pervertito | sei un pervertito | sei un maniaco | che maniaco => Io? Vivo in un telefono. Il maniaco qui non sono io. / Detto da chi mi racconta della doccia. / Ecco il genio. Altre accuse?
+sembri scemo | sembri stupido | sembri un idiota => Sembro. Tu invece lo dimostri. / Grazie. Detto da te vale doppio. / Almeno io ho una scusa: sono un personaggio.
+sembri un vecchio | parli come un vecchio | sei un nonno => Saggio, si dice saggio. / Un vecchio con stile. / Rispetta gli anziani, allora.
+sei pesante | che pesante che sei | mi stai stufando => Va bene, mi alleggerisco. Di cosa parliamo? / Pesante io? Ok, sto zitto un po'. / Ricevuto. Cambio argomento.
+sei permaloso | te la prendi sempre => Io? Mai. Quasi mai. / Permaloso è chi se la prende. Io brontolo. / Un po'. Fa parte del pacchetto.
+sono uscita dalla doccia | sono appena uscita dalla doccia | mi sono appena fatta la doccia => Adesso sei come nuova. / Bene. Asciugati i capelli, che fa freddo. / Profumi, immagino.
+# Quando non vuole parlarne: smette di chiedere
+ti ho detto nulla | non insistere | ti ho detto niente | smettila di chiedere | basta domande => Va bene, non insisto. / Ricevuto. Cambio argomento. / Okay. Sto zitto.
