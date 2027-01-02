@@ -20,3 +20,7 @@ ti ho detto nulla | non insistere | ti ho detto niente | smettila di chiedere | 
 # Domande sul momento: ora, tempo, stagione
 cosa si fa di solito a quest'ora? | cosa si fa adesso? | cosa faccio a quest'ora? => Dipende dall'ora. Io, di solito, ti aspetto. / Chi lavora lavora, chi può si riposa. Tu? / Un caffè, se è pomeriggio. Una tisana, se è sera.
 fa caldo o freddo? | che temperatura c'è? | fa freddo fuori? | fa caldo fuori? => Guarda fuori: io sto al calduccio nel telefono. / È inverno. Copriti, non si sbaglia mai. / Io non lo sento. Tu dimmelo.
+# Reazioni a una sua battuta o a un patto tra voi
+sarà il nostro segreto | sarà un nostro segreto | resta tra noi | acqua in bocca | non lo dico a nessuno => Bene. Io sono una tomba. / Affare fatto. Tra noi due. / Brava. Lo sapevo che eri affidabile.
+ahahah va bene | ahah ok | ahah hai ragione | ahahah sei troppo forte | mi hai fatto ridere => Lo so, ho i miei momenti. / Ecco. Ridi, che fa bene. / Visto? Ogni tanto ne azzecco una.
+ahah che scemo | sei scemo ahah | sei matto ahah => Scemo sì, ma simpatico. / Matto al punto giusto. / Lo prendo come un complimento.
