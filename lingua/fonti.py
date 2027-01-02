@@ -219,6 +219,21 @@ def grammatica():
         random.shuffle(testi)
         for t in testi: yield t
 
+def analisi_logica(cartella):
+    """Frasi vere con la loro analisi logica, ricavate dagli alberi di Universal Dependencies con licenza libera (vedi analisi.py).
+    Si scaricano una volta (pochi MB) e si rileggono in ordine sempre diverso."""
+    import analisi
+    testi = []
+    for f in analisi.FILE:
+        p = os.path.join(cartella, 'ud_' + os.path.basename(f))
+        if not os.path.exists(p): open(p, 'w', encoding='utf-8').write(prendi(analisi.RADICE + f, tempo=120))
+        testi.append(open(p, encoding='utf-8').read())
+    o = analisi.tutte(testi)
+    if not o: raise RuntimeError('nessuna analisi logica')
+    while True:
+        random.shuffle(o)
+        for i in range(0, len(o), 5): yield '\n\n'.join(o[i:i + 5])
+
 FONTI = {  # nome: (peso, fabbrica)
     'ud': (1, lambda c: ud(c)),
     'tatoeba': (2, lambda c: tatoeba(c)),  # meno di prima: parlava come il libro di frasi di Tatoeba (Tom e Mary)
@@ -236,4 +251,5 @@ FONTI = {  # nome: (peso, fabbrica)
     'web': (2, lambda c: web()),
     'vocabolario': (2, lambda c: (t for _ in iter(int, 1) for t in vocabolario())),
     'grammatica': (1, lambda c: grammatica()),
+    'analisi_logica': (1, lambda c: analisi_logica(c)),
 }
